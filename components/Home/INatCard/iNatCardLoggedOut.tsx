@@ -7,6 +7,7 @@ import { textStyles, viewStyles } from "../../../styles/home/inatCard";
 import { baseTextStyles } from "../../../styles/textStyles";
 import AppIconSubHeader from "../../iNaturalist/AppIconSubHeader";
 import INatValueProps from "../../iNaturalist/iNatValueProps";
+import type { DrawerNavigation } from "../../Navigation/types";
 import INatLogin from "../../UIComponents/Login/iNatLogin";
 import StyledText from "../../UIComponents/StyledText";
 
@@ -15,7 +16,7 @@ interface Props {
 }
 
 const INatCardLoggedOut = ( { challenge }: Props ) => {
-  const navigation = useNavigation( );
+  const navigation = useNavigation<DrawerNavigation>( );
   const navToINatStats = ( ) => navigation.navigate( "iNatStats" );
 
   return (

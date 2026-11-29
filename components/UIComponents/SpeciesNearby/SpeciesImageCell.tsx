@@ -10,6 +10,7 @@ import { textStyles, viewStyles } from "../../../styles/uiComponents/speciesNear
 import { useCommonName } from "../../../utility/customHooks/useCommonName";
 import { useSeenTaxa } from "../../../utility/customHooks/useSeenTaxa";
 import { setRoute, StoredRoutes } from "../../../utility/helpers";
+import type { DrawerNavigation } from "../../Navigation/types";
 import { useSpeciesDetail } from "../../Providers/SpeciesDetailProvider";
 import StyledText from "../StyledText";
 
@@ -27,7 +28,7 @@ interface Props {
 
 const SpeciesImageCell = ( { item }: Props ) => {
   const { setId } = useSpeciesDetail( );
-  const navigation = useNavigation( );
+  const navigation = useNavigation<DrawerNavigation>( );
   const { navigate } = navigation;
   const route = useRoute( );
   const { name } = route;

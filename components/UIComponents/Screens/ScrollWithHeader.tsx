@@ -13,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "../../../styles/global";
 import styles from "../../../styles/uiComponents/scrollWithHeader";
 import { useScrollToTop } from "../../../utility/customHooks";
+import type { BackRoute } from "../../Navigation/types";
 import BottomSpacer from "../BottomSpacer";
 import Footer from "../Footer";
 import GreenHeader from "../GreenHeader";
@@ -22,7 +23,7 @@ import Padding from "../Padding";
 interface Props extends PropsWithChildren {
   testID?: string;
   header: string;
-  route?: string;
+  route?: BackRoute | null;
   loading?: boolean;
   footer?: boolean;
 }

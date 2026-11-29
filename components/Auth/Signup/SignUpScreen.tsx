@@ -8,6 +8,7 @@ import EnvConfig from "../../../utility/envConfig";
 import { createJwtToken } from "../../../utility/helpers";
 import { formatError, saveAccessToken } from "../../../utility/loginHelpers";
 import createUserAgent from "../../../utility/userAgent";
+import type { RootStackScreenProps, SignupUser } from "../../Navigation/types";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 import GreenText from "../../UIComponents/GreenText";
 import InputField from "../../UIComponents/InputField";
@@ -15,10 +16,11 @@ import ScrollWithHeader from "../../UIComponents/Screens/ScrollWithHeader";
 import { UserContext } from "../../UserContext";
 import ErrorMessage from "../ErrorMessage";
 
-interface User {
-  login: string;
-  password: string;
-  password_confirmation: string;
+// login and password are only set once the user types them on this screen
+interface User extends SignupUser {
+  login?: string;
+  password?: string;
+  password_confirmation?: string;
 }
 
 interface State {
@@ -26,16 +28,7 @@ interface State {
   error: string | null;
 }
 
-interface Props {
-  route: {
-    params: {
-      user: User;
-    };
-  };
-  navigation: {
-    navigate: ( screen: string ) => void;
-  };
-}
+type Props = RootStackScreenProps<"Signup">;
 
 const site = EnvConfig.oauthApiURL;
 

@@ -10,11 +10,12 @@ import posting from "../../assets/posting";
 import i18n from "../../i18n";
 import { baseTextStyles } from "../../styles/textStyles";
 import { textStyles, viewHeaderStyles } from "../../styles/uiComponents/greenHeader";
+import type { BackRoute } from "../Navigation/types";
 import BackArrow from "./Buttons/BackArrow";
 import StyledText from "./StyledText";
 
 interface Props {
-  readonly route?: string | null;
+  readonly route?: BackRoute | null;
   readonly header?: string | null;
   plainText?: string;
 }

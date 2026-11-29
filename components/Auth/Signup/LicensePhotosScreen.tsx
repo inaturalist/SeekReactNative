@@ -12,6 +12,7 @@ import styles from "../../../styles/auth/signup";
 import { colors, htmlFonts } from "../../../styles/global";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { checkIsEmailValid } from "../../../utility/loginHelpers";
+import type { RootStackScreenProps, SignupUser } from "../../Navigation/types";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 import GreenText from "../../UIComponents/GreenText";
 import InputField from "../../UIComponents/InputField";
@@ -22,15 +23,9 @@ import ErrorMessage from "../ErrorMessage";
 import CheckboxRow from "./CheckboxRow";
 
 const LicensePhotosScreen = ( ) => {
-  const { navigate } = useNavigation( );
+  const { navigate } = useNavigation<RootStackScreenProps<"LicensePhotos">["navigation"]>( );
 
-  const [user, setUser] = useState<{
-    email: string;
-    preferred_observation_license: boolean | string | null;
-    preferred_photo_license: boolean | string | null;
-    pi_consent: boolean;
-    data_transfer_consent: boolean;
-  }>( {
+  const [user, setUser] = useState<SignupUser>( {
     email: "",
     preferred_observation_license: false,
     preferred_photo_license: false,
@@ -73,8 +68,10 @@ const LicensePhotosScreen = ( ) => {
     }
   };
 
-  // TODO: navigation TS; screen should be a type of screen name
-  const renderLink = ( screen: string, text: string ) => {
+  const renderLink = (
+    screen: "Privacy" | "TermsOfService" | "CommunityGuidelines",
+    text: string,
+  ) => {
     return (
       <StyledText
         key={text}

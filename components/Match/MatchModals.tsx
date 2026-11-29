@@ -16,6 +16,7 @@ import ChallengeEarnedModal from "../Modals/ChallengeEarnedModal";
 import FlagModal from "../Modals/FlagModal";
 import LevelModal from "../Modals/LevelModal";
 import ReplacePhotoModal from "../Modals/ReplacePhotoModal";
+import type { DrawerNavigation } from "../Navigation/types";
 import type { Observation } from "../Providers/ObservationProvider";
 import { useSpeciesDetail } from "../Providers/SpeciesDetailProvider";
 import Toasts from "../Toasts/Toasts";
@@ -127,7 +128,7 @@ const MatchModals = ( {
   scientificNames,
 }: Props ) => {
   const { setId } = useSpeciesDetail( );
-  const navigation = useNavigation( );
+  const navigation = useNavigation<DrawerNavigation>( );
   const taxon = observation && observation.taxon;
   const seenDate = taxon && taxon.seenDate;
   const taxaId = taxon && taxon.taxaId;

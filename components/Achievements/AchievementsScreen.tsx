@@ -8,6 +8,7 @@ import { colors } from "../../styles/global";
 import { baseTextStyles } from "../../styles/textStyles";
 import { useSpeciesCount } from "../../utility/customHooks";
 import { localizeNumber, setRoute, StoredRoutes } from "../../utility/helpers";
+import type { DrawerNavigation } from "../Navigation/types";
 import BannerHeader from "../UIComponents/BannerHeader";
 import GreenText from "../UIComponents/GreenText";
 import LoginCard from "../UIComponents/Login/LoginCard";
@@ -22,7 +23,7 @@ import SpeciesBadges from "./SpeciesBadges";
 const AchievementsScreen = ( ) => {
   const state = useFetchAchievements( );
   const speciesCount = useSpeciesCount();
-  const navigation = useNavigation( );
+  const navigation = useNavigation<DrawerNavigation>( );
 
   const navToObservations = useCallback( ( ) => {
     setRoute( StoredRoutes.Achievements );

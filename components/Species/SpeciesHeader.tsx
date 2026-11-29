@@ -5,6 +5,7 @@ import { BackHandler } from "react-native";
 import { viewStyles } from "../../styles/species/species";
 import { getRoute, StoredRoutes } from "../../utility/helpers";
 import { resetRouter } from "../../utility/navigationHelpers";
+import type { DrawerNavigation } from "../Navigation/types";
 import CustomBackArrow from "../UIComponents/Buttons/CustomBackArrow";
 import IconicTaxaName from "./IconicTaxaName";
 import SpeciesName from "./SpeciesName";
@@ -27,7 +28,7 @@ interface Props {
 }
 
 const SpeciesHeader = ( { loading, photos, taxon, id, selectedText, highlightSelectedText }: Props ) => {
-  const navigation = useNavigation( );
+  const navigation = useNavigation<DrawerNavigation>( );
 
   const iconicTaxonId = taxon && taxon.iconicTaxonId;
 

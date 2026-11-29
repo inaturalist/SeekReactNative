@@ -10,7 +10,7 @@ import {
   useLocationPermission,
   useTruncatedUserCoords,
 } from "../../utility/customHooks";
-import type { DrawerNavigation } from "../Navigation/types";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
 
 interface Props {
@@ -23,7 +23,7 @@ interface Props {
 }
 
 const SeekYearInReviewMap = ( { year, observations }: Props ) => {
-  const navigation = useNavigation<DrawerNavigation>( );
+  const navigation = useNavigation<DrawerStackScreenProps<"SeekYearInReview">["navigation"]>( );
 
   const granted = useLocationPermission();
   const userCoords = useTruncatedUserCoords( granted );

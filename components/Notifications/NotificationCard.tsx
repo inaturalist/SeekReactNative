@@ -15,7 +15,7 @@ import { imageStyles, textStyles, viewStyles } from "../../styles/notifications"
 import { baseTextStyles } from "../../styles/textStyles";
 import challengesDict from "../../utility/dictionaries/challengesDict";
 import { markNotificationAsSeen } from "../../utility/notificationHelpers";
-import type { DrawerNavigation } from "../Navigation/types";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useChallenge } from "../Providers/ChallengeProvider";
 import StyledText from "../UIComponents/StyledText";
 import type { Notification } from "./hooks/notificationHooks";
@@ -26,7 +26,7 @@ interface Props {
 
 const NotificationCard = ( { item }: Props ) => {
   const { setIndex } = useChallenge( );
-  const navigation = useNavigation<DrawerNavigation>( );
+  const navigation = useNavigation<DrawerStackScreenProps<"Notifications">["navigation"]>( );
 
   let image: ImageSourcePropType = notifications[item.iconName];
 

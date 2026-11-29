@@ -11,7 +11,7 @@ import i18n from "../../i18n";
 import { imageStyles, textStyles, viewStyles } from "../../styles/modals/challengeUnearnedModal";
 import { baseTextStyles } from "../../styles/textStyles";
 import { checkIfChallengeAvailable, formatMonth, formatMonthYear } from "../../utility/dateHelpers";
-import type { DrawerNavigation } from "../Navigation/types";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useChallenge } from "../Providers/ChallengeProvider";
 import BannerHeader from "../UIComponents/BannerHeader";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
@@ -32,7 +32,7 @@ interface Props {
 
 const ChallengeUnearnedModal = ( { closeModal, challenge }: Props ) => {
   const { setIndex } = useChallenge( );
-  const navigation = useNavigation<DrawerNavigation>( );
+  const navigation = useNavigation<DrawerStackScreenProps<"Achievements">["navigation"]>( );
 
   const navToChallengeDetails = ( ) => {
     setIndex( challenge.index );

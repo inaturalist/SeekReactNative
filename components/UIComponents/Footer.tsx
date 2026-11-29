@@ -16,11 +16,11 @@ import i18n from "../../i18n";
 import realmConfig from "../../models";
 import { colors } from "../../styles/global";
 import { imageStyles, viewStyles } from "../../styles/uiComponents/footer";
-import type { DrawerNavigation } from "../Navigation/types";
+import type { DrawerParamList, DrawerStackScreenProps } from "../Navigation/types";
 
 const Footer = () => {
   let challenge;
-  const navigation = useNavigation<DrawerNavigation>( );
+  const navigation = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
   const route = useRoute();
   const [notifications, setNotifications] = useState( false );
 

@@ -10,7 +10,7 @@ import badges from "../../assets/badges";
 import i18n from "../../i18n";
 import { baseTextStyles } from "../../styles/textStyles";
 import { imageStyles, textStyles, viewStyles } from "../../styles/toasts/badgeToast";
-import type { DrawerNavigation } from "../Navigation/types";
+import type { DrawerParamList, DrawerStackScreenProps } from "../Navigation/types";
 import StyledText from "../UIComponents/StyledText";
 
 interface Props {
@@ -22,7 +22,7 @@ interface Props {
 }
 
 const BadgeToast = ( { badge }: Props ) => {
-  const navigation = useNavigation<DrawerNavigation>( );
+  const navigation = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
 
   return (
     <TouchableOpacity

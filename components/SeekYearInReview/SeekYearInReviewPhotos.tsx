@@ -17,7 +17,7 @@ import { useSeenTaxa } from "../../utility/customHooks/useSeenTaxa";
 import { useUserPhoto } from "../../utility/customHooks/useUserPhoto";
 import { formatDateToDisplayShort } from "../../utility/dateHelpers";
 import { setRoute, StoredRoutes } from "../../utility/helpers";
-import type { DrawerNavigation } from "../Navigation/types";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useSpeciesDetail } from "../Providers/SpeciesDetailProvider";
 import HorizontalScroll from "../UIComponents/HorizontalScroll";
 import StyledText from "../UIComponents/StyledText";
@@ -27,7 +27,7 @@ const SeekYearInReviewPhotoItem = ( { observation, index } ) => {
   const userPhoto = useUserPhoto( seenTaxa );
 
   const { setId } = useSpeciesDetail();
-  const navigation = useNavigation<DrawerNavigation>( );
+  const navigation = useNavigation<DrawerStackScreenProps<"SeekYearInReview">["navigation"]>( );
 
   const navToSpecies = () => {
     if ( !observation?.taxon?.id ) {

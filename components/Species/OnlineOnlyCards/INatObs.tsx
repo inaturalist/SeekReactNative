@@ -12,7 +12,7 @@ import i18n from "../../../i18n";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/species/iNatObs";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { localizeNumber } from "../../../utility/helpers";
-import type { DrawerNavigation } from "../../Navigation/types";
+import type { DrawerStackScreenProps } from "../../Navigation/types";
 import SpeciesDetailCard from "../../UIComponents/SpeciesDetailCard";
 import StyledText from "../../UIComponents/StyledText";
 
@@ -26,7 +26,7 @@ interface Props {
 }
 
 const INatObs = ( { id, timesSeen, region }: Props ) => {
-  const navigation = useNavigation<DrawerNavigation>( );
+  const navigation = useNavigation<DrawerStackScreenProps<"Species">["navigation"]>( );
   const [nearbySpeciesCount, setNearbySpeciesCount] = useState( null );
 
   useEffect( () => {

@@ -3,13 +3,9 @@
  * https://reactnavigation.org/docs/typescript/?config=dynamic
  */
 
-import type { DrawerNavigationProp, DrawerScreenProps } from "@react-navigation/drawer";
-import type {
-  CompositeNavigationProp,
-  CompositeScreenProps,
-  NavigatorScreenParams,
-} from "@react-navigation/native";
-import type { StackNavigationProp, StackScreenProps } from "@react-navigation/stack";
+import type { DrawerScreenProps } from "@react-navigation/drawer";
+import type { CompositeScreenProps, NavigatorScreenParams } from "@react-navigation/native";
+import type { StackScreenProps } from "@react-navigation/stack";
 import type { Region } from "react-native-maps";
 
 // What LicensePhotos collects and hands to Signup
@@ -82,12 +78,6 @@ export type DrawerStackScreenProps<T extends keyof DrawerParamList> =
 
 // Root screens a header back arrow can pop to; add a name here when a screen needs one
 export type BackRoute = "Camera";
-
-// Navigation for anything rendered inside the drawer: drawer screens plus the root stack above it
-export type DrawerNavigation = CompositeNavigationProp<
-  DrawerNavigationProp<DrawerParamList>,
-  StackNavigationProp<RootStackParamList>
->;
 
 // https://reactnavigation.org/docs/typescript/?config=dynamic#specifying-default-types-for-usenavigation-link-ref-etc
 declare global {

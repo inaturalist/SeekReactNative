@@ -157,7 +157,7 @@ i18n.enableFallback = true;
   }
 
   // Override default to deal with English-style delimiters
-  i18n.pluralization.register( "default", ( count ) => {
+  i18n.pluralization.register( "default", ( _i18n, count ) => {
     switch ( normalizeCount( count, i18n.locale || "en" ) ) {
       case 0: return ["zero", "other"];
       case 1: return ["one"];

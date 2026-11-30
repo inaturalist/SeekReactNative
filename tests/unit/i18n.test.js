@@ -9,3 +9,14 @@ describe( "pluralization", ( ) => {
     expect( fewForm ).not.toEqual( otherForm );
   } );
 } );
+
+describe( "Croatian plural rule", ( ) => {
+  const rule = i18n.pluralization.get( "hr" );
+  it.each( [
+    [1, "one"], [21, "one"], [11, "other"],
+    [2, "few"], [22, "few"], [24, "few"],
+    [12, "other"], [13, "other"], [14, "other"], [112, "other"], [5, "other"]
+  ] )( "%i resolves to %s", ( count, form ) => {
+    expect( rule( i18n, count ) ).toEqual( [form] );
+  } );
+} );

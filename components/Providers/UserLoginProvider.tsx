@@ -5,11 +5,12 @@ import Realm from "realm";
 import realmConfig from "../../models";
 import { setupChallenges } from "../../utility/challengeHelpers";
 import { fetchAccessToken, fetchUserProfile } from "../../utility/loginHelpers";
+import type { UserProfile } from "../UserContext";
 import { UserContext } from "../UserContext";
 
 const UserLoginProvider = ( { children }: PropsWithChildren ) => {
-  const [login, setLogin] = useState( null );
-  const [userProfile, setUserProfile] = useState( null );
+  const [login, setLogin] = useState<string | null>( null );
+  const [userProfile, setUserProfile] = useState<UserProfile | null>( null );
 
   const checkINatAdminStatus = ( profile ) => {
     if ( profile?.roles?.includes( "admin" ) ) {

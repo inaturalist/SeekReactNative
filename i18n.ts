@@ -80,7 +80,7 @@ i18n.enableFallback = true;
 ( function ( ) {
   // Takes a count that might be a localized string with delimiters and turns it
   // into a number we can use for determining the right plural form
-  function normalizeCount( count, locale ) {
+  function normalizeCount( count: number, locale: string ) {
     const separator = i18n.t( "number.format.separator", { locale: locale } );
     const delimiter = i18n.t( "number.format.delimiter", { locale: locale } );
     const pieces = count.toString().split( separator );
@@ -94,11 +94,11 @@ i18n.enableFallback = true;
   }
 
   // Common pluralization rules
-  function eastSlavic( count, locale ) {
+  function eastSlavic( count: number, locale: string ) {
     const n = normalizeCount( count, locale ) || 0;
     const mod10 = n % 10;
     const mod100 = n % 100;
-    const isWhole = parseInt( n, 0 ) === n; // eslint-disable-line radix
+    const isWhole = parseInt( String( n ), 0 ) === n; // eslint-disable-line radix
     if ( mod10 === 1 && mod100 !== 11 ) {
       return ["one"];
     }
@@ -118,21 +118,21 @@ i18n.enableFallback = true;
     return ["other"];
   }
 
-  function westSlavic( count, locale ) {
+  function westSlavic( count: number, locale: string ) {
     const n = normalizeCount( count, locale ) || 0;
-    const isWhole = parseInt( n, 0 ) === n; // eslint-disable-line radix
+    const isWhole = parseInt( String( n ), 0 ) === n; // eslint-disable-line radix
     if ( n === 1 ) {return ["one"];}
     if ( n >= 2 && n <= 4 && isWhole ) {return ["few"];}
     return ["other"];
   }
 
-  function oneUptoTwoOther( count, locale ) {
+  function oneUptoTwoOther( count: number, locale: string ) {
     const n = normalizeCount( count, locale ) || 0;
-    const isWhole = parseInt( n, 0 ) === n; // eslint-disable-line radix
+    const isWhole = parseInt( String( n ), 0 ) === n; // eslint-disable-line radix
     return n && n >= 0 && n < 2 && isWhole ? ["one"] : ["other"];
   }
 
-  function oneFewOther( count, locale ) {
+  function oneFewOther( count: number, locale: string ) {
     let n = normalizeCount( count, locale ) || 0;
     const frac = ( n % 1 );
 
@@ -169,7 +169,7 @@ i18n.enableFallback = true;
   i18n.pluralization.register( "ar", ( _i18n, count ) => {
     const n = normalizeCount( count, "ar" ) || 0;
     const mod100 = n % 100;
-    const isWhole = parseInt( n, 0 ) === n; // eslint-disable-line radix
+    const isWhole = parseInt( String( n ), 0 ) === n; // eslint-disable-line radix
     if ( n === 0 ) {
       return ["zero"];
     }
@@ -209,7 +209,7 @@ i18n.enableFallback = true;
     const n = normalizeCount( count, "lt" ) || 0;
     const mod10 = n % 10;
     const mod100 = n % 100;
-    const isWhole = parseInt( n, 0 ) === n; // eslint-disable-line radix
+    const isWhole = parseInt( String( n ), 0 ) === n; // eslint-disable-line radix
     if (
       mod10 === 1
       && !( mod100 >= 11 && mod100 <= 19 )
@@ -229,7 +229,7 @@ i18n.enableFallback = true;
   } );
   i18n.pluralization.register( "mk", ( _i18n, count ) => {
     const n = normalizeCount( count, "mk" ) || 0;
-    const isWhole = parseInt( n, 0 ) === n; // eslint-disable-line radix
+    const isWhole = parseInt( String( n ), 0 ) === n; // eslint-disable-line radix
     if (
       n % 10 === 1
       && n !== 11
@@ -243,7 +243,7 @@ i18n.enableFallback = true;
     const n = normalizeCount( count, "pl" ) || 0;
     const mod10 = n % 10;
     const mod100 = n % 100;
-    const isWhole = parseInt( n, 0 ) === n; // eslint-disable-line radix
+    const isWhole = parseInt( String( n ), 0 ) === n; // eslint-disable-line radix
     if ( n === 1 ) {
       return ["one"];
     }
@@ -265,7 +265,7 @@ i18n.enableFallback = true;
   i18n.pluralization.register( "ro", ( _i18n, count ) => {
     const n = normalizeCount( count, "ro" ) || 0;
     const mod100 = n % 100;
-    const isWhole = parseInt( n, 0 ) === n; // eslint-disable-line radix
+    const isWhole = parseInt( String( n ), 0 ) === n; // eslint-disable-line radix
     if ( n === 1 ) {
       return ["one"];
     }

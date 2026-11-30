@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import Realm from "realm";
 
 import realmConfig from "../../../models";
-import type { DrawerParamList } from "../../Navigation/types";
+import type { NotificationScreen } from "../../../utility/dictionaries/notificationDict";
 
 export interface Notification {
   title: string;
   message: string;
   iconName?: string;
-  nextScreen: keyof DrawerParamList;
+  nextScreen: NotificationScreen;
   challengeIndex?: number;
   index: number;
   seen: boolean;

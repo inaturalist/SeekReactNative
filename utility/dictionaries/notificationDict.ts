@@ -1,9 +1,10 @@
-import type { DrawerParamList } from "../../components/Navigation/types";
+export type NotificationScreen = "ChallengeDetails" | "iNatStats";
+
 type Notifications = Record<string, {
   title: string;
   message: string;
   iconName: string;
-  nextScreen: keyof DrawerParamList;
+  nextScreen: NotificationScreen;
 }>;
 const notifications: Notifications = {
   challengeProgress: {

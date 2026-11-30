@@ -6,8 +6,8 @@ import { colors } from "../../styles/global";
 import { viewStyles } from "../../styles/iNaturalist/iNatStats";
 import { useUploadedObservationCount } from "../../utility/customHooks";
 import { useAppOrientation } from "../Providers/AppOrientationProvider";
+import { useUser } from "../Providers/UserLoginProvider";
 import OpenINatButton from "../UIComponents/Buttons/OpenINatButton";
-import { useUser } from "../UserContext";
 import BulletedList from "./BulletedList";
 import ProfileImageAndLogin from "./ProfileImageAndLogin";
 

@@ -4,7 +4,7 @@ import i18n from "../../../i18n";
 import { textStyles } from "../../../styles/iNaturalist/iNatStats";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { removeAccessToken } from "../../../utility/loginHelpers";
-import { useUser } from "../../UserContext";
+import { useUser } from "../../Providers/UserLoginProvider";
 import GreenButton from "../Buttons/GreenButton";
 import StyledText from "../StyledText";
 

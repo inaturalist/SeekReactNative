@@ -20,13 +20,13 @@ import {
 import SpeciesBadges from "../Achievements/SpeciesBadges";
 import LevelModal from "../Modals/LevelModal";
 import { useAppOrientation } from "../Providers/AppOrientationProvider";
+import { useUser } from "../Providers/UserLoginProvider";
 import BannerHeader from "../UIComponents/BannerHeader";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
 import GreenText from "../UIComponents/GreenText";
 import Modal from "../UIComponents/Modals/Modal";
 import ScrollWithHeader from "../UIComponents/Screens/ScrollWithHeader";
 import StyledText from "../UIComponents/StyledText";
-import { useUser } from "../UserContext";
 import {
   useCountObservationsForYear,
   useFetchChallengesForYear,

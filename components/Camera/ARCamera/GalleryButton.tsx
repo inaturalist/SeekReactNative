@@ -19,8 +19,8 @@ import { dirGeomodel, dirModel, dirTaxonomy } from "../../../utility/dirStorage"
 import readExifFromMultiplePhotos from "../../../utility/parseExif";
 import { checkForPhotoMetaData } from "../../../utility/photoHelpers";
 import { useObservation } from "../../Providers/ObservationProvider";
+import { useUser } from "../../Providers/UserLoginProvider";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
-import { useUser } from "../../UserContext";
 import InatVision from "./helpers/visionPluginWrapper";
 
 const logger = log.extend( "GalleryButton.tsx" );

@@ -9,12 +9,12 @@ import EnvConfig from "../../../utility/envConfig";
 import { saveAccessToken } from "../../../utility/loginHelpers";
 import createUserAgent from "../../../utility/userAgent";
 import type { RootStackScreenProps } from "../../Navigation/types";
+import { useUser } from "../../Providers/UserLoginProvider";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 import GreenText from "../../UIComponents/GreenText";
 import InputField from "../../UIComponents/InputField";
 import ScrollWithHeader from "../../UIComponents/Screens/ScrollWithHeader";
 import StyledText from "../../UIComponents/StyledText";
-import { useUser } from "../../UserContext";
 import ErrorMessage from "../ErrorMessage";
 
 const LoginScreen = ( ) => {

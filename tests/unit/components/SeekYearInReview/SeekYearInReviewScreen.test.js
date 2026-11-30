@@ -2,13 +2,13 @@ import React from "react";
 import { fireEvent, render, screen } from "tests/jest-utils";
 
 import {
+  UserContext,
+} from "../../../../components/Providers/UserLoginProvider";
+import {
   useFetchChallengesForYear,
   useFetchStats,
 } from "../../../../components/SeekYearInReview/hooks/seekYearInReviewHooks";
 import SeekYearInReviewScreen from "../../../../components/SeekYearInReview/SeekYearInReviewScreen";
-import {
-  UserContext,
-} from "../../../../components/UserContext";
 import { useUploadedObservationCount } from "../../../../utility/customHooks";
 
 const mockNavigate = {

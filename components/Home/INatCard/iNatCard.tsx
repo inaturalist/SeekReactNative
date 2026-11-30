@@ -3,8 +3,8 @@ import { View } from "react-native";
 
 import { viewStyles } from "../../../styles/home/inatCard";
 import { useAppOrientation } from "../../Providers/AppOrientationProvider";
+import { useUser } from "../../Providers/UserLoginProvider";
 import GreenText from "../../UIComponents/GreenText";
-import { useUser } from "../../UserContext";
 import useLatestChallenge from "../Challenges/hooks/challengeCardHooks";
 import INatCardLoggedIn from "./iNatCardLoggedIn";
 import INatCardLoggedOut from "./iNatCardLoggedOut";

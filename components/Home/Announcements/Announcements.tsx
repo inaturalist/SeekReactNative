@@ -17,9 +17,9 @@ import { textStyles, viewStyles } from "../../../styles/home/announcements";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { fetchAccessToken } from "../../../utility/loginHelpers";
 import { fetchJSONWebToken } from "../../../utility/tokenHelpers";
+import { useUser } from "../../Providers/UserLoginProvider";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 import StyledText from "../../UIComponents/StyledText";
-import { useUser } from "../../UserContext";
 
 const Webshell = makeWebshell(
   WebView,

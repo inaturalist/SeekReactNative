@@ -10,10 +10,10 @@ import {
 import { baseTextStyles } from "../../../styles/textStyles";
 import type { DrawerStackScreenProps } from "../../Navigation/types";
 import { useAppOrientation } from "../../Providers/AppOrientationProvider";
+import { useUser } from "../../Providers/UserLoginProvider";
 import { useCountObservationsForYear } from "../../SeekYearInReview/hooks/seekYearInReviewHooks";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 import StyledText from "../../UIComponents/StyledText";
-import { useUser } from "../../UserContext";
 
 
 const SeekYearInReviewCard = ( ) => {

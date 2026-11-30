@@ -5,8 +5,8 @@ import HTML from "react-native-render-html";
 import { textStyles, viewStyles } from "../../styles/auth/privacy";
 import { dimensions, htmlFonts } from "../../styles/global";
 import { baseTextStyles } from "../../styles/textStyles";
+import { useUser } from "../Providers/UserLoginProvider";
 import ScrollWithHeader from "../UIComponents/Screens/ScrollWithHeader";
-import { useUser } from "../UserContext";
 
 const PrivacyPolicyScreen = () => {
   const { login } = useUser( );

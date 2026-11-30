@@ -13,10 +13,10 @@ import { imageStyles, textStyles, viewStyles } from "../../styles/about";
 import { baseTextStyles } from "../../styles/textStyles";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useAppOrientation } from "../Providers/AppOrientationProvider";
+import { useUser } from "../Providers/UserLoginProvider";
 import PrivacyAndTerms from "../UIComponents/PrivacyAndTerms";
 import ScrollWithHeader from "../UIComponents/Screens/ScrollWithHeader";
 import StyledText from "../UIComponents/StyledText";
-import { useUser } from "../UserContext";
 import EmailText from "./EmailText";
 
 const AboutScreen = ( ) => {

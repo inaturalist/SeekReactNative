@@ -8,8 +8,8 @@ import logos from "../../assets/logos";
 import i18n from "../../i18n";
 import { imageStyles, textStyles, viewStyles } from "../../styles/iNaturalist/iNatStats";
 import { baseTextStyles } from "../../styles/textStyles";
+import { useUser } from "../Providers/UserLoginProvider";
 import StyledText from "../UIComponents/StyledText";
-import { useUser } from "../UserContext";
 
 interface Props {
   count?: number;

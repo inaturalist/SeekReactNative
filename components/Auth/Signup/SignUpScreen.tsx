@@ -9,11 +9,11 @@ import { createJwtToken } from "../../../utility/helpers";
 import { formatError, saveAccessToken } from "../../../utility/loginHelpers";
 import createUserAgent from "../../../utility/userAgent";
 import type { RootStackScreenProps, SignupUser } from "../../Navigation/types";
+import { useUser } from "../../Providers/UserLoginProvider";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 import GreenText from "../../UIComponents/GreenText";
 import InputField from "../../UIComponents/InputField";
 import ScrollWithHeader from "../../UIComponents/Screens/ScrollWithHeader";
-import { useUser } from "../../UserContext";
 import ErrorMessage from "../ErrorMessage";
 
 // login and password are only set once the user types them on this screen

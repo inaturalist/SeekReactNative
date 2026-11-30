@@ -7,9 +7,9 @@ import { htmlFonts } from "../../../styles/global";
 import { textStyles } from "../../../styles/species/species";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { useCommonName } from "../../../utility/customHooks/useCommonName";
+import { useUser } from "../../Providers/UserLoginProvider";
 import SpeciesDetailCard from "../../UIComponents/SpeciesDetailCard";
 import StyledText from "../../UIComponents/StyledText";
-import { useUser } from "../../UserContext";
 
 interface Props {
   readonly loading: boolean;

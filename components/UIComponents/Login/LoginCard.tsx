@@ -2,7 +2,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { viewStyles } from "../../../styles/iNaturalist/iNatStats";
-import { useUser } from "../../UserContext";
+import { useUser } from "../../Providers/UserLoginProvider";
 import INatLogin from "./iNatLogin";
 import INatSignOut from "./iNatSignOut";
 

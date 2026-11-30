@@ -10,9 +10,9 @@ import i18n from "../../i18n";
 import { textStyles, viewStyles } from "../../styles/about";
 import { colors } from "../../styles/global";
 import { baseTextStyles } from "../../styles/textStyles";
+import { useUser } from "../Providers/UserLoginProvider";
 import StyledText from "../UIComponents/StyledText";
 import ToastAnimation from "../UIComponents/ToastAnimation";
-import { useUser } from "../UserContext";
 
 const EmailText = () => {
   const { login } = useUser( );

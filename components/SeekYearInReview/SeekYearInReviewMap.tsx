@@ -10,6 +10,7 @@ import {
   useLocationPermission,
   useTruncatedUserCoords,
 } from "../../utility/customHooks";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
 
 interface Props {
@@ -22,7 +23,7 @@ interface Props {
 }
 
 const SeekYearInReviewMap = ( { year, observations }: Props ) => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<DrawerStackScreenProps<"SeekYearInReview">["navigation"]>( );
 
   const granted = useLocationPermission();
   const userCoords = useTruncatedUserCoords( granted );
@@ -53,7 +54,6 @@ const SeekYearInReviewMap = ( { year, observations }: Props ) => {
   );
 
   const navToObsMap = useCallback(
-    // TODO: navigation TS
     () => navigation.navigate( "SeekYearInReviewMapScreen", { year, region: centerRegion() } ),
     [navigation, year, centerRegion]
   );

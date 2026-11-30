@@ -6,6 +6,7 @@ import logos from "../../../assets/logos";
 import i18n from "../../../i18n";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/challenges/challengeDetails";
 import { baseTextStyles } from "../../../styles/textStyles";
+import type { DrawerStackScreenProps } from "../../Navigation/types";
 import GreenText from "../../UIComponents/GreenText";
 import StyledText from "../../UIComponents/StyledText";
 import ChallengeMissionCard from "./ChallengeMissionCard";
@@ -26,7 +27,7 @@ interface Props {
 }
 
 const ChallengeDetailsContainer = ( { challenge }: Props ) => {
-  const { navigate } = useNavigation( );
+  const { navigate } = useNavigation<DrawerStackScreenProps<"ChallengeDetails">["navigation"]>( );
 
   const navToChallenges = ( ) => navigate( "Challenges" );
 

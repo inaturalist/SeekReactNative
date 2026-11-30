@@ -10,7 +10,7 @@ type TextContentTypes = "emailAddress" | "username" | "password";
 interface Props {
   readonly handleTextChange: ( text: string ) => void;
   readonly placeholder: string;
-  readonly text: string;
+  readonly text?: string;
   readonly type: TextContentTypes;
 }
 

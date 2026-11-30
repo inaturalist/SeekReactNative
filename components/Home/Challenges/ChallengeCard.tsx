@@ -7,6 +7,7 @@ import i18n from "../../../i18n";
 import { colors } from "../../../styles/global";
 import { textStyles, viewStyles } from "../../../styles/home/challenges";
 import { baseTextStyles } from "../../../styles/textStyles";
+import type { DrawerStackScreenProps } from "../../Navigation/types";
 import { useChallenge } from "../../Providers/ChallengeProvider";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 import ChallengeBadgeRow from "../../UIComponents/Challenges/ChallengeBadgeRow";
@@ -18,7 +19,7 @@ import NoChallenges from "./NoChallenges";
 
 const ChallengeCard = ( ) => {
   const { setIndex } = useChallenge( );
-  const { navigate } = useNavigation( );
+  const { navigate } = useNavigation<DrawerStackScreenProps<"Home">["navigation"]>( );
   const challenge = useLatestChallenge( );
 
   const navToChallenges = ( ) => navigate( "Challenges" );

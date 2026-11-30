@@ -8,6 +8,7 @@ import {
 import i18n from "../../i18n";
 import { baseTextStyles } from "../../styles/textStyles";
 import { textStyles, viewStyles } from "../../styles/toasts/badgeToast";
+import type { DrawerParamList, DrawerStackScreenProps } from "../Navigation/types";
 import { useChallenge } from "../Providers/ChallengeProvider";
 import PercentCircle from "../UIComponents/PercentCircle";
 import StyledText from "../UIComponents/StyledText";
@@ -22,7 +23,7 @@ interface Props {
 
 const ChallengeToast = ( { challenge }: Props ) => {
   const { setIndex } = useChallenge( );
-  const navigation = useNavigation( );
+  const navigation = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
 
   const navToChallenge = ( ) => {
     setIndex( challenge.index );

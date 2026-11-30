@@ -1,8 +1,10 @@
+export type NotificationScreen = "ChallengeDetails" | "iNatStats";
+
 type Notifications = Record<string, {
   title: string;
   message: string;
   iconName: string;
-  nextScreen: string;
+  nextScreen: NotificationScreen;
 }>;
 const notifications: Notifications = {
   challengeProgress: {

@@ -8,6 +8,7 @@ import {
   viewStyles,
 } from "../../../styles/home/seekYearInReview";
 import { baseTextStyles } from "../../../styles/textStyles";
+import type { DrawerStackScreenProps } from "../../Navigation/types";
 import { useAppOrientation } from "../../Providers/AppOrientationProvider";
 import { useCountObservationsForYear } from "../../SeekYearInReview/hooks/seekYearInReviewHooks";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
@@ -24,7 +25,7 @@ const SeekYearInReviewCard = ( ) => {
   if ( month === 0 ) {
     year -= 1;
   }
-  const { navigate } = useNavigation();
+  const { navigate } = useNavigation<DrawerStackScreenProps<"Home">["navigation"]>( );
 
   const { isLandscape } = useAppOrientation();
   const { userProfile } = React.useContext( UserContext );

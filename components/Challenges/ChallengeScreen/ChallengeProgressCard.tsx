@@ -13,6 +13,7 @@ import { imageStyles, textStyles, viewStyles } from "../../../styles/challenges/
 import { baseTextStyles } from "../../../styles/textStyles";
 import { startChallenge } from "../../../utility/challengeHelpers";
 import { formatMonthYear } from "../../../utility/dateHelpers";
+import type { DrawerStackScreenProps } from "../../Navigation/types";
 import { useChallenge } from "../../Providers/ChallengeProvider";
 import PercentCircle from "../../UIComponents/PercentCircle";
 import StyledText from "../../UIComponents/StyledText";
@@ -31,7 +32,7 @@ interface Props {
 
 const ChallengeProgressCard = ( { challenge }: Props ) => {
   const { setIndex } = useChallenge( );
-  const navigation = useNavigation( );
+  const navigation = useNavigation<DrawerStackScreenProps<"Challenges">["navigation"]>( );
   const {
     name,
     availableDate,

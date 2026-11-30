@@ -16,6 +16,7 @@ import { useCommonName } from "../../../utility/customHooks/useCommonName";
 import { useSeenTaxa } from "../../../utility/customHooks/useSeenTaxa";
 import { useUserPhoto } from "../../../utility/customHooks/useUserPhoto";
 import { setRoute, StoredRoutes } from "../../../utility/helpers";
+import type { DrawerParamList, DrawerStackScreenProps } from "../../Navigation/types";
 import { useSpeciesDetail } from "../../Providers/SpeciesDetailProvider";
 import StyledText from "../StyledText";
 
@@ -31,7 +32,7 @@ interface Props {
 
 const SpeciesObservedCell = ( { item }: Props ) => {
   const { setId } = useSpeciesDetail();
-  const { navigate } = useNavigation();
+  const { navigate } = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
   const { taxon } = item;
   const commonName = useCommonName( taxon.id );
 

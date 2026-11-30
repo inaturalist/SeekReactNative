@@ -11,6 +11,7 @@ import logos from "../../assets/logos";
 import i18n from "../../i18n";
 import { imageStyles, textStyles, viewStyles } from "../../styles/about";
 import { baseTextStyles } from "../../styles/textStyles";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useAppOrientation } from "../Providers/AppOrientationProvider";
 import PrivacyAndTerms from "../UIComponents/PrivacyAndTerms";
 import ScrollWithHeader from "../UIComponents/Screens/ScrollWithHeader";
@@ -19,7 +20,7 @@ import { UserContext } from "../UserContext";
 import EmailText from "./EmailText";
 
 const AboutScreen = ( ) => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<DrawerStackScreenProps<"About">["navigation"]>( );
   const appVersion = getVersion();
   const buildVersion = getBuildNumber();
   const { login } = useContext( UserContext );

@@ -13,6 +13,7 @@ import icons from "../../assets/icons";
 import styles from "../../styles/observations/obsCard";
 import { useUserPhoto } from "../../utility/customHooks/useUserPhoto";
 import { setRoute, StoredRoutes } from "../../utility/helpers";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useSpeciesDetail } from "../Providers/SpeciesDetailProvider";
 import SpeciesCard from "../UIComponents/SpeciesCard";
 
@@ -51,7 +52,7 @@ const ObservationCard = ( {
 }: Props ) => {
   const { setId } = useSpeciesDetail( );
   const scrollView = useRef<ScrollView>( null );
-  const { navigate } = useNavigation( );
+  const { navigate } = useNavigation<DrawerStackScreenProps<"Observations">["navigation"]>( );
   const translateX = useSharedValue( 0 );
   const animatedStyle = useAnimatedStyle( ( ) => ( {
     transform: [{ translateX: translateX.value } ],

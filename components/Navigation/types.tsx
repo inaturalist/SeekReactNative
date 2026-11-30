@@ -6,6 +6,16 @@
 import type { DrawerScreenProps } from "@react-navigation/drawer";
 import type { CompositeScreenProps, NavigatorScreenParams } from "@react-navigation/native";
 import type { StackScreenProps } from "@react-navigation/stack";
+import type { Region } from "react-native-maps";
+
+// What LicensePhotos collects and hands to Signup
+export interface SignupUser {
+  email: string;
+  preferred_observation_license: boolean | string | null;
+  preferred_photo_license: boolean | string | null;
+  pi_consent: boolean;
+  data_transfer_consent: boolean;
+}
 
 // Note from the documentation:
 // The type containing the mapping must be a type alias. It cannot be an interface.
@@ -23,7 +33,7 @@ export type DrawerParamList = {
   DebugEmailScreen: undefined;
   Species: undefined;
   SeekYearInReview: undefined;
-  SeekYearInReviewMapScreen: undefined;
+  SeekYearInReviewMapScreen: { year: number; region: Region };
   Notifications: undefined;
 };
 
@@ -45,7 +55,7 @@ export type RootStackParamList = {
   Parent: undefined;
   ParentCheck: undefined;
   LicensePhotos: undefined;
-  Signup: undefined;
+  Signup: { user: SignupUser };
   LoginSuccess: undefined;
   TermsOfService: undefined;
   Privacy: undefined;
@@ -65,6 +75,9 @@ export type DrawerStackScreenProps<T extends keyof DrawerParamList> =
     DrawerScreenProps<DrawerParamList, T>,
     RootStackScreenProps<"Drawer">
   >;
+
+// Root screens a header back arrow can pop to; add a name here when a screen needs one
+export type BackRoute = "Camera";
 
 // https://reactnavigation.org/docs/typescript/?config=dynamic#specifying-default-types-for-usenavigation-link-ref-etc
 declare global {

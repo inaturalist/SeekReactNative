@@ -8,14 +8,15 @@ import {
 import icons from "../../../assets/icons";
 import i18n from "../../../i18n";
 import { imageStyles, viewStyles } from "../../../styles/uiComponents/buttons/backArrow";
+import type { BackRoute, DrawerParamList, DrawerStackScreenProps } from "../../Navigation/types";
 
 interface Props {
   readonly green?: boolean;
-  readonly route?: string | null;
+  readonly route?: BackRoute | null;
 }
 
 const BackArrow = ( { green = false, route = null }: Props ) => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
   const { name } = useRoute();
 
   const handlePress = ( ) => {

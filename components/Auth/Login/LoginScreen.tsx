@@ -1,5 +1,5 @@
 import { useNavigation } from "@react-navigation/native";
-import React, { useContext, useState } from "react";
+import React, { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 
 import i18n from "../../../i18n";
@@ -14,12 +14,12 @@ import GreenText from "../../UIComponents/GreenText";
 import InputField from "../../UIComponents/InputField";
 import ScrollWithHeader from "../../UIComponents/Screens/ScrollWithHeader";
 import StyledText from "../../UIComponents/StyledText";
-import { UserContext } from "../../UserContext";
+import { useUser } from "../../UserContext";
 import ErrorMessage from "../ErrorMessage";
 
 const LoginScreen = ( ) => {
   const { navigate } = useNavigation<RootStackScreenProps<"Login">["navigation"]>( );
-  const { updateLogin } = useContext( UserContext );
+  const { updateLogin } = useUser( );
   const [username, setUsername] = useState( "" );
   const [password, setPassword] = useState( "" );
   const [error, setError] = useState( false );

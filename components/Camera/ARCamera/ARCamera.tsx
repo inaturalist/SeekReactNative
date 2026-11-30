@@ -3,7 +3,6 @@ import { useFocusEffect, useIsFocused, useNavigation } from "@react-navigation/n
 import isNumber from "lodash/isNumber";
 import React, {
   useCallback,
-  useContext,
   useEffect,
   useReducer,
   useState,
@@ -42,7 +41,7 @@ import type { RootStackScreenProps } from "../../Navigation/types";
 import { useCameraLocationPreference } from "../../Providers/CameraLocationPreferenceProvider";
 import { useObservation } from "../../Providers/ObservationProvider";
 import Modal from "../../UIComponents/Modals/Modal";
-import { UserContext } from "../../UserContext";
+import { useUser } from "../../UserContext";
 import CameraError from "../CameraError";
 import ARCameraOverlay from "./ARCameraOverlay";
 import type { ErrorMessage, ReasonMessage } from "./FrameProcessorCamera";
@@ -162,7 +161,7 @@ const ARCamera = ( ) => {
   }, [] );
 
   // determines whether or not to fetch untruncated coords or precise coords for posting to iNat
-  const { login } = useContext( UserContext );
+  const { login } = useUser( );
 
   const pictureTaken = useSharedValue( false );
 

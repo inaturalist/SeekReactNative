@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React from "react";
 import { View } from "react-native";
 
 import i18n from "../../i18n";
@@ -9,7 +9,7 @@ import GreenText from "../UIComponents/GreenText";
 import LoginCard from "../UIComponents/Login/LoginCard";
 import ScrollWithHeader from "../UIComponents/Screens/ScrollWithHeader";
 import StyledText from "../UIComponents/StyledText";
-import { UserContext } from "../UserContext";
+import { useUser } from "../UserContext";
 import AppIconSubHeader from "./AppIconSubHeader";
 import BulletedList from "./BulletedList";
 import INatHeaderLoggedIn from "./iNatHeaderLoggedIn";
@@ -17,7 +17,7 @@ import INatHeaderLoggedOut from "./iNatHeaderLoggedOut";
 import INatPhotos from "./iNatPhotos";
 
 const INatStats = ( ) => {
-  const { login } = useContext( UserContext );
+  const { login } = useUser( );
   const { isTablet } = useAppOrientation( );
 
   return (

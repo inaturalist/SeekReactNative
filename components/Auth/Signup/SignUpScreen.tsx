@@ -154,7 +154,10 @@ class SignUpScreen extends Component<Props, State> {
       } );
   }
 
-  submit( newUser: { updateLogin: () => void } ): void {
+  submit( newUser?: { updateLogin: () => void } ): void {
+    if ( newUser === undefined ) {
+      throw new Error( "SignUpScreen must be used within a UserLoginProvider" );
+    }
     this.createNewiNatUser( newUser );
   }
 

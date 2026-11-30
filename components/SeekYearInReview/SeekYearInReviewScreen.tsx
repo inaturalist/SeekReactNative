@@ -1,5 +1,5 @@
 import { useNavigation } from "@react-navigation/native";
-import React, { useCallback, useContext, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { Image, TouchableOpacity, View } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 
@@ -26,7 +26,7 @@ import GreenText from "../UIComponents/GreenText";
 import Modal from "../UIComponents/Modals/Modal";
 import ScrollWithHeader from "../UIComponents/Screens/ScrollWithHeader";
 import StyledText from "../UIComponents/StyledText";
-import { UserContext } from "../UserContext";
+import { useUser } from "../UserContext";
 import {
   useCountObservationsForYear,
   useFetchChallengesForYear,
@@ -78,7 +78,7 @@ const SeekYearInReviewScreen = () => {
   const closeModal = useCallback( () => setModal( false ), [] );
 
   const { isTablet } = useAppOrientation();
-  const { userProfile, login } = useContext( UserContext );
+  const { userProfile, login } = useUser( );
 
   const count = useUploadedObservationCount( { login, username: userProfile?.login, year } );
   const countObservationsThisYear = useCountObservationsForYear( year );

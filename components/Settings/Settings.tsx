@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React from "react";
 import { View } from "react-native";
 
 import { viewStyles } from "../../styles/settings";
@@ -6,14 +6,14 @@ import { useAppOrientation } from "../Providers/AppOrientationProvider";
 import AccountDeletion from "../UIComponents/AccountDeletion";
 import DonateCard from "../UIComponents/Cards/DonateCard";
 import ScrollWithHeader from "../UIComponents/Screens/ScrollWithHeader";
-import { UserContext } from "../UserContext";
+import { useUser } from "../UserContext";
 import CameraSettings from "./CameraSettings";
 import LanguagePicker from "./LanguagePicker";
 import SpeciesDetail from "./SpeciesDetail";
 
 const SettingsScreen = ( ) => {
   const { isTablet } = useAppOrientation( );
-  const { login } = useContext( UserContext );
+  const { login } = useUser( );
 
   return (
     <ScrollWithHeader header="menu.settings" footer>

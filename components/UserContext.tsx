@@ -14,11 +14,14 @@ interface UserContextValue {
   updateLogin: ( ) => Promise<void>;
 }
 
-// Logged out until UserLoginProvider has read the saved login
-const UserContext = React.createContext<UserContextValue>( {
-  login: null,
-  userProfile: null,
-  updateLogin: async ( ) => {},
-} );
+const UserContext = React.createContext<UserContextValue | undefined>( undefined );
 
-export { UserContext };
+function useUser( ) {
+  const context = React.useContext( UserContext );
+  if ( context === undefined ) {
+    throw new Error( "useUser must be used within a UserLoginProvider" );
+  }
+  return context;
+}
+
+export { UserContext, useUser };

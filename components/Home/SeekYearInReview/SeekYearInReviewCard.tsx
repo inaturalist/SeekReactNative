@@ -13,7 +13,7 @@ import { useAppOrientation } from "../../Providers/AppOrientationProvider";
 import { useCountObservationsForYear } from "../../SeekYearInReview/hooks/seekYearInReviewHooks";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 import StyledText from "../../UIComponents/StyledText";
-import { UserContext } from "../../UserContext";
+import { useUser } from "../../UserContext";
 
 
 const SeekYearInReviewCard = ( ) => {
@@ -28,7 +28,7 @@ const SeekYearInReviewCard = ( ) => {
   const { navigate } = useNavigation<DrawerStackScreenProps<"Home">["navigation"]>( );
 
   const { isLandscape } = useAppOrientation();
-  const { userProfile } = React.useContext( UserContext );
+  const { userProfile } = useUser( );
   const countObservationsThisYear = useCountObservationsForYear( year );
 
   const navToSeekYearInReview = () => navigate( "SeekYearInReview" );

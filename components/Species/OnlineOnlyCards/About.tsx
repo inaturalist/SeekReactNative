@@ -1,5 +1,5 @@
 import { useNavigation } from "@react-navigation/native";
-import React, { useContext } from "react";
+import React from "react";
 import HTML from "react-native-render-html";
 
 import i18n from "../../../i18n";
@@ -9,7 +9,7 @@ import { baseTextStyles } from "../../../styles/textStyles";
 import { useCommonName } from "../../../utility/customHooks/useCommonName";
 import SpeciesDetailCard from "../../UIComponents/SpeciesDetailCard";
 import StyledText from "../../UIComponents/StyledText";
-import { UserContext } from "../../UserContext";
+import { useUser } from "../../UserContext";
 
 interface Props {
   readonly loading: boolean;
@@ -27,8 +27,7 @@ const About = ( {
   scientificName,
 }: Props ) => {
   const navigation = useNavigation();
-  // TODO: UserContext TS
-  const { login } = useContext( UserContext );
+  const { login } = useUser( );
   const commonName = useCommonName( id );
 
   const html = about ? `${about}`.replace( /<b>/g, "" ) : null;

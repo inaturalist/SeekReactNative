@@ -1,15 +1,15 @@
-import React, { useContext } from "react";
+import React from "react";
 
 import i18n from "../../../i18n";
 import { textStyles } from "../../../styles/iNaturalist/iNatStats";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { removeAccessToken } from "../../../utility/loginHelpers";
-import { UserContext } from "../../UserContext";
+import { useUser } from "../../UserContext";
 import GreenButton from "../Buttons/GreenButton";
 import StyledText from "../StyledText";
 
 const INatSignOut = ( ) => {
-  const { updateLogin } = useContext( UserContext );
+  const { updateLogin } = useUser( );
 
   const logUserOut = async ( ) => {
     const loggedOut = await removeAccessToken( );

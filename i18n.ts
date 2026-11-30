@@ -146,7 +146,7 @@ i18n.enableFallback = true;
     if ( mod10 === 1 && mod100 !== 11 ) {
       return ["one"];
     }
-    if ( [2, 3, 4].indexOf( mod10 ) >= 0 && ![12, 13, 14].indexOf( mod100 ) >= 0 ) {
+    if ( [2, 3, 4].indexOf( mod10 ) >= 0 && [12, 13, 14].indexOf( mod100 ) < 0 ) {
       return ["few"];
     }
     return ["other"];

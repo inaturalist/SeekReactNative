@@ -21,7 +21,6 @@ interface Props {
 
 const PostToiNat = ( { color, taxaInfo }: Props ) => {
   const navigation = useNavigation( );
-  // TODO: UserContext to TS
   const { login } = useContext( UserContext );
   const [postingSuccess, setPostingSuccess] = useState( false );
 

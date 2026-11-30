@@ -1,6 +1,6 @@
 import { useNavigation } from "@react-navigation/native";
 import { getUnixTime } from "date-fns";
-import React, { useContext, useState } from "react";
+import React, { useState } from "react";
 import {
   Image,
   Platform,
@@ -19,8 +19,8 @@ import { dirGeomodel, dirModel, dirTaxonomy } from "../../../utility/dirStorage"
 import readExifFromMultiplePhotos from "../../../utility/parseExif";
 import { checkForPhotoMetaData } from "../../../utility/photoHelpers";
 import { useObservation } from "../../Providers/ObservationProvider";
+import { useUser } from "../../Providers/UserLoginProvider";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
-import { UserContext } from "../../UserContext";
 import InatVision from "./helpers/visionPluginWrapper";
 
 const logger = log.extend( "GalleryButton.tsx" );
@@ -31,7 +31,7 @@ interface Props {
 
 const GalleryButton = ( { setIsActive }: Props ) => {
   const { startObservationWithImage } = useObservation();
-  const { login } = useContext( UserContext );
+  const { login } = useUser( );
   const navigation = useNavigation( );
   const [imageSelected, setImageSelected] = useState( false );
 

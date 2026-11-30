@@ -1,5 +1,5 @@
 import Clipboard from "@react-native-clipboard/clipboard";
-import React, { useContext, useState } from "react";
+import React, { useState } from "react";
 import {
   TouchableOpacity,
   View,
@@ -10,12 +10,12 @@ import i18n from "../../i18n";
 import { textStyles, viewStyles } from "../../styles/about";
 import { colors } from "../../styles/global";
 import { baseTextStyles } from "../../styles/textStyles";
+import { useUser } from "../Providers/UserLoginProvider";
 import StyledText from "../UIComponents/StyledText";
 import ToastAnimation from "../UIComponents/ToastAnimation";
-import { UserContext } from "../UserContext";
 
 const EmailText = () => {
-  const { login } = useContext( UserContext );
+  const { login } = useUser( );
   const [copied, setCopied] = useState( false );
 
   if ( !login ) {

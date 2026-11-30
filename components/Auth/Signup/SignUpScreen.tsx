@@ -1,4 +1,4 @@
-import React, { Component } from "react";
+import React, { useState } from "react";
 import { View } from "react-native";
 import * as RNLocalize from "react-native-localize";
 
@@ -9,11 +9,11 @@ import { createJwtToken } from "../../../utility/helpers";
 import { formatError, saveAccessToken } from "../../../utility/loginHelpers";
 import createUserAgent from "../../../utility/userAgent";
 import type { RootStackScreenProps, SignupUser } from "../../Navigation/types";
+import { useUser } from "../../Providers/UserLoginProvider";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 import GreenText from "../../UIComponents/GreenText";
 import InputField from "../../UIComponents/InputField";
 import ScrollWithHeader from "../../UIComponents/Screens/ScrollWithHeader";
-import { UserContext } from "../../UserContext";
 import ErrorMessage from "../ErrorMessage";
 
 // login and password are only set once the user types them on this screen
@@ -23,50 +23,23 @@ interface User extends SignupUser {
   password_confirmation?: string;
 }
 
-interface State {
-  user: User;
-  error: string | null;
-}
-
 type Props = RootStackScreenProps<"Signup">;
 
 const site = EnvConfig.oauthApiURL;
 
-class SignUpScreen extends Component<Props, State> {
-  constructor( props: Props ) {
-    super( props );
+const SignUpScreen = ( { route, navigation }: Props ) => {
+  const { updateLogin } = useUser( );
+  const [user, setUser] = useState<User>( { ...route.params.user } );
+  const [error, setError] = useState<string | null>( null );
 
-    const { user } = props.route.params;
+  const resetForm = ( ) => setUser( current => ( {
+    ...current,
+    login: "",
+    password: "",
+    password_confirmation: "",
+  } ) );
 
-    this.state = {
-      user: { ...user },
-      error: null,
-    };
-  }
-
-  setErrorOrMessage( error: string | null ): void {
-    this.setState( { error } );
-  }
-
-  resetForm( ): void {
-    const { user } = this.state;
-    this.setState( {
-      user: {
-        ...user,
-        login: "",
-        password: "",
-        password_confirmation: "",
-      },
-    } );
-  }
-
-  submitSuccess( ): void {
-    const { navigation } = this.props;
-    navigation.navigate( "LoginSuccess" );
-  }
-
-  retrieveOAuthToken( newUser: { updateLogin: () => void } ): void {
-    const { user } = this.state;
+  const retrieveOAuthToken = ( ) => {
     const params = {
       client_id: EnvConfig.appId,
       client_secret: EnvConfig.appSecret,
@@ -94,24 +67,23 @@ class SignUpScreen extends Component<Props, State> {
       } ) => {
         const errorDescription = responseJson.error_description;
         if ( errorDescription ) {
-          this.setErrorOrMessage( errorDescription );
+          setError( errorDescription );
         } else if ( responseJson.error === 400 ) {
-          this.setErrorOrMessage( i18n.t( "inat_login.authentication_failed" ) );
+          setError( i18n.t( "inat_login.authentication_failed" ) );
         }
 
         const accessToken = responseJson.access_token;
         saveAccessToken( accessToken );
-        newUser.updateLogin( );
-        this.resetForm( );
-        this.submitSuccess( );
+        updateLogin( );
+        resetForm( );
+        navigation.navigate( "LoginSuccess" );
       } ).catch( ( e ) => {
         console.log( e, "couldn't get /oauth/token" );
-        this.setErrorOrMessage( null );
+        setError( null );
       } );
-  }
+  };
 
-  createNewiNatUser( newUser: { updateLogin: () => void } ): void {
-    const { user } = this.state;
+  const createNewiNatUser = ( ) => {
     const token = createJwtToken( );
     const params = {
       user: {
@@ -143,83 +115,56 @@ class SignUpScreen extends Component<Props, State> {
 
         if ( responseJson.status === 201 ) {
           // message for the user to check their email confirmation
-          this.setErrorOrMessage( message );
+          setError( message );
         } else if ( errors?.length > 0 ) {
-          this.setErrorOrMessage( errors[0] );
+          setError( errors[0] );
         } else if ( id ) {
-          this.retrieveOAuthToken( newUser );
+          retrieveOAuthToken( );
         }
       } ).catch( ( err ) => {
-        this.setErrorOrMessage( err );
+        setError( err );
       } );
-  }
+  };
 
-  submit( newUser: { updateLogin: () => void } ): void {
-    this.createNewiNatUser( newUser );
-  }
+  const updateUsername = ( value: string ) => setUser( { ...user, login: value } );
 
-  updateUsername( value: string ): void {
-    const { user } = this.state;
+  const updatePassword = ( value: string ) => setUser( {
+    ...user,
+    password: value,
+    // note: we don't have a UI for password confirmation
+    password_confirmation: value,
+  } );
 
-    this.setState( {
-      user: {
-        ...user,
-        login: value,
-      },
-    } );
-  }
-
-  updatePassword( value: string ): void {
-    const { user } = this.state;
-
-    this.setState( {
-      user: {
-        ...user,
-        password: value,
-        // note: we don't have a UI for password confirmation
-        password_confirmation: value,
-      },
-    } );
-  }
-
-  render( ) {
-    const { error, user } = this.state;
-
-    return (
-      <UserContext.Consumer>
-        {userContext => (
-          <ScrollWithHeader header="login.sign_up">
-            <View style={styles.leftTextMargins}>
-              <GreenText allowFontScaling={false} smaller text="inat_login.username" />
-            </View>
-            <InputField
-              handleTextChange={( value: string ) => this.updateUsername( value )}
-              placeholder={i18n.t( "inat_login.username" )}
-              text={user.login}
-              type="username"
-            />
-            <View style={styles.leftTextMargins}>
-              <GreenText allowFontScaling={false} smaller text="inat_login.password" />
-            </View>
-            <InputField
-              handleTextChange={( value: string ) => this.updatePassword( value )}
-              placeholder="*********"
-              text={user.password}
-              type="password"
-            />
-            {error
-              ? <ErrorMessage error={formatError( error )} />
-              : <View style={styles.greenButtonMargin} />}
-            <GreenButton
-              handlePress={( ) => this.submit( userContext )}
-              login
-              text="inat_signup.sign_up"
-            />
-          </ScrollWithHeader>
-        ) }
-      </UserContext.Consumer>
-    );
-  }
-}
+  return (
+    <ScrollWithHeader header="login.sign_up">
+      <View style={styles.leftTextMargins}>
+        <GreenText allowFontScaling={false} smaller text="inat_login.username" />
+      </View>
+      <InputField
+        handleTextChange={updateUsername}
+        placeholder={i18n.t( "inat_login.username" )}
+        text={user.login}
+        type="username"
+      />
+      <View style={styles.leftTextMargins}>
+        <GreenText allowFontScaling={false} smaller text="inat_login.password" />
+      </View>
+      <InputField
+        handleTextChange={updatePassword}
+        placeholder="*********"
+        text={user.password}
+        type="password"
+      />
+      {error
+        ? <ErrorMessage error={formatError( error )} />
+        : <View style={styles.greenButtonMargin} />}
+      <GreenButton
+        handlePress={createNewiNatUser}
+        login
+        text="inat_signup.sign_up"
+      />
+    </ScrollWithHeader>
+  );
+};
 
 export default SignUpScreen;

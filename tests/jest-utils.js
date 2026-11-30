@@ -6,7 +6,7 @@ import { ChallengeProvider } from "../components/Providers/ChallengeProvider";
 import { LanguageContext } from "../components/Providers/LanguageProvider";
 import { ObservationProvider } from "../components/Providers/ObservationProvider";
 import { SpeciesDetailProvider } from "../components/Providers/SpeciesDetailProvider";
-import { UserContext } from "../components/UserContext";
+import { UserContext } from "../components/Providers/UserLoginProvider";
 
 const AllTheProviders = ( { children } ) => {
   return (

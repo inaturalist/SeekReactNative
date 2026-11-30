@@ -30,7 +30,7 @@ import { LanguageProvider } from "./Providers/LanguageProvider";
 import { ObservationProvider } from "./Providers/ObservationProvider";
 import { SpeciesDetailProvider } from "./Providers/SpeciesDetailProvider";
 import { SpeciesNearbyProvider } from "./Providers/SpeciesNearbyProvider";
-import UserLoginProvider from "./Providers/UserLoginProvider";
+import { UserLoginProvider } from "./Providers/UserLoginProvider";
 
 const logger = log.extend( "App.tsx" );
 

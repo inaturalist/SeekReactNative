@@ -1,14 +1,14 @@
 import { useNavigation } from "@react-navigation/native";
-import React, { useContext, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 
 import i18n from "../../i18n";
 import styles from "../../styles/match/match";
 import { baseTextStyles } from "../../styles/textStyles";
 import { fetchPostingSuccess } from "../../utility/loginHelpers";
+import { useUser } from "../Providers/UserLoginProvider";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
 import StyledText from "../UIComponents/StyledText";
-import { UserContext } from "../UserContext";
 
 interface Props {
   readonly color: string;
@@ -21,7 +21,7 @@ interface Props {
 
 const PostToiNat = ( { color, taxaInfo }: Props ) => {
   const navigation = useNavigation( );
-  const { login } = useContext( UserContext );
+  const { login } = useUser( );
   const [postingSuccess, setPostingSuccess] = useState( false );
 
   const fetchPostingStatus = async ( ) => {

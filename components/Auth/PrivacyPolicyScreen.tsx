@@ -1,15 +1,15 @@
-import React, { useContext } from "react";
+import React from "react";
 import type { RenderersProps } from "react-native-render-html";
 import HTML from "react-native-render-html";
 
 import { textStyles, viewStyles } from "../../styles/auth/privacy";
 import { dimensions, htmlFonts } from "../../styles/global";
 import { baseTextStyles } from "../../styles/textStyles";
+import { useUser } from "../Providers/UserLoginProvider";
 import ScrollWithHeader from "../UIComponents/Screens/ScrollWithHeader";
-import { UserContext } from "../UserContext";
 
 const PrivacyPolicyScreen = () => {
-  const { login } = useContext( UserContext );
+  const { login } = useUser( );
 
   const iNatHtml = `<p><i>Last Modified on July 11, 2023</i></p>
 

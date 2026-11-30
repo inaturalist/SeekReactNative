@@ -15,8 +15,8 @@ import { fetchAccessToken, removeAccessToken } from "../../utility/loginHelpers"
 import { fetchJSONWebToken } from "../../utility/tokenHelpers";
 import createUserAgent from "../../utility/userAgent";
 import ErrorScreen from "../Camera/Gallery/Error";
+import { useUser } from "../Providers/UserLoginProvider";
 import StyledText from "../UIComponents/StyledText";
-import { UserContext } from "../UserContext";
 
 interface Props {
   // TODO: navigation TS
@@ -28,7 +28,7 @@ interface Props {
 
 const FullWebView = ( { navigation, headerText, uri, loggedIn }: Props ) => {
   const navBack = () => navigation.goBack();
-  const { updateLogin } = React.useContext( UserContext );
+  const { updateLogin } = useUser( );
 
   const [token, setToken] = React.useState<
     string | {

@@ -1,12 +1,26 @@
 import type { PropsWithChildren } from "react";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import Realm from "realm";
 
 import realmConfig from "../../models";
 import { setupChallenges } from "../../utility/challengeHelpers";
 import { fetchAccessToken, fetchUserProfile } from "../../utility/loginHelpers";
-import type { UserProfile } from "../UserContext";
-import { UserContext } from "../UserContext";
+
+interface UserProfile {
+  // nullable because they are read back from optional LoginRealm fields
+  login: string | null;
+  icon: string | null;
+  isAdmin: boolean;
+}
+
+interface UserContextValue {
+  // the access token, null when logged out
+  login: string | null;
+  userProfile: UserProfile | null;
+  updateLogin: ( ) => Promise<void>;
+}
+
+const UserContext = createContext<UserContextValue | undefined>( undefined );
 
 const UserLoginProvider = ( { children }: PropsWithChildren ) => {
   const [login, setLogin] = useState<string | null>( null );
@@ -111,4 +125,16 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
   );
 };
 
-export default UserLoginProvider;
+function useUser( ) {
+  const context = useContext( UserContext );
+  if ( context === undefined ) {
+    throw new Error( "useUser must be used within a UserLoginProvider" );
+  }
+  return context;
+}
+
+export {
+  UserContext,
+  UserLoginProvider,
+  useUser,
+};

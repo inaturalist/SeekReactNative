@@ -8,7 +8,7 @@ import makeWebshell, {
 import { useNetInfo } from "@react-native-community/netinfo";
 import { useNavigation } from "@react-navigation/native";
 import inatjs from "inaturalistjs";
-import React, { useCallback, useContext, useEffect } from "react";
+import React, { useCallback, useEffect } from "react";
 import { View } from "react-native";
 import { WebView } from "react-native-webview";
 
@@ -17,9 +17,9 @@ import { textStyles, viewStyles } from "../../../styles/home/announcements";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { fetchAccessToken } from "../../../utility/loginHelpers";
 import { fetchJSONWebToken } from "../../../utility/tokenHelpers";
+import { useUser } from "../../Providers/UserLoginProvider";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 import StyledText from "../../UIComponents/StyledText";
-import { UserContext } from "../../UserContext";
 
 const Webshell = makeWebshell(
   WebView,
@@ -83,7 +83,7 @@ const Announcements = ( ) => {
       } );
   }, [locale] );
 
-  const { userProfile } = useContext( UserContext );
+  const { userProfile } = useUser( );
 
   const { login } = userProfile || {
     login: null,

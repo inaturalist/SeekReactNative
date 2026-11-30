@@ -1,5 +1,5 @@
 import { useNavigation } from "@react-navigation/native";
-import React, { useContext } from "react";
+import React from "react";
 import {
   Image,
   TouchableOpacity,
@@ -13,17 +13,17 @@ import { imageStyles, textStyles, viewStyles } from "../../styles/about";
 import { baseTextStyles } from "../../styles/textStyles";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useAppOrientation } from "../Providers/AppOrientationProvider";
+import { useUser } from "../Providers/UserLoginProvider";
 import PrivacyAndTerms from "../UIComponents/PrivacyAndTerms";
 import ScrollWithHeader from "../UIComponents/Screens/ScrollWithHeader";
 import StyledText from "../UIComponents/StyledText";
-import { UserContext } from "../UserContext";
 import EmailText from "./EmailText";
 
 const AboutScreen = ( ) => {
   const navigation = useNavigation<DrawerStackScreenProps<"About">["navigation"]>( );
   const appVersion = getVersion();
   const buildVersion = getBuildNumber();
-  const { login } = useContext( UserContext );
+  const { login } = useUser( );
   const { isTablet } = useAppOrientation( );
 
   const navToDebug = () => navigation.navigate( "DebugEmailScreen" );

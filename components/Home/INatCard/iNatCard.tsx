@@ -1,16 +1,16 @@
-import React, { useContext } from "react";
+import React from "react";
 import { View } from "react-native";
 
 import { viewStyles } from "../../../styles/home/inatCard";
 import { useAppOrientation } from "../../Providers/AppOrientationProvider";
+import { useUser } from "../../Providers/UserLoginProvider";
 import GreenText from "../../UIComponents/GreenText";
-import { UserContext } from "../../UserContext";
 import useLatestChallenge from "../Challenges/hooks/challengeCardHooks";
 import INatCardLoggedIn from "./iNatCardLoggedIn";
 import INatCardLoggedOut from "./iNatCardLoggedOut";
 
 const INatCard = ( ) => {
-  const { login } = useContext( UserContext );
+  const { login } = useUser( );
   const { isLandscape } = useAppOrientation( );
   const challenge = useLatestChallenge( );
 

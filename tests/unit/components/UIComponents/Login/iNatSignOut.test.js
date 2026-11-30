@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen } from "tests/jest-utils";
 
-import UserLoginProvider from "../../../../../components/Providers/UserLoginProvider";
+import { UserLoginProvider } from "../../../../../components/Providers/UserLoginProvider";
 import INatSignOut from "../../../../../components/UIComponents/Login/iNatSignOut";
 
 function renderWithoutUser() {

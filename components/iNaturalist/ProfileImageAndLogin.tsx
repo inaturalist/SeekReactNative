@@ -8,8 +8,8 @@ import logos from "../../assets/logos";
 import i18n from "../../i18n";
 import { imageStyles, textStyles, viewStyles } from "../../styles/iNaturalist/iNatStats";
 import { baseTextStyles } from "../../styles/textStyles";
+import { useUser } from "../Providers/UserLoginProvider";
 import StyledText from "../UIComponents/StyledText";
-import { UserContext } from "../UserContext";
 
 interface Props {
   count?: number;
@@ -20,7 +20,7 @@ const ProfileImageAndLogin = ( { count, reload }: Props ) => {
   const netInfo = useNetInfo();
   const { isConnected } = netInfo;
 
-  const { userProfile } = React.useContext( UserContext );
+  const { userProfile } = useUser( );
   const { name } = useRoute();
   const home = "Home";
   const isHomeScreen = name === home;

@@ -1,4 +1,5 @@
-const missions = [
+// One entry per challenge, keyed by mission index
+const missions: Record<string, { number: number; types: string[] }>[] = [
   {
     // apr 2019
     0: {

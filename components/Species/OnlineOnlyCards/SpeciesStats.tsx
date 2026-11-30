@@ -54,7 +54,7 @@ const SpeciesStats = ( { loading, stats, region, id, seenDate }: Props ) => {
           if ( taxonStats ) {
             const { threatened, endemic, introduced, native } = taxonStats;
 
-            const tags = {
+            const tags: Record<string, boolean | undefined> = {
               threatened,
               endemic,
               introduced,

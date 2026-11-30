@@ -7,7 +7,7 @@ import { viewStyles } from "../../styles/onboarding";
 import Button from "./Button";
 import Dots from "./Dots";
 
-const gradientColors = {
+const gradientColors: Record<number, string[]> = {
   "0": ["#50c49c", "#1b6537"],
   "1": ["#43b7a8", "#1d5d49"],
   "2": ["#3ab6bb", "#184b56"],

@@ -12,17 +12,10 @@ import { ranks } from "../../../utility/dictionaries/taxonomyDicts";
 import { useAppOrientation } from "../../Providers/AppOrientationProvider";
 import GreenRectangle from "../../UIComponents/GreenRectangle";
 import StyledText from "../../UIComponents/StyledText";
-
-interface Prediction {
-  name: string;
-  taxon_id: number;
-  rank_level: number;
-  combined_score: number;
-  ancestor_ids: number[];
-}
+import type { SortedPrediction } from "./ARCamera";
 
 interface Props {
-  prediction: Prediction;
+  prediction?: SortedPrediction;
 }
 
 const ARCameraHeader = ( { prediction }: Props ) => {
@@ -36,7 +29,7 @@ const ARCameraHeader = ( { prediction }: Props ) => {
   let id: number | null = null;
 
   if ( rankToRender && !scientificNames ) {
-    id = prediction?.taxon_id;
+    id = prediction?.taxon_id ?? null;
   } else {
     id = null;
   }

@@ -24,6 +24,7 @@ import LoadingWheel from "../../UIComponents/LoadingWheel";
 import StyledText from "../../UIComponents/StyledText";
 import ToastAnimation from "../../UIComponents/ToastAnimation";
 import ToastAnimationWithText from "../../UIComponents/ToastAnimationWithText";
+import type { SortedPrediction } from "./ARCamera";
 import { TOAST } from "./ARCamera";
 import ARCameraHeader from "./ARCameraHeader";
 import CameraFlip from "./CameraFlip";
@@ -31,17 +32,9 @@ import Flash from "./Flash";
 import GalleryButton from "./GalleryButton";
 import Location from "./Location";
 
-interface Prediction {
-  name: string;
-  taxon_id: number;
-  rank_level: number;
-  combined_score: number;
-  ancestor_ids: number[];
-}
-
 interface Props {
   takePicture: ( ) => void;
-  prediction?: Prediction;
+  prediction?: SortedPrediction;
   pictureTaken: boolean;
   cameraLoaded: boolean;
   filterByTaxonId: ( taxonId: string | null, negativeFilter: boolean ) => void;

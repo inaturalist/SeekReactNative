@@ -61,7 +61,7 @@ interface GMTTimeResult {
   dateForDisplay: string | null;
 }
 
-const locales = {
+const locales: Record<string, Locale> = {
   af,
   ar,
   bg,

@@ -8,16 +8,14 @@ import { colors } from "../../../styles/global";
 import styles from "../../../styles/species/speciesChart";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { useFetchUserSettings } from "../../../utility/customHooks/useFetchUserSettings";
+import type { MaybeRegion } from "../../../utility/customHooks/useRegion";
 import { createShortMonthsList } from "../../../utility/dateHelpers";
 import { fetchHistogram } from "../../../utility/speciesDetailHelpers";
 import SpeciesDetailCard from "../../UIComponents/SpeciesDetailCard";
 
 interface Props {
   readonly id: number;
-  readonly region: {
-    latitude: number;
-    longitude: number;
-  };
+  readonly region: MaybeRegion;
 }
 
 interface Datum {

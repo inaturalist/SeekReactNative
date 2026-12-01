@@ -9,6 +9,7 @@ import {
 import i18n from "../../../i18n";
 import { textStyles, viewStyles } from "../../../styles/species/speciesStats";
 import { baseTextStyles } from "../../../styles/textStyles";
+import type { MaybeRegion } from "../../../utility/customHooks/useRegion";
 import StyledText from "../../UIComponents/StyledText";
 
 interface Props {
@@ -16,10 +17,7 @@ interface Props {
   readonly stats: {
     endangered: boolean;
   };
-  readonly region: {
-    latitude: number;
-    longitude: number;
-  };
+  readonly region: MaybeRegion;
   readonly id: number;
   readonly seenDate: string | null;
 }

@@ -11,6 +11,7 @@ import logos from "../../../assets/logos";
 import i18n from "../../../i18n";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/species/iNatObs";
 import { baseTextStyles } from "../../../styles/textStyles";
+import type { MaybeRegion } from "../../../utility/customHooks/useRegion";
 import { localizeNumber } from "../../../utility/helpers";
 import type { DrawerStackScreenProps } from "../../Navigation/types";
 import SpeciesDetailCard from "../../UIComponents/SpeciesDetailCard";
@@ -19,10 +20,7 @@ import StyledText from "../../UIComponents/StyledText";
 interface Props {
   readonly id: number | null;
   readonly timesSeen: number | null;
-  readonly region: {
-    latitude: number;
-    longitude: number;
-  };
+  readonly region: MaybeRegion;
 }
 
 const INatObs = ( { id, timesSeen, region }: Props ) => {

@@ -29,7 +29,13 @@ const SpeciesMap = ( {
   const [mapReady, setMapReady] = useState( false );
   const navigation = useNavigation<DrawerStackScreenProps<"Species">["navigation"]>( );
 
-  const navToRangeMap = React.useCallback( ( ) => navigation.navigate( "RangeMap", { region, id, seenDate } ), [id, navigation, region, seenDate] );
+  const navToRangeMap = React.useCallback( ( ) => {
+    // the map is hidden without a region, so this is only reachable with one
+    if ( region.latitude === undefined ) {
+      return;
+    }
+    navigation.navigate( "RangeMap", { region, id, seenDate } );
+  }, [id, navigation, region, seenDate] );
 
   const displayMap = ( ) => {
     if ( region.latitude === undefined || !id ) {

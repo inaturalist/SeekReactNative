@@ -32,15 +32,15 @@ const useRegion = (
 
   useEffect( () => {
     // if user has seen observation, fetch data based on obs location
-    if ( seenTaxa && seenTaxa.latitude ) {
-      setNewRegion( seenTaxa );
+    if ( seenTaxa && seenTaxa.latitude && seenTaxa.longitude !== undefined ) {
+      setNewRegion( { latitude: seenTaxa.latitude, longitude: seenTaxa.longitude } );
     }
   }, [seenTaxa] );
 
   useEffect( () => {
       // otherwise, fetch data based on user location
-    if ( !seenTaxa && ( coords && coords.latitude ) ) {
-      setNewRegion( coords );
+    if ( !seenTaxa && coords && coords.latitude && coords.longitude !== undefined ) {
+      setNewRegion( { latitude: coords.latitude, longitude: coords.longitude } );
     }
   }, [coords, seenTaxa] );
 

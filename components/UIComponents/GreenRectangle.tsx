@@ -20,7 +20,7 @@ const GreenRectangle = ( { text, color, letterSpacing, textColor }: Props ) => (
     <StyledText style={[
       baseTextStyles.challengeItemTitleWhite,
       textStyles.greenButtonText,
-      letterSpacing && { letterSpacing },
+      letterSpacing ? { letterSpacing } : undefined,
       textColor && { color: textColor },
     ]}>
       {text.toLocaleUpperCase()}

@@ -81,7 +81,7 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
               )}
               <StyledText style={[
                 baseTextStyles.emptyState,
-                region.latitude && viewStyles.margin,
+                region.latitude ? viewStyles.margin : undefined,
               ]}
               >
                 {i18n.t( "species_detail.worldwide" )}

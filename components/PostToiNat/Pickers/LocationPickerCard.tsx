@@ -14,23 +14,13 @@ import styles from "../../../styles/posting/postToiNat";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { truncateCoordinates } from "../../../utility/locationHelpers";
 import StyledText from "../../UIComponents/StyledText";
+import type { EditedObservation } from "../types";
 import LocationPicker from "./LocationPicker";
 
 interface Props {
   location: string | null;
   updateLocation: ( lat: number | null, long: number | null, accuracy: number ) => void;
-  observation: {
-    observed_on_string: string | null;
-    taxon_id: number | null;
-    geoprivacy: string;
-    captive_flag: boolean;
-    place_guess: string | null;
-    latitude: number | null;
-    longitude: number | null;
-    positional_accuracy: number | null;
-    description: string | null;
-    vision: boolean;
-  };
+  observation: EditedObservation;
 }
 
 const LocationPickerCard = ( { location, updateLocation, observation }: Props ) => {

@@ -24,30 +24,13 @@ import Padding from "../UIComponents/Padding";
 import SpeciesCard from "../UIComponents/SpeciesCard";
 import StyledText from "../UIComponents/StyledText";
 import { useSearchSpecies } from "./hooks/postingHooks";
-
-interface Taxon {
-  // null when the match was unidentified, until the user picks a species
-  name?: string | null;
-  iconicTaxonId?: number;
-  preferredCommonName?: string | null;
-  taxaId?: number | null;
-}
-
-interface Suggestion {
-  header?: string;
-  type?: string;
-  image?: string;
-  commonName?: string | null;
-  scientificName?: string | null;
-  id?: number | null;
-  iconicTaxonId?: number | null;
-}
+import type { PostTaxon, Suggestion, UpdateTaxon } from "./types";
 
 interface Props {
   toggleSpeciesModal: () => void;
   image: string;
-  updateTaxon: ( id: number, commonName: string, scientificName: string ) => void;
-  seekId: Taxon;
+  updateTaxon: UpdateTaxon;
+  seekId: PostTaxon;
 }
 
 const SelectSpecies = ( {
@@ -103,11 +86,11 @@ const SelectSpecies = ( {
   const handleTextChange = useCallback( ( text: string ) => setTextInput( text ), [] );
 
   const renderItem = useCallback(
-    ( { item }: { item: any } ) => {
+    ( { item }: { item: Suggestion } ) => {
       if ( item.type === "header" ) {
         return (
           <View style={viewStyles.headerMargins}>
-            <GreenText text={item.header} />
+            <GreenText text={item.header ?? ""} />
           </View>
         );
       }
@@ -125,7 +108,7 @@ const SelectSpecies = ( {
         iconicTaxonId: item.iconicTaxonId,
       };
 
-      const photo = item.image && { uri: item.image }; // account for null case
+      const photo = item.image ? { uri: item.image } : undefined; // account for null case
 
       return (
         <View key={`${item.scientificName}${item.id}`} style={viewStyles.card}>
@@ -136,7 +119,7 @@ const SelectSpecies = ( {
     [updateTaxon, toggleSpeciesModal],
   );
 
-  const extractKey = ( item: any, index: number ) => item + index;
+  const extractKey = ( _item: Suggestion, index: number ) => index.toString( );
 
   const renderPadding = ( ) => <SafeAreaView edges={["bottom"]}>
     <Padding />
@@ -177,19 +160,17 @@ const SelectSpecies = ( {
           placeholder={i18n.t( "posting.look_up" )}
           placeholderTextColor={colors.placeholderGray}
           style={[baseTextStyles.inputField, textStyles.inputField]}
-          defaultValue={textInput}
+          defaultValue={textInput ?? undefined}
         />
       </View>
       <FlashList
         ref={sectionList}
         contentContainerStyle={viewStyles.whiteContainer}
         data={data}
-        initialNumToRender={5}
-        stickySectionHeadersEnabled={false}
         keyExtractor={extractKey}
         ListFooterComponent={renderPadding}
         renderItem={renderItem}
-        getItemType={( item: any ) => {
+        getItemType={( item: Suggestion ) => {
           if ( item.hasOwnProperty( "type" ) ) {
             return item.type;
           }

@@ -1,4 +1,5 @@
 import * as React from "react";
+import type { ImageSourcePropType } from "react-native";
 import {
   Image,
   ImageBackground,
@@ -14,10 +15,10 @@ import StyledText from "./StyledText";
 
 interface Props {
   handlePress?: () => void;
-  photo: object;
+  photo?: ImageSourcePropType;
   allowFontScaling?: boolean;
   taxon: {
-    iconicTaxonId?: number;
+    iconicTaxonId?: number | null;
     preferredCommonName?: string | null;
     name?: string | null;
   };

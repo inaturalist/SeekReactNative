@@ -54,7 +54,7 @@ const LocationPicker = ( {
     latitudeDelta,
     longitudeDelta,
   } );
-  const [inputLocation, setInputLocation] = useState( undefined );
+  const [inputLocation, setInputLocation] = useState<string | undefined>( undefined );
   const [initialCenter, setInitialCenter] = useState<{ latitude: number; longitude: number } | null>( null );
   const userCoords = useFetchUserLocation( );
 
@@ -129,7 +129,7 @@ const LocationPicker = ( {
       await fetchCoordsByLocationName( newLocation );
     const { lng, lat } = position;
 
-    if ( !placeName || !lng ) {
+    if ( !placeName || !lng || lat == null ) {
       return;
     }
 

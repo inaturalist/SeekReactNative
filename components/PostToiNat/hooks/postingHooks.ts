@@ -5,12 +5,14 @@ import i18n from "../../../i18n";
 import { capitalizeNames } from "../../../utility/helpers";
 import type { Coords} from "../../../utility/locationHelpers";
 import { fetchUserLocation } from "../../../utility/locationHelpers";
+import type { Suggestion } from "../types";
 
-export interface Suggestion {
-  defaultPhoto: {
-    medium_url: string;
+// A taxon as returned by the iNaturalist API taxa autocomplete
+interface TaxonResult {
+  defaultPhoto?: {
+    medium_url?: string;
   };
-  preferred_common_name: string;
+  preferred_common_name?: string;
   name: string;
   id: number;
   iconic_taxon_id: number;
@@ -27,10 +29,10 @@ const useSearchSpecies = ( speciesName: string | null ) => {
         locale: i18n.locale,
       };
 
-      inatjs.taxa.autocomplete( params ).then( ( { results } ) => {
+      inatjs.taxa.autocomplete( params ).then( ( { results }: { results: TaxonResult[] } ) => {
         if ( results.length === 0 ) { return; }
 
-        const newSuggestions = results.map( ( s: Suggestion ) => {
+        const newSuggestions: Suggestion[] = results.map( ( s ) => {
           return {
             image:
               s.defaultPhoto && s.defaultPhoto.medium_url

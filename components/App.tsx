@@ -34,7 +34,7 @@ import { UserLoginProvider } from "./Providers/UserLoginProvider";
 
 const logger = log.extend( "App.tsx" );
 
-const jsErrorHandler = ( e, isFatal ) => {
+const jsErrorHandler = ( e: Error, isFatal: boolean ) => {
   // not 100% sure why jsErrorHandler logs e.name and e.message as undefined sometimes,
   // but I believe it relates to this issue, which reports an unnecessary console.error
   // under the hood: https://github.com/a7ul/react-native-exception-handler/issues/143

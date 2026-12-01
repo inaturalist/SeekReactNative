@@ -11,10 +11,11 @@ import SpeciesCard from "../UIComponents/SpeciesCard";
 import SelectSpecies from "./SelectSpecies";
 
 interface Taxon {
-  name: string;
+  // null when the match was unidentified, until the user picks a species
+  name?: string | null;
   iconicTaxonId?: number;
-  preferredCommonName?: string;
-  taxaId?: number;
+  preferredCommonName?: string | null;
+  taxaId?: number | null;
 }
 
 interface ImageObject {

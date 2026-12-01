@@ -6,6 +6,7 @@ import { useRegion } from "../../../utility/customHooks/useRegion";
 const userCoords = { latitude: 1, longitude: 2 };
 const seenTaxa = { latitude: 3, longitude: 0 };
 const coordsWithoutLongitude = { latitude: 1 };
+const seenTaxaWithoutLocation = { latitude: null, longitude: null };
 
 describe( "useRegion", ( ) => {
   it( "should be empty without coordinates", ( ) => {
@@ -20,6 +21,11 @@ describe( "useRegion", ( ) => {
 
   it( "should stay empty when longitude is missing", ( ) => {
     const { result } = renderHook( ( ) => useRegion( coordsWithoutLongitude, null ) );
+    expect( result.current ).toEqual( {} );
+  } );
+
+  it( "should stay empty when the seen observation has no location", ( ) => {
+    const { result } = renderHook( ( ) => useRegion( null, seenTaxaWithoutLocation ) );
     expect( result.current ).toEqual( {} );
   } );
 } );

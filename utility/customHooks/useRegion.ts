@@ -30,16 +30,18 @@ const useRegion = (
   const setNewRegion = ( newRegion: { latitude: number; longitude: number } ) =>
     setRegion( createRegion( newRegion ) );
 
+  // A missing coordinate is stored as null, so latitude is checked for truthiness;
+  // longitude 0 is valid, so it is checked by type
   useEffect( () => {
     // if user has seen observation, fetch data based on obs location
-    if ( seenTaxa && seenTaxa.latitude && seenTaxa.longitude !== undefined ) {
+    if ( seenTaxa && seenTaxa.latitude && typeof seenTaxa.longitude === "number" ) {
       setNewRegion( { latitude: seenTaxa.latitude, longitude: seenTaxa.longitude } );
     }
   }, [seenTaxa] );
 
   useEffect( () => {
       // otherwise, fetch data based on user location
-    if ( !seenTaxa && coords && coords.latitude && coords.longitude !== undefined ) {
+    if ( !seenTaxa && coords && coords.latitude && typeof coords.longitude === "number" ) {
       setNewRegion( { latitude: coords.latitude, longitude: coords.longitude } );
     }
   }, [coords, seenTaxa] );

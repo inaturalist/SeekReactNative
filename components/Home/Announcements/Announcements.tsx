@@ -42,8 +42,16 @@ const AutoheightWebView = ( webshellProps: any ) => {
 };
 
 
+interface Announcement {
+  id: number;
+  body: string;
+  dismissible: boolean;
+  start: string;
+  placement: string;
+}
+
 const Announcements = ( ) => {
-  const [announcements, setAnnouncements] = React.useState<any[] | undefined>( undefined );
+  const [announcements, setAnnouncements] = React.useState<Announcement[] | undefined>( undefined );
 
   const netInfo = useNetInfo();
   const { isConnected } = netInfo;
@@ -68,17 +76,17 @@ const Announcements = ( ) => {
     const options = { api_token: apiToken };
     inatjs.announcements
       .search( params, options )
-      .then( ( { results } ) => {
+      .then( ( { results }: { results: Announcement[] } ) => {
         // TODO: .then also returns total_results; if > results, should we paginate and get more?
         // Array of { id, body, dismissible }
         const homeAnnouncements = results
           // Filter by placement on mobile home screen
           .filter( ( r ) => r.placement === "mobile/home" )
           // Sort by start date, oldest first
-          .sort( ( a, b ) => new Date( a.start ) - new Date( b.start ) );
+          .sort( ( a, b ) => new Date( a.start ).getTime( ) - new Date( b.start ).getTime( ) );
         setAnnouncements( homeAnnouncements );
       } )
-      .catch( ( err ) => {
+      .catch( ( err: unknown ) => {
         // TODO: handle error
         console.log( err, "err fetching announcements" );
       } );
@@ -121,7 +129,7 @@ const Announcements = ( ) => {
         // Refetch announcements
         fetchAnnouncements();
       } )
-      .catch( ( err ) => {
+      .catch( ( err: unknown ) => {
         // TODO: handle error
         console.log( err, "err dismissing announcement" );
       } );

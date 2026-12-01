@@ -2,7 +2,8 @@ import EnvConfig from "./envConfig";
 import { handleServerError } from "./serverHelpers";
 import createUserAgent from "./userAgent";
 
-const fetchJSONWebToken = async ( loginToken: string ): Promise<string | {
+// loginToken is null when logged out; the server then answers without an api_token
+const fetchJSONWebToken = async ( loginToken: string | null ): Promise<string | {
   error: {
     type: string;
     errorText?: string;

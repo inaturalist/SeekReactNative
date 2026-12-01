@@ -1,4 +1,3 @@
-import { useRoute } from "@react-navigation/native";
 import * as React from "react";
 import { Linking, Platform, View } from "react-native";
 import { getSystemVersion } from "react-native-device-info";
@@ -6,7 +5,6 @@ import { getSystemVersion } from "react-native-device-info";
 import i18n from "../../i18n";
 import { textStyles, viewStyles } from "../../styles/camera/cameraError";
 import { baseTextStyles } from "../../styles/textStyles";
-import type { RootStackScreenProps } from "../Navigation/types";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
 import StyledText from "../UIComponents/StyledText";
 import GalleryButton from "./ARCamera/GalleryButton";
@@ -17,7 +15,6 @@ interface Props {
 }
 
 const CameraError = ( { error, errorEvent }: Props ) => {
-  const { name } = useRoute<RootStackScreenProps<"Camera">["route"]>( );
 
   const setCameraErrorText = ( err: string, event: string ) => {
     let errorText = i18n.t( `camera.error_${err}` );
@@ -62,7 +59,7 @@ const CameraError = ( { error, errorEvent }: Props ) => {
   };
 
   return (
-    <View style={[viewStyles.blackBackground, viewStyles.center, name === "Gallery" && viewStyles.galleryHeight]}>
+    <View style={[viewStyles.blackBackground, viewStyles.center]}>
       <StyledText allowFontScaling={false} numberOfLines={23} style={[baseTextStyles.emptyStateWhite, textStyles.errorText]}>
         {setCameraErrorText( error, errorEvent )}
       </StyledText>

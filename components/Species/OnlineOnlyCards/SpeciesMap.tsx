@@ -32,7 +32,6 @@ const SpeciesMap = ( {
   const [mapReady, setMapReady] = useState( false );
   const navigation = useNavigation( );
 
-  // TODO: navigation TS
   const navToRangeMap = React.useCallback( ( ) => navigation.navigate( "RangeMap", { region, id, seenDate } ), [id, navigation, region, seenDate] );
 
   const displayMap = ( ) => {

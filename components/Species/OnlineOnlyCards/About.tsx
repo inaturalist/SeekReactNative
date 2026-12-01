@@ -32,7 +32,6 @@ const About = ( {
 
   const html = about ? `${about}`.replace( /<b>/g, "" ) : null;
 
-  // TODO: navigation TS
   const navToWikipediaView = () => navigation.navigate( "Wikipedia", { wikiUrl, scientificName } );
 
   // hide empty About section

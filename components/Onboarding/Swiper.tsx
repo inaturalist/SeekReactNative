@@ -1,5 +1,5 @@
-import type { PropsWithChildren } from "react";
 import React, { useCallback, useRef, useState } from "react";
+import type { ListRenderItemInfo, ViewToken } from "react-native";
 import { FlatList, View } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 
@@ -13,7 +13,7 @@ const gradientColors: Record<number, string[]> = {
   "2": ["#3ab6bb", "#184b56"],
 };
 
-const Swiper = ( { children }: PropsWithChildren ) => {
+const Swiper = ( { children }: { children: React.ReactNode[] } ) => {
   const flatList = useRef( null );
   const viewConfigRef = useRef( {
     waitForInteraction: true,
@@ -21,20 +21,20 @@ const Swiper = ( { children }: PropsWithChildren ) => {
   } );
   const [scrollIndex, setScrollIndex] = useState( 0 );
 
-  const onViewRef = useRef( ( { changed } ) => {
+  const onViewRef = useRef( ( { changed }: { changed: ViewToken[] } ) => {
     const { index } = changed[0];
     if ( typeof index === "number" ) {
       setScrollIndex( index );
     }
   } );
 
-  const renderPage = useCallback( ( { item, index } ) => (
+  const renderPage = useCallback( ( { item, index }: ListRenderItemInfo<React.ReactNode> ) => (
     <View key={`page-${index.toString()}`} style={viewStyles.contentContainer}>
       {item}
     </View>
   ), [] );
 
-  const renderScrollView = ( pages ) => (
+  const renderScrollView = ( pages: React.ReactNode[] ) => (
     <FlatList
       ref={flatList}
       bounces={false}

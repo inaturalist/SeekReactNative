@@ -11,7 +11,7 @@ import { capitalizeNames, setRoute, StoredRoutes } from "../../utility/helpers";
 import StyledText from "./StyledText";
 
 const SideMenu = ( { navigation }: DrawerContentComponentProps ) => {
-  const { navigate, popTo } = navigation;
+  const { navigate } = navigation;
   const menuItems = ["home", "achievements", "challenges", "observations", "inat", "about", "settings"];
 
   const navToPath = ( path: string ) => {
@@ -48,9 +48,7 @@ const SideMenu = ( { navigation }: DrawerContentComponentProps ) => {
       <Pressable
         accessibilityLabel={i18n.t( "menu.home" )}
         accessible
-        // Home should definitively be in the stack, as it is the initial route of the app.
-        // So we can just pop back to it.
-        onPress={( ) => popTo( "Home" )}
+        onPress={( ) => navigate( "Home" )}
       >
         <Image source={logoImages.seek} style={imageStyles.seekLogo} />
       </Pressable>

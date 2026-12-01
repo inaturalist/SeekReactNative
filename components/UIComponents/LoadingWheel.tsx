@@ -9,7 +9,7 @@ interface Props {
 
 const LoadingWheel = ( { color = null }: Props ) => (
   <View style={styles.container}>
-    <ActivityIndicator color={color} size="large" />
+    <ActivityIndicator color={color ?? undefined} size="large" />
   </View>
 );
 

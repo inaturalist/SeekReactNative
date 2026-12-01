@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import type { ViewToken } from "react-native";
 import {
   FlatList,
   Image,
@@ -71,7 +72,7 @@ const BadgeModal = ( { badges, iconicSpeciesCount, closeModal }: Props ) => {
   const scrollRight = ( ) => scroll( nextIndex );
   const scrollLeft = ( ) => scroll( prevIndex );
 
-  const onViewRef = useRef( ( { changed } ) => {
+  const onViewRef = useRef( ( { changed }: { changed: ViewToken[] } ) => {
     const { index } = changed[0];
     if ( index === null || index === undefined ) {
       return;

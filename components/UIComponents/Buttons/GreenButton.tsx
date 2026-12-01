@@ -52,8 +52,8 @@ const GreenButton = ( {
         style={[
           baseTextStyles.button,
           textStyles.buttonText,
-          letterSpacing && { letterSpacing },
-          fontSize && { fontSize },
+          letterSpacing ? { letterSpacing } : undefined,
+          fontSize ? { fontSize } : undefined,
         ]}
         allowFontScaling={allowFontScaling}
       >

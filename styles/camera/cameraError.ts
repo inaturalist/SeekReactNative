@@ -12,9 +12,6 @@ const viewStyles = StyleSheet.create( {
     height: dimensions.height,
   },
   center,
-  galleryHeight: {
-    height: dimensions.height - 100,
-  },
   margin: {
     marginTop: 38,
   },

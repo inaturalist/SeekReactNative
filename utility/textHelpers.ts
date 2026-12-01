@@ -28,7 +28,7 @@ const setChallengeDetailsButtonText = ( challenge: Challenge, challengeStarted?:
   }
 };
 
-const setCameraHelpText = ( rankToRender?: string ): string => {
+const setCameraHelpText = ( rankToRender?: string | null ): string => {
   let helpText: string;
 
   if ( rankToRender === "class" || rankToRender === "order" || rankToRender === "family" ) {

@@ -2,11 +2,11 @@ import * as React from "react";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import i18n from "../../../i18n";
-import { textStyles, viewStyles } from "../../../styles/camera/error";
-import { baseTextStyles } from "../../../styles/textStyles";
-import GreenHeader from "../../UIComponents/GreenHeader";
-import StyledText from "../../UIComponents/StyledText";
+import i18n from "../../i18n";
+import { textStyles, viewStyles } from "../../styles/camera/error";
+import { baseTextStyles } from "../../styles/textStyles";
+import GreenHeader from "../UIComponents/GreenHeader";
+import StyledText from "../UIComponents/StyledText";
 
 enum Error {
   image = "image",

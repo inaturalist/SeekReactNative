@@ -14,10 +14,10 @@ import { baseTextStyles } from "../../styles/textStyles";
 import { fetchAccessToken, removeAccessToken } from "../../utility/loginHelpers";
 import { fetchJSONWebToken } from "../../utility/tokenHelpers";
 import createUserAgent from "../../utility/userAgent";
-import ErrorScreen from "../Camera/Gallery/Error";
 import type { RootStackScreenProps } from "../Navigation/types";
 import { useUser } from "../Providers/UserLoginProvider";
 import StyledText from "../UIComponents/StyledText";
+import ErrorScreen from "./ErrorScreen";
 
 interface Props {
   navigation: RootStackScreenProps<"Wikipedia" | "FullAnnouncement">["navigation"];

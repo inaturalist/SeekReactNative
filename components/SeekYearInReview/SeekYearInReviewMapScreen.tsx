@@ -20,7 +20,7 @@ const latitudeDelta = 0.2;
 const longitudeDelta = 0.2;
 
 const SeekYearInReviewMapScreen = ( ) => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<DrawerStackScreenProps<"SeekYearInReviewMapScreen">["navigation"]>( );
   const { params } = useRoute<DrawerStackScreenProps<"SeekYearInReviewMapScreen">["route"]>();
   const { year, region } = params;
   const { bottom } = useSafeAreaInsets( );

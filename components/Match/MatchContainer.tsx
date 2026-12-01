@@ -7,6 +7,7 @@ import styles from "../../styles/match/match";
 import { baseTextStyles } from "../../styles/textStyles";
 import { useCommonName } from "../../utility/customHooks/useCommonName";
 import { renderHeaderText, renderText, setGradients } from "../../utility/matchHelpers";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useAppOrientation } from "../Providers/AppOrientationProvider";
 import type { Observation } from "../Providers/ObservationProvider";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
@@ -28,7 +29,7 @@ const MatchContainer = ( {
   scientificNames,
 }: Props ) => {
   const { isLandscape } = useAppOrientation();
-  const navigation = useNavigation();
+  const navigation = useNavigation<DrawerStackScreenProps<"Match">["navigation"]>( );
   const taxon = observation && observation.taxon;
   const seenDate = taxon && taxon.seenDate;
   const id = taxon && taxon.taxaId ? taxon.taxaId : 0;

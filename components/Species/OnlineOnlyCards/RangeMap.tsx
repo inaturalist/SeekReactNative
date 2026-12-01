@@ -22,7 +22,7 @@ const longitudeDelta = 0.2;
 const RangeMap = () => {
   const { bottom } = useSafeAreaInsets( );
   const actualBottom = Platform.OS === "android" ? bottom : 0;
-  const navigation = useNavigation();
+  const navigation = useNavigation<RootStackScreenProps<"RangeMap">["navigation"]>( );
   const { params } = useRoute<RootStackScreenProps<"RangeMap">["route"]>();
   const { region, id, seenDate } = params;
 

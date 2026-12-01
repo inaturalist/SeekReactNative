@@ -19,6 +19,7 @@ import {
 // TODO: refactor into component folder
 import SpeciesBadges from "../Achievements/SpeciesBadges";
 import LevelModal from "../Modals/LevelModal";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useAppOrientation } from "../Providers/AppOrientationProvider";
 import { useUser } from "../Providers/UserLoginProvider";
 import BannerHeader from "../UIComponents/BannerHeader";
@@ -70,7 +71,7 @@ const SeekYearInReviewScreen = () => {
     year -= 1;
   }
 
-  const { navigate } = useNavigation();
+  const { navigate } = useNavigation<DrawerStackScreenProps<"SeekYearInReview">["navigation"]>( );
 
   const [showModal, setModal] = useState( false );
 

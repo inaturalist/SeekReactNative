@@ -7,6 +7,7 @@ import { Image, TouchableOpacity, View } from "react-native";
 import icons from "../../assets/icons";
 import i18n from "../../i18n";
 import styles from "../../styles/uiComponents/horizontalScroll";
+import type { DrawerParamList, DrawerStackScreenProps } from "../Navigation/types";
 
 interface Props {
   photoList: React.JSX.Element[];
@@ -18,7 +19,7 @@ const viewabilityConfig = {
 };
 
 const HorizontalScroll = ( { photoList }: Props ) => {
-  const { name } = useRoute();
+  const { name } = useRoute<DrawerStackScreenProps<keyof DrawerParamList>["route"]>( );
   const flashList = useRef<FlashListRef<React.JSX.Element>>( null );
 
   const length = photoList.length - 1;

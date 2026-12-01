@@ -16,6 +16,7 @@ import { baseTextStyles } from "../../styles/textStyles";
 import { useInternetStatus } from "../../utility/customHooks";
 import { resetRouter } from "../../utility/navigationHelpers";
 import { checkForUploads, markCurrentUploadAsSeen, uploadObservation } from "../../utility/uploadHelpers";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
 import StyledText from "../UIComponents/StyledText";
 
@@ -33,7 +34,7 @@ const UploadStatus = ( {
   closeCard,
 }: Props ) => {
   // progress bar adapted from: https://blog.logrocket.com/how-to-build-a-progress-bar-with-react-native/
-  const navigation = useNavigation();
+  const navigation = useNavigation<DrawerStackScreenProps<"Home">["navigation"]>( );
   const progress = useSharedValue( 0 );
   const animatedStyle = useAnimatedStyle( ( ) => ( {
     width: `${progress.value}%`,

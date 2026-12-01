@@ -21,7 +21,7 @@ import type { DrawerParamList, DrawerStackScreenProps } from "../Navigation/type
 const Footer = () => {
   let challenge;
   const navigation = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
-  const route = useRoute();
+  const route = useRoute<DrawerStackScreenProps<keyof DrawerParamList>["route"]>( );
   const [notifications, setNotifications] = useState( false );
 
   if ( route.name === "Challenges" || route.name === "ChallengeDetails" ) {

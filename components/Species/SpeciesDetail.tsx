@@ -13,6 +13,7 @@ import styles from "../../styles/uiComponents/scrollWithHeader";
 import { useInternetStatus } from "../../utility/customHooks";
 import { useCommonName } from "../../utility/customHooks/useCommonName";
 import { checkForInternet } from "../../utility/helpers";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useAppOrientation } from "../Providers/AppOrientationProvider";
 import { useSpeciesDetail } from "../Providers/SpeciesDetailProvider";
 import GreenHeader from "../UIComponents/GreenHeader";
@@ -70,9 +71,9 @@ const SpeciesDetail = ( ) => {
   const { isLandscape, width } = useAppOrientation( );
   const columnWidth = width / 3;
   const scrollView = useRef<ScrollView>( null );
-  const navigation = useNavigation( );
+  const navigation = useNavigation<DrawerStackScreenProps<"Species">["navigation"]>( );
   // not actually using params at the moment
-  const { params } = useRoute( );
+  const { params } = useRoute<DrawerStackScreenProps<"Species">["route"]>( );
   const commonName = useCommonName( id );
   const taxonDetails = useTaxonDetails( id );
 

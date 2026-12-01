@@ -5,6 +5,7 @@ import { View } from "react-native";
 import i18n from "../../i18n";
 import { baseTextStyles } from "../../styles/textStyles";
 import { textStyles, viewStyles } from "../../styles/uiComponents/privacyAndTerms";
+import type { DrawerParamList, DrawerStackScreenProps, RootStackParamList, RootStackScreenProps } from "../Navigation/types";
 import StyledText from "./StyledText";
 
 interface Props {
@@ -12,8 +13,8 @@ interface Props {
 }
 
 const PrivacyAndTerms = ( { login }: Props ) => {
-  const { navigate } = useNavigation();
-  const { name } = useRoute();
+  const { navigate } = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
+  const { name } = useRoute<RootStackScreenProps<keyof RootStackParamList>["route"] | DrawerStackScreenProps<keyof DrawerParamList>["route"]>( );
 
   const screens = ["Age", "LicensePhotos", "About"];
   const greenText = screens.includes( name );

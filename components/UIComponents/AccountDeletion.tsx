@@ -6,12 +6,13 @@ import i18n from "../../i18n";
 import { baseTextStyles } from "../../styles/textStyles";
 import { viewStyles } from "../../styles/uiComponents/cards/donateCard";
 import EnvConfig from "../../utility/envConfig";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useAppOrientation } from "../Providers/AppOrientationProvider";
 import Button from "./Buttons/Button";
 import StyledText from "./StyledText";
 
 const AccountDeletion = ( ) => {
-  const { navigate } = useNavigation( );
+  const { navigate } = useNavigation<DrawerStackScreenProps<"Settings">["navigation"]>( );
   const { isLandscape } = useAppOrientation( );
 
   const navToDelete = ( ) => navigate( "FullAnnouncement", {

@@ -6,6 +6,7 @@ import { getSystemVersion } from "react-native-device-info";
 import i18n from "../../i18n";
 import { textStyles, viewStyles } from "../../styles/camera/cameraError";
 import { baseTextStyles } from "../../styles/textStyles";
+import type { RootStackScreenProps } from "../Navigation/types";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
 import StyledText from "../UIComponents/StyledText";
 import GalleryButton from "./ARCamera/GalleryButton";
@@ -16,7 +17,7 @@ interface Props {
 }
 
 const CameraError = ( { error, errorEvent }: Props ) => {
-  const { name } = useRoute();
+  const { name } = useRoute<RootStackScreenProps<"Camera">["route"]>( );
 
   const setCameraErrorText = ( err: string, event: string ) => {
     let errorText = i18n.t( `camera.error_${err}` );

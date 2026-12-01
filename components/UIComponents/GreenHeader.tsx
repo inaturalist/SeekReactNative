@@ -10,7 +10,7 @@ import posting from "../../assets/posting";
 import i18n from "../../i18n";
 import { baseTextStyles } from "../../styles/textStyles";
 import { textStyles, viewHeaderStyles } from "../../styles/uiComponents/greenHeader";
-import type { BackRoute } from "../Navigation/types";
+import type { BackRoute, DrawerParamList, DrawerStackScreenProps, RootStackParamList, RootStackScreenProps } from "../Navigation/types";
 import BackArrow from "./Buttons/BackArrow";
 import StyledText from "./StyledText";
 
@@ -21,8 +21,8 @@ interface Props {
 }
 
 const GreenHeader = ( { header = null, route = null, plainText }: Props ) => {
-  const navigation = useNavigation();
-  const { name } = useRoute();
+  const navigation = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
+  const { name } = useRoute<RootStackScreenProps<keyof RootStackParamList>["route"] | DrawerStackScreenProps<keyof DrawerParamList>["route"]>( );
 
   return (
     <View style={[viewHeaderStyles.container, viewHeaderStyles.center]}>

@@ -7,6 +7,7 @@ import { htmlFonts } from "../../../styles/global";
 import { textStyles } from "../../../styles/species/species";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { useCommonName } from "../../../utility/customHooks/useCommonName";
+import type { DrawerStackScreenProps } from "../../Navigation/types";
 import { useUser } from "../../Providers/UserLoginProvider";
 import SpeciesDetailCard from "../../UIComponents/SpeciesDetailCard";
 import StyledText from "../../UIComponents/StyledText";
@@ -26,7 +27,7 @@ const About = ( {
   id,
   scientificName,
 }: Props ) => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<DrawerStackScreenProps<"Species">["navigation"]>( );
   const { login } = useUser( );
   const commonName = useCommonName( id );
 

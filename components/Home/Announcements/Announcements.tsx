@@ -17,6 +17,7 @@ import { textStyles, viewStyles } from "../../../styles/home/announcements";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { fetchAccessToken } from "../../../utility/loginHelpers";
 import { fetchJSONWebToken } from "../../../utility/tokenHelpers";
+import type { DrawerStackScreenProps } from "../../Navigation/types";
 import { useUser } from "../../Providers/UserLoginProvider";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 import StyledText from "../../UIComponents/StyledText";
@@ -47,7 +48,7 @@ const Announcements = ( ) => {
   const netInfo = useNetInfo();
   const { isConnected } = netInfo;
 
-  const navigation = useNavigation();
+  const navigation = useNavigation<DrawerStackScreenProps<"Home">["navigation"]>( );
 
   const onLinkPress = ( target: any ) => {
     navigation.navigate( "FullAnnouncement", { uri: target.uri } );

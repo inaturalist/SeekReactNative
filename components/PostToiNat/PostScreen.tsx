@@ -21,7 +21,7 @@ import PostingHeader from "./PostingHeader";
 
 const PostScreen = ( ) => {
   const { observation } = useObservation( );
-  const navigation = useNavigation( );
+  const navigation = useNavigation<RootStackScreenProps<"Post">["navigation"]>( );
   const { params } = useRoute<RootStackScreenProps<"Post">["route"]>( );
 
   const { image } = observation;

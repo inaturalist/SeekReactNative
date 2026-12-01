@@ -13,7 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "../../../styles/global";
 import styles from "../../../styles/uiComponents/scrollWithHeader";
 import { useScrollToTop } from "../../../utility/customHooks";
-import type { BackRoute } from "../../Navigation/types";
+import type { BackRoute, DrawerParamList, DrawerStackScreenProps, RootStackParamList, RootStackScreenProps } from "../../Navigation/types";
 import BottomSpacer from "../BottomSpacer";
 import Footer from "../Footer";
 import GreenHeader from "../GreenHeader";
@@ -36,8 +36,8 @@ const ScrollWithHeader = ( {
   loading = false,
   footer = false,
 }: Props ) => {
-  const navigation = useNavigation();
-  const { name } = useRoute();
+  const navigation = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
+  const { name } = useRoute<RootStackScreenProps<keyof RootStackParamList>["route"] | DrawerStackScreenProps<keyof DrawerParamList>["route"]>( );
   const scrollView = useRef<any>( null );
 
   useScrollToTop( scrollView, navigation, name );

@@ -8,6 +8,7 @@ import logos from "../../assets/logos";
 import i18n from "../../i18n";
 import { imageStyles, textStyles, viewStyles } from "../../styles/iNaturalist/iNatStats";
 import { baseTextStyles } from "../../styles/textStyles";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useUser } from "../Providers/UserLoginProvider";
 import StyledText from "../UIComponents/StyledText";
 
@@ -21,7 +22,7 @@ const ProfileImageAndLogin = ( { count, reload }: Props ) => {
   const { isConnected } = netInfo;
 
   const { userProfile } = useUser( );
-  const { name } = useRoute();
+  const { name } = useRoute<DrawerStackScreenProps<"Home" | "iNatStats">["route"]>( );
   const home = "Home";
   const isHomeScreen = name === home;
 

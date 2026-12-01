@@ -18,6 +18,7 @@ import { LogLevels, logToApi } from "../../../utility/apiCalls";
 import { dirGeomodel, dirModel, dirTaxonomy } from "../../../utility/dirStorage";
 import readExifFromMultiplePhotos from "../../../utility/parseExif";
 import { checkForPhotoMetaData } from "../../../utility/photoHelpers";
+import type { RootStackScreenProps } from "../../Navigation/types";
 import { useObservation } from "../../Providers/ObservationProvider";
 import { useUser } from "../../Providers/UserLoginProvider";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
@@ -32,7 +33,7 @@ interface Props {
 const GalleryButton = ( { setIsActive }: Props ) => {
   const { startObservationWithImage } = useObservation();
   const { login } = useUser( );
-  const navigation = useNavigation( );
+  const navigation = useNavigation<RootStackScreenProps<"Camera">["navigation"]>( );
   const [imageSelected, setImageSelected] = useState( false );
 
   const navigateToResults = ( uri, time, location: {

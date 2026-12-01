@@ -15,12 +15,12 @@ import { fetchAccessToken, removeAccessToken } from "../../utility/loginHelpers"
 import { fetchJSONWebToken } from "../../utility/tokenHelpers";
 import createUserAgent from "../../utility/userAgent";
 import ErrorScreen from "../Camera/Gallery/Error";
+import type { RootStackScreenProps } from "../Navigation/types";
 import { useUser } from "../Providers/UserLoginProvider";
 import StyledText from "../UIComponents/StyledText";
 
 interface Props {
-  // TODO: navigation TS
-  navigation: any;
+  navigation: RootStackScreenProps<"Wikipedia" | "FullAnnouncement">["navigation"];
   headerText: string;
   uri: string;
   loggedIn?: boolean;

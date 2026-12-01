@@ -6,13 +6,14 @@ import { Platform, View } from "react-native";
 import i18n from "../../../i18n";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { textStyles, viewStyles } from "../../../styles/uiComponents/cards/donateCard";
+import type { DrawerParamList, DrawerStackScreenProps } from "../../Navigation/types";
 import { useAppOrientation } from "../../Providers/AppOrientationProvider";
 import GreenButton from "../Buttons/GreenButton";
 import StyledText from "../StyledText";
 
 const DonateCard = ( ) => {
-  const { navigate } = useNavigation( );
-  const { name } = useRoute( );
+  const { navigate } = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
+  const { name } = useRoute<DrawerStackScreenProps<keyof DrawerParamList>["route"]>( );
   const { isLandscape } = useAppOrientation( );
 
   const isHomeScreen = name === "Home";

@@ -11,6 +11,7 @@ import {
   useTruncatedUserCoords,
 } from "../../../utility/customHooks";
 import { dirGeomodel, dirModel, dirTaxonomy } from "../../../utility/dirStorage";
+import type { RootStackScreenProps } from "../../Navigation/types";
 import FocusSquare from "./FocusSquare";
 import {
   Camera,
@@ -67,7 +68,7 @@ const FrameProcessorCamera = ( props: Props ) => {
     photoOutput,
   } = props;
 
-  const navigation = useNavigation( );
+  const navigation = useNavigation<RootStackScreenProps<"Camera">["navigation"]>( );
   const isFocused = useIsFocused( );
   const isForeground = useIsForeground( );
 

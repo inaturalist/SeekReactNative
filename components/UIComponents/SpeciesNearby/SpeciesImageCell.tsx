@@ -30,7 +30,7 @@ const SpeciesImageCell = ( { item }: Props ) => {
   const { setId } = useSpeciesDetail( );
   const navigation = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
   const { navigate } = navigation;
-  const route = useRoute( );
+  const route = useRoute<DrawerStackScreenProps<keyof DrawerParamList>["route"]>( );
   const { name } = route;
 
   const seenTaxa = useSeenTaxa( item.id );

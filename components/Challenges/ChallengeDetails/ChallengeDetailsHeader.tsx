@@ -9,6 +9,7 @@ import { colors } from "../../../styles/global";
 import { startChallenge } from "../../../utility/challengeHelpers";
 import { setChallengeDetailsButtonText } from "../../../utility/textHelpers";
 import ChallengeEarnedModal from "../../Modals/ChallengeEarnedModal";
+import type { DrawerStackScreenProps } from "../../Navigation/types";
 import BackArrow from "../../UIComponents/Buttons/BackArrow";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 import ChallengeBadgeRow from "../../UIComponents/Challenges/ChallengeBadgeRow";
@@ -33,7 +34,7 @@ interface Props {
 }
 
 const ChallengeDetailsHeader = ( { challenge, showMission }: Props ) => {
-  const navigation = useNavigation( );
+  const navigation = useNavigation<DrawerStackScreenProps<"ChallengeDetails">["navigation"]>( );
   const [showModal, setModal] = useState( false );
 
   const openModal = ( ) => setModal( true );

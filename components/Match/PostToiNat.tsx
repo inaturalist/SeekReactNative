@@ -6,6 +6,7 @@ import i18n from "../../i18n";
 import styles from "../../styles/match/match";
 import { baseTextStyles } from "../../styles/textStyles";
 import { fetchPostingSuccess } from "../../utility/loginHelpers";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useUser } from "../Providers/UserLoginProvider";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
 import StyledText from "../UIComponents/StyledText";
@@ -20,7 +21,7 @@ interface Props {
 }
 
 const PostToiNat = ( { color, taxaInfo }: Props ) => {
-  const navigation = useNavigation( );
+  const navigation = useNavigation<DrawerStackScreenProps<"Match">["navigation"]>( );
   const { login } = useUser( );
   const [postingSuccess, setPostingSuccess] = useState( false );
 
@@ -41,7 +42,6 @@ const PostToiNat = ( { color, taxaInfo }: Props ) => {
     return unsubscribe;
   }, [navigation] );
 
-  // TODO: navigation to TS
   const navToPostingScreen = ( ) => navigation.navigate( "Post", taxaInfo );
 
   if ( login && !postingSuccess ) {

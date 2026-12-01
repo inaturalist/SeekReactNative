@@ -16,6 +16,7 @@ import { colors } from "../../../styles/global";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { useFetchUserSettings } from "../../../utility/customHooks/useFetchUserSettings";
 import { setCameraHelpText } from "../../../utility/textHelpers";
+import type { RootStackScreenProps } from "../../Navigation/types";
 import { useAppOrientation } from "../../Providers/AppOrientationProvider";
 import TouchableOpacityWithDebounce from "../../UIComponents/Buttons/TouchableOpacityWithDebounce";
 import GreenRectangle from "../../UIComponents/GreenRectangle";
@@ -76,7 +77,7 @@ const ARCameraOverlay = ( {
   const { isLandscape } = useAppOrientation( );
   const { bottom } = useSafeAreaInsets( );
   const actualBottom = Platform.OS === "android" ? bottom : 0;
-  const { navigate } = useNavigation( );
+  const { navigate } = useNavigation<RootStackScreenProps<"Camera">["navigation"]>( );
   const rankToRender = prediction?.rank || null;
   const helpText = setCameraHelpText( rankToRender );
   const userSettings = useFetchUserSettings( );

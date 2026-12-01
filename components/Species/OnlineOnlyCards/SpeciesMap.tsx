@@ -10,6 +10,7 @@ import MapView, {
 import icons from "../../../assets/icons";
 import styles from "../../../styles/species/speciesMap";
 import EnvConfig from "../../../utility/envConfig";
+import type { DrawerStackScreenProps } from "../../Navigation/types";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 import SpeciesDetailCard from "../../UIComponents/SpeciesDetailCard";
 
@@ -30,9 +31,8 @@ const SpeciesMap = ( {
   seenDate,
 }: Props ) => {
   const [mapReady, setMapReady] = useState( false );
-  const navigation = useNavigation( );
+  const navigation = useNavigation<DrawerStackScreenProps<"Species">["navigation"]>( );
 
-  // TODO: navigation TS
   const navToRangeMap = React.useCallback( ( ) => navigation.navigate( "RangeMap", { region, id, seenDate } ), [id, navigation, region, seenDate] );
 
   const displayMap = ( ) => {

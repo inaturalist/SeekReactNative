@@ -2,13 +2,9 @@ import * as React from "react";
 
 import i18n from "../../i18n";
 import FullWebView from "../FullWebView/FullWebView";
+import type { RootStackScreenProps } from "../Navigation/types";
 
-interface Props {
-  // TODO: navigation TS
-  navigation: any;
-  // TODO: navigation TS
-  route: any;
-}
+type Props = RootStackScreenProps<"Wikipedia">;
 
 const WikipediaView = ( { navigation, route }: Props ) => {
   const { wikiUrl, scientificName } = route.params;

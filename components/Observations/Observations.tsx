@@ -12,6 +12,7 @@ import { getRoute, StoredRoutes } from "../../utility/helpers";
 import { resetRouter } from "../../utility/navigationHelpers";
 import { createSectionList, removeFromCollection } from "../../utility/observationHelpers";
 import DeleteModal from "../Modals/DeleteModal";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import LoadingWheel from "../UIComponents/LoadingWheel";
 import ViewWithHeader from "../UIComponents/Screens/ViewWithHeader";
 import ObsList from "./ObsList";
@@ -42,7 +43,7 @@ interface ItemToDelete extends Taxon {
 }
 
 const Observations = ( ) => {
-  const navigation = useNavigation( );
+  const navigation = useNavigation<DrawerStackScreenProps<"Observations">["navigation"]>( );
   const [observations, setObservations] = useState<Observation[]>( [] );
   const [showModal, setModal] = useState<boolean>( false );
   const [itemToDelete, setItemToDelete] = useState<ItemToDelete | null>( null );

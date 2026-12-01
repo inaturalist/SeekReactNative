@@ -4,6 +4,7 @@ import { View } from "react-native";
 
 import i18n from "../../i18n";
 import { viewStyles } from "../../styles/iNaturalist/iNatStats";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useAppOrientation } from "../Providers/AppOrientationProvider";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
 import GreenText from "../UIComponents/GreenText";
@@ -11,7 +12,7 @@ import AppIconSubHeader from "./AppIconSubHeader";
 import INatValueProps from "./iNatValueProps";
 
 const INatHeaderLoggedOut = ( ) => {
-  const navigation = useNavigation( );
+  const navigation = useNavigation<DrawerStackScreenProps<"iNatStats">["navigation"]>( );
   const logIntoiNat = ( ) => navigation.navigate( "LoginOrSignup" );
   const { isTablet } = useAppOrientation( );
 

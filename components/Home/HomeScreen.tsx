@@ -10,6 +10,7 @@ import { checkIfCardShown } from "../../utility/helpers";
 import { cleanupLogFiles } from "../../utility/logManagementHelpers";
 import { checkForNumSuccessfulUploads, checkForUploads, markUploadsAsSeen } from "../../utility/uploadHelpers";
 import GetStarted from "../Modals/GetStarted";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import DonateCard from "../UIComponents/Cards/DonateCard";
 import RNModal from "../UIComponents/Modals/Modal";
 import ScrollNoHeader from "../UIComponents/Screens/ScrollNoHeader";
@@ -21,7 +22,7 @@ import SpeciesNearby from "./SpeciesNearby/SpeciesNearby";
 import UploadStatus from "./UploadStatus";
 
 const HomeScreen = ( ) => {
-  const navigation = useNavigation( );
+  const navigation = useNavigation<DrawerStackScreenProps<"Home">["navigation"]>( );
   const [showModal, setModal] = useState( false );
   const [showUploadCard, setShowUploadCard] = useState( false );
   const [successfulUploads, setSuccessfulUploads] = useState( 0 );

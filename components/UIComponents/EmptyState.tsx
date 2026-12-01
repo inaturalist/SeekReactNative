@@ -5,12 +5,13 @@ import { View } from "react-native";
 import i18n from "../../i18n";
 import { baseTextStyles } from "../../styles/textStyles";
 import { textStyles, viewStyles } from "../../styles/uiComponents/emptyState";
+import type { DrawerParamList, DrawerStackScreenProps } from "../Navigation/types";
 import GreenButton from "./Buttons/GreenButton";
 import StyledText from "./StyledText";
 
 const EmptyState = () => {
-  const navigation = useNavigation();
-  const { name } = useRoute();
+  const navigation = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
+  const { name } = useRoute<DrawerStackScreenProps<keyof DrawerParamList>["route"]>( );
   const obsScreen = name === "Observations";
 
   return (

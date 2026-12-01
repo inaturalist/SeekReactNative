@@ -8,6 +8,7 @@ import { useLocationName } from "../../utility/customHooks";
 import { formatGMTTimeWithTimeZone, isAndroidDateInFuture, setISOTime } from "../../utility/dateHelpers";
 import { savePostingSuccess } from "../../utility/loginHelpers";
 import { saveObservationToRealm } from "../../utility/uploadHelpers";
+import type { RootStackScreenProps } from "../Navigation/types";
 import { useObservation } from "../Providers/ObservationProvider";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
 import ScrollWithHeader from "../UIComponents/Screens/ScrollWithHeader";
@@ -20,8 +21,8 @@ import PostingHeader from "./PostingHeader";
 
 const PostScreen = ( ) => {
   const { observation } = useObservation( );
-  const navigation = useNavigation( );
-  const { params } = useRoute( );
+  const navigation = useNavigation<RootStackScreenProps<"Post">["navigation"]>( );
+  const { params } = useRoute<RootStackScreenProps<"Post">["route"]>( );
 
   const { image } = observation;
   const { preciseCoords } = image;

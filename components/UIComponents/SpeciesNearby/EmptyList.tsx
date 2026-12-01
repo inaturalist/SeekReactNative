@@ -5,10 +5,11 @@ import { View } from "react-native";
 import i18n from "../../../i18n";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { textStyles, viewStyles } from "../../../styles/uiComponents/speciesNearby/emptyList";
+import type { DrawerParamList, DrawerStackScreenProps } from "../../Navigation/types";
 import StyledText from "../StyledText";
 
 const EmptyList = ( ) => {
-  const { name } = useRoute( );
+  const { name } = useRoute<DrawerStackScreenProps<keyof DrawerParamList>["route"]>( );
 
   let text = null;
 

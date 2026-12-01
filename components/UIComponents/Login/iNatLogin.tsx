@@ -4,11 +4,12 @@ import * as React from "react";
 import i18n from "../../../i18n";
 import { textStyles } from "../../../styles/iNaturalist/iNatStats";
 import { baseTextStyles } from "../../../styles/textStyles";
+import type { DrawerParamList, DrawerStackScreenProps } from "../../Navigation/types";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 import StyledText from "../StyledText";
 
 const INatLogin = ( ) => {
-  const navigation = useNavigation( );
+  const navigation = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
 
   const navToLogin = ( ) => navigation.navigate( "LoginOrSignup" );
 

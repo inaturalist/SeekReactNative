@@ -6,6 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import styles from "../../../styles/uiComponents/scrollWithHeader";
 import { useScrollToTop } from "../../../utility/customHooks";
+import type { DrawerParamList, DrawerStackScreenProps } from "../../Navigation/types";
 import BottomSpacer from "../BottomSpacer";
 import Footer from "../Footer";
 import Padding from "../Padding";
@@ -16,8 +17,8 @@ interface Props extends PropsWithChildren {
 }
 
 const ScrollNoHeader = ( { children, showUploadCard, footer = true }: Props ) => {
-  const navigation = useNavigation( );
-  const { name } = useRoute( );
+  const navigation = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
+  const { name } = useRoute<DrawerStackScreenProps<keyof DrawerParamList>["route"]>( );
   const scrollView = useRef<any>( null );
 
   useScrollToTop( scrollView, navigation );

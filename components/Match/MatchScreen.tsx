@@ -8,6 +8,7 @@ import styles from "../../styles/match/match";
 import { useScrollToTop } from "../../utility/customHooks";
 import { useFetchUserSettings } from "../../utility/customHooks/useFetchUserSettings";
 import { setGradients, setScreenType } from "../../utility/matchHelpers";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useObservation } from "../Providers/ObservationProvider";
 import Footer from "../UIComponents/Footer";
 import Padding from "../UIComponents/Padding";
@@ -20,7 +21,7 @@ import MatchModals from "./MatchModals";
 const MatchScreen = ( ) => {
   const { observation } = useObservation();
   const scrollView = useRef<any>( null );
-  const navigation = useNavigation( );
+  const navigation = useNavigation<DrawerStackScreenProps<"Match">["navigation"]>( );
   const settings = useFetchUserSettings( );
   const scientificNames = settings?.scientificNames;
   const taxon = observation && observation.taxon;

@@ -45,7 +45,11 @@ export type RootStackParamList = {
   Onboarding: undefined;
   Camera: undefined;
   Drawer: NavigatorScreenParams<DrawerParamList> | undefined;
-  Post: undefined;
+  Post: {
+    commonName?: string | null;
+    taxaId?: number | null;
+    scientificName?: string | null;
+  };
   PostStatus: undefined;
   LoginOrSignup: undefined;
   Login: undefined;
@@ -60,12 +64,13 @@ export type RootStackParamList = {
   TermsOfService: undefined;
   Privacy: undefined;
   CommunityGuidelines: undefined;
-  RangeMap: undefined;
-  Wikipedia: undefined;
+  // region can be the obs region or the user location, depending on nav
+  RangeMap: { region: Region; id: number; seenDate: string | null };
+  Wikipedia: { wikiUrl: string | null; scientificName: string | null };
   CameraHelp: undefined;
   Donation: undefined;
   PostingHelp: undefined;
-  FullAnnouncement: undefined;
+  FullAnnouncement: { uri: string; loggedIn?: boolean };
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> = StackScreenProps<RootStackParamList, T>;

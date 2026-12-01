@@ -18,8 +18,8 @@ interface Props {
   allowFontScaling?: boolean;
   taxon: {
     iconicTaxonId?: number;
-    preferredCommonName?: string;
-    name: string;
+    preferredCommonName?: string | null;
+    name?: string | null;
   };
 }
 

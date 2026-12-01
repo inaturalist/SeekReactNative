@@ -5,6 +5,7 @@ import { TouchableOpacity, View } from "react-native";
 import i18n from "../../i18n";
 import { textStyles, viewStyles } from "../../styles/onboarding";
 import { baseTextStyles } from "../../styles/textStyles";
+import type { RootStackScreenProps } from "../Navigation/types";
 import StyledText from "../UIComponents/StyledText";
 
 interface Props {
@@ -12,9 +13,8 @@ interface Props {
 }
 
 const Button = ( { index }: Props ) => {
-  const navigation = useNavigation( );
+  const navigation = useNavigation<RootStackScreenProps<"Onboarding">["navigation"]>( );
 
-  // TODO: navigation TS
   const navToHome = ( ) => navigation.navigate( "Drawer" );
 
   return (

@@ -10,6 +10,7 @@ import { textStyles, viewStyles } from "../../styles/species/rangeMap";
 import { baseTextStyles } from "../../styles/textStyles";
 import { fetchTruncatedUserLocation } from "../../utility/locationHelpers";
 import Legend from "../Modals/LegendModal";
+import type { DrawerStackScreenProps } from "../Navigation/types";
 import Modal from "../UIComponents/Modals/Modal";
 import ViewWithHeader from "../UIComponents/Screens/ViewWithHeader";
 import StyledText from "../UIComponents/StyledText";
@@ -19,8 +20,8 @@ const latitudeDelta = 0.2;
 const longitudeDelta = 0.2;
 
 const SeekYearInReviewMapScreen = ( ) => {
-  const navigation = useNavigation();
-  const { params } = useRoute();
+  const navigation = useNavigation<DrawerStackScreenProps<"SeekYearInReviewMapScreen">["navigation"]>( );
+  const { params } = useRoute<DrawerStackScreenProps<"SeekYearInReviewMapScreen">["route"]>();
   const { year, region } = params;
   const { bottom } = useSafeAreaInsets( );
   const actualBottom = Platform.OS === "android" ? bottom : 0;

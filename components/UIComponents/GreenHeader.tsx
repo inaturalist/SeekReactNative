@@ -21,7 +21,7 @@ interface Props {
 }
 
 const GreenHeader = ( { header = null, route = null, plainText }: Props ) => {
-  const navigation = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
+  const navigation = useNavigation<RootStackScreenProps<keyof RootStackParamList>["navigation"]>( );
   const { name } = useRoute<RootStackScreenProps<keyof RootStackParamList>["route"] | DrawerStackScreenProps<keyof DrawerParamList>["route"]>( );
 
   return (

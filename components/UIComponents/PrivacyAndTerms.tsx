@@ -13,7 +13,7 @@ interface Props {
 }
 
 const PrivacyAndTerms = ( { login }: Props ) => {
-  const { navigate } = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
+  const { navigate } = useNavigation<RootStackScreenProps<keyof RootStackParamList>["navigation"]>( );
   const { name } = useRoute<RootStackScreenProps<keyof RootStackParamList>["route"] | DrawerStackScreenProps<keyof DrawerParamList>["route"]>( );
 
   const screens = ["Age", "LicensePhotos", "About"];

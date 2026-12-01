@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import type { Edge } from "react-native-safe-area-context";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 
@@ -13,10 +14,11 @@ import urls from "../constants/urls";
 import i18n from "../i18n";
 import { textStyles, viewStyles } from "../styles/species/donation";
 import { baseTextStyles } from "../styles/textStyles";
+import type { RootStackScreenProps } from "./Navigation/types";
 import CopyButton from "./UIComponents/Buttons/CopyButton";
 import StyledText from "./UIComponents/StyledText";
 
-const Donation = ( { navigation, route } ) => {
+const Donation = ( { navigation, route }: RootStackScreenProps<"Donation"> ) => {
   const goBack = ( ) => navigation.goBack( );
 
   const [selectedText, setSelectedText] = React.useState( false );
@@ -30,7 +32,7 @@ const Donation = ( { navigation, route } ) => {
 
   const highlightSelectedText = ( ) => setSelectedText( true );
 
-  const edges = ["top"];
+  const edges: Edge[] = ["top"];
   if ( Platform.OS === "android" ) {
     edges.push( "bottom" );
   }

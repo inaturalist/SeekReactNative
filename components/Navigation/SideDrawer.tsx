@@ -1,3 +1,4 @@
+import type { DrawerContentComponentProps } from "@react-navigation/drawer";
 import { createDrawerNavigator } from "@react-navigation/drawer";
 import * as React from "react";
 
@@ -19,7 +20,7 @@ import SideMenu from "../UIComponents/SideMenu";
 import type { DrawerParamList } from "./types";
 
 const Drawer = createDrawerNavigator<DrawerParamList>( );
-const drawerContent = props => <SideMenu {...props} />;
+const drawerContent = ( props: DrawerContentComponentProps ) => <SideMenu {...props} />;
 
 const screenOptions = {
   headerShown: false,

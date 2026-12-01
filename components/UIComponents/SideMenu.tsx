@@ -1,3 +1,4 @@
+import type { DrawerContentComponentProps } from "@react-navigation/drawer";
 import * as React from "react";
 import { Image, Pressable, View } from "react-native";
 
@@ -9,7 +10,7 @@ import { imageStyles, textStyles, viewStyles } from "../../styles/uiComponents/s
 import { capitalizeNames, setRoute, StoredRoutes } from "../../utility/helpers";
 import StyledText from "./StyledText";
 
-const SideMenu = ( { navigation } ) => {
+const SideMenu = ( { navigation }: DrawerContentComponentProps ) => {
   const { navigate, popTo } = navigation;
   const menuItems = ["home", "achievements", "challenges", "observations", "inat", "about", "settings"];
 

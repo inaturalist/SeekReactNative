@@ -68,7 +68,7 @@ export type RootStackParamList = {
   RangeMap: { region: Region; id: number; seenDate: string | null };
   Wikipedia: { wikiUrl: string | null; scientificName: string | null };
   CameraHelp: undefined;
-  Donation: undefined;
+  Donation: { utmCampaign?: string } | undefined;
   PostingHelp: undefined;
   FullAnnouncement: { uri: string; loggedIn?: boolean };
 };

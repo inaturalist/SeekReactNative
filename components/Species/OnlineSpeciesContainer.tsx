@@ -65,7 +65,6 @@ const OnlineSpeciesContainer = ( {
   const seenDate = ( seenTaxa && seenTaxa.date ) ? formatShortMonthDayYear( seenTaxa.date ) : null;
   const granted = useLocationPermission( );
   const coords = useTruncatedUserCoords( granted );
-  // TODO: the types for this are not quite right yet
   const region = useRegion( coords, seenTaxa );
 
   const renderHumanCard = ( ) => {

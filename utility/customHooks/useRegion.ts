@@ -1,4 +1,8 @@
 import { useEffect, useState } from "react";
+import type { Region } from "react-native-maps";
+
+// Empty until a seen observation or the user location provides coordinates
+export type MaybeRegion = Region | { latitude?: undefined; longitude?: undefined };
 
 const createRegion = ( region: { latitude: number; longitude: number } ) => {
   const latitudeDelta = 0.2;
@@ -21,14 +25,10 @@ const useRegion = (
   coords: Coords | null,
   seenTaxa: Coords | null
 ) => {
-  const [region, setRegion] = useState<{
-    latitude: number;
-    longitude: number;
-    latitudeDelta: number;
-    longitudeDelta: number;
-  } | object>( {} );
+  const [region, setRegion] = useState<MaybeRegion>( {} );
 
-  const setNewRegion = ( newRegion ) => setRegion( createRegion( newRegion ) );
+  const setNewRegion = ( newRegion: { latitude: number; longitude: number } ) =>
+    setRegion( createRegion( newRegion ) );
 
   useEffect( () => {
     // if user has seen observation, fetch data based on obs location

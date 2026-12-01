@@ -9,18 +9,14 @@ import MapView, {
 
 import icons from "../../../assets/icons";
 import styles from "../../../styles/species/speciesMap";
+import type { MaybeRegion } from "../../../utility/customHooks/useRegion";
 import EnvConfig from "../../../utility/envConfig";
 import type { DrawerStackScreenProps } from "../../Navigation/types";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 import SpeciesDetailCard from "../../UIComponents/SpeciesDetailCard";
 
 interface Props {
-  readonly region: {
-    latitude: number;
-    longitude: number;
-    latitudeDelta: number;
-    longitudeDelta: number;
-  };
+  readonly region: MaybeRegion;
   readonly id: number;
   readonly seenDate: string | null;
 }

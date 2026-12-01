@@ -42,7 +42,6 @@ const PostToiNat = ( { color, taxaInfo }: Props ) => {
     return unsubscribe;
   }, [navigation] );
 
-  // TODO: navigation to TS
   const navToPostingScreen = ( ) => navigation.navigate( "Post", taxaInfo );
 
   if ( login && !postingSuccess ) {

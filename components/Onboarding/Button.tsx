@@ -15,7 +15,6 @@ interface Props {
 const Button = ( { index }: Props ) => {
   const navigation = useNavigation<RootStackScreenProps<"Onboarding">["navigation"]>( );
 
-  // TODO: navigation TS
   const navToHome = ( ) => navigation.navigate( "Drawer" );
 
   return (

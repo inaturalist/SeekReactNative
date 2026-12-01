@@ -21,7 +21,6 @@ const PrivacyAndTerms = ( { login }: Props ) => {
 
   const linkStyles = greenText ? [baseTextStyles.bodyGreen, textStyles.signupTextLink] : [baseTextStyles.regular, textStyles.textLink];
 
-  // TODO: navigation TS
   const navToPrivacy = ( ) => navigate( "Privacy" );
   const navToTerms = ( ) => navigate( "TermsOfService" );
 

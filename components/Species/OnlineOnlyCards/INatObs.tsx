@@ -58,7 +58,6 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
     return () => { isFocused = false; };
   }, [region, id] );
 
-  // TODO: navigation TS
   const navToINatStats = () => navigation.navigate( "iNatStats" );
 
   const renderObs = () => {

@@ -1,4 +1,4 @@
-import type { FlashListProps, FlashListRef, ListRenderItem } from "@shopify/flash-list";
+import type { FlashListRef, ListRenderItem } from "@shopify/flash-list";
 import { FlashList } from "@shopify/flash-list";
 import React, { useCallback, useRef, useState } from "react";
 import {
@@ -119,15 +119,7 @@ const SelectSpecies = ( {
     [updateTaxon, toggleSpeciesModal],
   );
 
-  const extractKey: NonNullable<FlashListProps<Suggestion>["keyExtractor"]> =
-    ( _item, index ) => index.toString( );
-
-  const getItemType: NonNullable<FlashListProps<Suggestion>["getItemType"]> = ( item ) => {
-    if ( item.hasOwnProperty( "type" ) ) {
-      return item.type;
-    }
-    return "suggestion";
-  };
+  const extractKey = ( _item: Suggestion, index: number ) => index.toString( );
 
   const renderPadding = ( ) => <SafeAreaView edges={["bottom"]}>
     <Padding />
@@ -178,7 +170,12 @@ const SelectSpecies = ( {
         keyExtractor={extractKey}
         ListFooterComponent={renderPadding}
         renderItem={renderItem}
-        getItemType={getItemType}
+        getItemType={( item: Suggestion ) => {
+          if ( item.hasOwnProperty( "type" ) ) {
+            return item.type;
+          }
+          return "suggestion";
+        }}
         keyboardDismissMode="on-drag"
         onScroll={dismissKeyboard}
       />

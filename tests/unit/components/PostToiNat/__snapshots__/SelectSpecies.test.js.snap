@@ -152,7 +152,6 @@ exports[`SelectSpecies should render correctly 1`] = `
     />
     <TextInput
       accessibilityLabel="Text input field"
-      defaultValue={null}
       onChangeText={[Function]}
       placeholder="Look up a species by name"
       placeholderTextColor="#828282"
@@ -199,7 +198,6 @@ exports[`SelectSpecies should render correctly 1`] = `
         }
       }
       getItemType={[Function]}
-      initialNumToRender={5}
       keyExtractor={[Function]}
       keyboardDismissMode="on-drag"
       maintainVisibleContentPosition={
@@ -210,7 +208,6 @@ exports[`SelectSpecies should render correctly 1`] = `
       onScroll={[Function]}
       removeClippedSubviews={false}
       scrollEventThrottle={0.0001}
-      stickySectionHeadersEnabled={false}
     >
       <View>
         <View

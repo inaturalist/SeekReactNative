@@ -21,6 +21,12 @@ export interface ObservationImage {
   longitude: number;
   uri: string;
   time: number;
+  // only set for logged in users, used by the Post screen
+  preciseCoords?: {
+    latitude: number | null;
+    longitude: number | null;
+    accuracy: number | null;
+  };
 }
 export interface Observation {
   image: ObservationImage;

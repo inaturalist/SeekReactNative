@@ -9,23 +9,16 @@ import posting from "../../assets/posting";
 import styles from "../../styles/posting/postToiNat";
 import SpeciesCard from "../UIComponents/SpeciesCard";
 import SelectSpecies from "./SelectSpecies";
-
-interface Taxon {
-  // null when the match was unidentified, until the user picks a species
-  name?: string | null;
-  iconicTaxonId?: number;
-  preferredCommonName?: string | null;
-  taxaId?: number | null;
-}
+import type { PostTaxon, UpdateTaxon } from "./types";
 
 interface ImageObject {
   uri: string;
 }
 
 interface Props {
-  taxon: Taxon;
+  taxon: PostTaxon;
   image: ImageObject;
-  updateTaxon: ( id: number, commonName: string, scientificName: string ) => void;
+  updateTaxon: UpdateTaxon;
 }
 
 const PostingHeader = ( {

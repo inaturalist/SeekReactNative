@@ -9,6 +9,7 @@ import { formatGMTTimeWithTimeZone, isAndroidDateInFuture, setISOTime } from "..
 import { savePostingSuccess } from "../../utility/loginHelpers";
 import { saveObservationToRealm } from "../../utility/uploadHelpers";
 import type { RootStackScreenProps } from "../Navigation/types";
+import type { ObservationImage } from "../Providers/ObservationProvider";
 import { useObservation } from "../Providers/ObservationProvider";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
 import ScrollWithHeader from "../UIComponents/Screens/ScrollWithHeader";
@@ -18,25 +19,45 @@ import DatePicker from "./Pickers/DateTimePicker";
 import GeoprivacyPicker from "./Pickers/GeoprivacyPicker";
 import LocationPickerCard from "./Pickers/LocationPickerCard";
 import PostingHeader from "./PostingHeader";
+import type { EditedObservation, PostTaxon, UpdateObservation, UpdateTaxon } from "./types";
 
-const PostScreen = ( ) => {
-  const { observation } = useObservation( );
+interface State {
+  editedObservation: EditedObservation;
+  taxon: PostTaxon;
+  disabled: boolean;
+  displayDate: string | null;
+}
+
+type Action =
+  | {
+    type: "SELECT_SPECIES";
+    selectedSpecies: {
+      id: PostTaxon["taxaId"];
+      updatedCommonName: PostTaxon["preferredCommonName"];
+      name: PostTaxon["name"];
+    };
+    editedObservation: EditedObservation;
+  }
+  | { type: "UPDATE_OBSERVATION"; editedObservation: EditedObservation }
+  | { type: "BUTTON_DISABLED" }
+  | { type: "UPDATE_DISPLAY_DATE"; displayDate: string | null };
+
+const PostForm = ( { image }: { image: ObservationImage } ) => {
   const navigation = useNavigation<RootStackScreenProps<"Post">["navigation"]>( );
   const { params } = useRoute<RootStackScreenProps<"Post">["route"]>( );
 
-  const { image } = observation;
   const { preciseCoords } = image;
   const { taxaId, scientificName, commonName } = params;
-  const preciseLat = preciseCoords && preciseCoords.latitude;
-  const preciseLong = preciseCoords && preciseCoords.longitude;
-  const accuracy = preciseCoords && preciseCoords.accuracy;
+  const preciseLat = preciseCoords?.latitude ?? null;
+  const preciseLong = preciseCoords?.longitude ?? null;
+  const accuracy = preciseCoords?.accuracy;
 
   const date = formatGMTTimeWithTimeZone( setISOTime( image.time ) );
 
   const initialDate = date.dateForServer;
   const initialDisplayDate = date.dateForDisplay;
 
-  const [state, dispatch] = useReducer( ( prevState, action ) => {
+  const [state, dispatch] = useReducer( ( prevState: State, action: Action ): State => {
     switch ( action.type ) {
       case "SELECT_SPECIES":
         return {
@@ -66,8 +87,9 @@ const PostScreen = ( ) => {
       longitude: preciseLong,
       observed_on_string: initialDate,
       place_guess: null,
-      positional_accuracy: Math.trunc( accuracy ),
-      taxon_id: taxaId,
+      // NaN until a location is picked when the photo came without precise coordinates
+      positional_accuracy: Math.trunc( Number( accuracy ) ),
+      taxon_id: taxaId ?? null,
       // this shows that the id is recommended by computer vision
       vision: true,
     },
@@ -84,7 +106,11 @@ const PostScreen = ( ) => {
 
   const location = useLocationName( editedObservation.latitude, editedObservation.longitude );
 
-  const setLocation = useCallback( ( coords ) => {
+  const setLocation = useCallback( ( coords: {
+    latitude: number | null;
+    longitude: number | null;
+    accuracy: number;
+  } ) => {
     dispatch( { type: "UPDATE_OBSERVATION", editedObservation: {
       ...editedObservation,
       latitude: coords.latitude,
@@ -93,26 +119,26 @@ const PostScreen = ( ) => {
     } } );
   }, [editedObservation] );
 
-  const updateLocation = ( latitude, longitude, newAccuracy ) => {
+  const updateLocation = ( latitude: number | null, longitude: number | null, newAccuracy: number ) => {
     const coords = { latitude, longitude, accuracy: newAccuracy };
     setLocation( coords );
   };
 
-  const updateTaxon = useCallback( ( id, updatedCommonName, name ) => {
+  const updateTaxon: UpdateTaxon = useCallback( ( id, updatedCommonName, name ) => {
     const selectedSpecies = { id, updatedCommonName, name };
     dispatch( {
       type: "SELECT_SPECIES",
       selectedSpecies,
       editedObservation: {
         ...editedObservation,
-        taxon_id: id,
+        taxon_id: id ?? null,
         vision: false,
       },
     } );
 
   }, [editedObservation] );
 
-  const updateObservation = useCallback( ( key: string, value: any ) => dispatch( {
+  const updateObservation: UpdateObservation = useCallback( ( key, value ) => dispatch( {
     type: "UPDATE_OBSERVATION",
     editedObservation: {
       ...editedObservation,
@@ -167,7 +193,7 @@ const PostScreen = ( ) => {
       return;
     }
     dispatch( { type: "BUTTON_DISABLED" } );
-    saveObservationToRealm( editedObservation, observation.image.uri );
+    saveObservationToRealm( editedObservation, image.uri );
     savePostingSuccess( true );
     navigation.navigate( "PostStatus" );
   };
@@ -176,10 +202,10 @@ const PostScreen = ( ) => {
     <ScrollWithHeader header="posting.header">
       <PostingHeader
         taxon={taxon}
-        image={observation.image}
+        image={image}
         updateTaxon={updateTaxon}
       />
-      <Notes description={editedObservation.description} updateObservation={updateObservation} />
+      <Notes updateObservation={updateObservation} />
       <View style={styles.divider} />
       <DatePicker dateToDisplay={displayDate} handleDatePicked={handleDatePicked} />
       <View style={styles.divider} />
@@ -198,6 +224,15 @@ const PostScreen = ( ) => {
       </View>
     </ScrollWithHeader>
   );
+};
+
+const PostScreen = ( ) => {
+  const { observation } = useObservation( );
+  // only reachable from a match, which always sets the observation
+  if ( !observation ) {
+    return null;
+  }
+  return <PostForm image={observation.image} />;
 };
 
 export default PostScreen;

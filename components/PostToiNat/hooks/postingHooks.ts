@@ -12,11 +12,12 @@ interface TaxonResult {
   defaultPhoto?: {
     medium_url?: string;
   };
+  iconic_taxon_id?: number;
+  id?: number;
+  name?: string;
   preferred_common_name?: string;
-  name: string;
-  id: number;
-  iconic_taxon_id: number;
 }
+
 const useSearchSpecies = ( speciesName: string | null ) => {
   const [suggestions, setSuggestions] = useState<Suggestion[]>( [] );
 

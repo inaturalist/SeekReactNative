@@ -1,7 +1,7 @@
 import type { Config } from "jest";
 
 const config: Config = {
-  preset: "react-native",
+  preset: "@react-native/jest-preset",
   moduleNameMapper: {
     // commonNames dicts are gitignored; CI has no utility/commonNames/index
     "^\\.\\./utility/commonNames$": "<rootDir>/tests/mocks/commonNames.js",

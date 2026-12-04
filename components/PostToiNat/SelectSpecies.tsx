@@ -1,4 +1,4 @@
-import type { FlashListRef } from "@shopify/flash-list";
+import type { FlashListProps, FlashListRef, ListRenderItem } from "@shopify/flash-list";
 import { FlashList } from "@shopify/flash-list";
 import React, { useCallback, useRef, useState } from "react";
 import {
@@ -85,8 +85,8 @@ const SelectSpecies = ( {
 
   const handleTextChange = useCallback( ( text: string ) => setTextInput( text ), [] );
 
-  const renderItem = useCallback(
-    ( { item }: { item: Suggestion } ) => {
+  const renderItem: ListRenderItem<Suggestion> = useCallback(
+    ( { item } ) => {
       if ( item.type === "header" ) {
         return (
           <View style={viewStyles.headerMargins}>
@@ -119,7 +119,15 @@ const SelectSpecies = ( {
     [updateTaxon, toggleSpeciesModal],
   );
 
-  const extractKey = ( _item: Suggestion, index: number ) => index.toString( );
+  const extractKey: NonNullable<FlashListProps<Suggestion>["keyExtractor"]> =
+    ( _item, index ) => index.toString( );
+
+  const getItemType: NonNullable<FlashListProps<Suggestion>["getItemType"]> = ( item ) => {
+    if ( item.hasOwnProperty( "type" ) ) {
+      return item.type;
+    }
+    return "suggestion";
+  };
 
   const renderPadding = ( ) => <SafeAreaView edges={["bottom"]}>
     <Padding />
@@ -170,12 +178,7 @@ const SelectSpecies = ( {
         keyExtractor={extractKey}
         ListFooterComponent={renderPadding}
         renderItem={renderItem}
-        getItemType={( item: Suggestion ) => {
-          if ( item.hasOwnProperty( "type" ) ) {
-            return item.type;
-          }
-          return "suggestion";
-        }}
+        getItemType={getItemType}
         keyboardDismissMode="on-drag"
         onScroll={dismissKeyboard}
       />

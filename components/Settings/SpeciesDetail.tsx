@@ -5,6 +5,7 @@ import Realm from "realm";
 
 import i18n from "../../i18n";
 import realmConfig from "../../models";
+import type UserSettingsRealm from "../../models/UserSettingsRealm";
 import { colors } from "../../styles/global";
 import { textStyles, viewStyles } from "../../styles/settings";
 import { baseTextStyles } from "../../styles/textStyles";
@@ -27,7 +28,7 @@ const SpeciesDetail = ( ) => {
       return;
     }
     const value = await updateUserSetting( "localSeasonality", newValue );
-    setSeasonality( value );
+    setSeasonality( value ?? null );
   };
 
   useEffect( ( ) => {
@@ -35,7 +36,7 @@ const SpeciesDetail = ( ) => {
 
     const fetchUserSettings = async ( ) => {
       const realm = await Realm.open( realmConfig );
-      const userSettings = realm.objects( "UserSettingsRealm" );
+      const userSettings = realm.objects<UserSettingsRealm>( "UserSettingsRealm" );
       if ( isCurrent ) {
         setSeasonality( userSettings[0].localSeasonality );
       }

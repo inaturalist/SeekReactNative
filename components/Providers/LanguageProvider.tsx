@@ -7,7 +7,7 @@ import { getLanguage } from "../../utility/settingsHelpers";
 const LanguageContext = React.createContext<
   {
     toggleLanguagePreference: () => void;
-    preferredLanguage: string;
+    preferredLanguage: string | null;
   } | undefined
 >( undefined );
 

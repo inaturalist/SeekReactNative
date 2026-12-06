@@ -43,10 +43,10 @@ describe( "getLanguage", () => {
     expect( result ).toBe( "en" );
   } );
 
-  it( "should return false if there is an error getting the language from AsyncStorage", async () => {
+  it( "should return null if there is an error getting the language from AsyncStorage", async () => {
     jest.spyOn( AsyncStorage, "getItem" ).mockRejectedValueOnce();
     const result = await getLanguage();
-    expect( result ).toBe( false );
+    expect( result ).toBeNull( );
   } );
 } );
 

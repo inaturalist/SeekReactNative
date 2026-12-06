@@ -144,8 +144,9 @@ const fetchSpeciesSeenDate = ( taxaId: number ): Promise<string | null> => (
         const seenTaxaIds = realm.objects( "TaxonRealm" ).map( ( t ) => t.id );
         if ( seenTaxaIds.includes( taxaId ) ) {
           const seenTaxa = realm.objects( "ObservationRealm" ).filtered( `taxon.id == ${taxaId}` );
-          const seenDate = formatShortMonthDayYear( seenTaxa[0].date );
-          resolve( seenDate );
+          const { date } = seenTaxa[0];
+          // a missing date used to throw inside format() and resolve null via the catch below
+          resolve( date instanceof Date ? formatShortMonthDayYear( date ) : null );
         } else {
           resolve( null );
         }

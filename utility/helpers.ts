@@ -110,12 +110,16 @@ const setRoute = ( route: StoredRoutes ) => {
   AsyncStorage.setItem( "route", route );
 };
 
-const getRoute = async ( ): Promise<StoredRoutes> => {
+const isStoredRoute = ( route: string | null ): route is StoredRoutes => (
+  Object.values<string | null>( StoredRoutes ).includes( route )
+);
+
+const getRoute = async ( ): Promise<StoredRoutes | null> => {
   try {
     const route = await AsyncStorage.getItem( "route" );
-    return route;
-  } catch ( error ) {
-    return ( error );
+    return isStoredRoute( route ) ? route : null;
+  } catch ( _error ) {
+    return null;
   }
 };
 
@@ -139,7 +143,7 @@ const encodeJWT = ( payload: object, key: string, algorithm?: string ) => {
   algorithm = typeof algorithm !== "undefined"
     ? algorithm
     : "HS256";
-  return rs.jws.JWS.sign(
+  return rs.KJUR.jws.JWS.sign(
     algorithm,
     JSON.stringify( { alg: algorithm, typ: "JWT" } ),
     JSON.stringify( payload ),
@@ -159,10 +163,18 @@ const createJwtToken = ( ): string => {
 
 const localizeNumber = ( number: number ): string => {
   const { decimalSeparator, groupingSeparator } = RNLocalize.getNumberFormatSettings();
+  // formatNumber applies no defaults; these are the values it fell back to when they were omitted
   return i18n.formatNumber( number, {
     precision: 0,
     delimiter: groupingSeparator,
     separator: decimalSeparator,
+    format: "%n",
+    negativeFormat: "-%n",
+    roundMode: "default",
+    significant: false,
+    stripInsignificantZeros: false,
+    raise: false,
+    unit: "",
   } );
 };
 

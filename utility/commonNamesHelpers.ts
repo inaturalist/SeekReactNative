@@ -1,28 +1,27 @@
 import { getVersion } from "react-native-device-info";
+import Realm from "realm";
 
 import i18n from "../i18n";
+import type CommonNamesRealm from "../models/CommonNamesRealm";
+import realmConfig from "../models/index";
+import type UserSettingsRealm from "../models/UserSettingsRealm";
+import type { CommonNameRow } from "../utility/commonNames";
 import commonNames from "../utility/commonNames";
 import { capitalizeNames } from "./helpers";
 import { localeNoHyphens, setDisplayLanguage } from "./languageHelpers";
 
-// TODO: do these need to be require?
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const Realm = require( "realm" );
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const realmConfig = require( "../models/index" );
-
 const getTaxonCommonName = ( taxonID?: number ) => (
   new Promise<string | null>( ( resolve, reject ) => {
     if ( !taxonID ) { return; }
-    Realm.open( realmConfig.default ).then( ( realm ) => {
+    Realm.open( realmConfig ).then( ( realm ) => {
       // need this because realm isn't guaranteed to only contain
       // one locale; we could solve this by deleting the realm database each time
       // the app loads or including this searchLocale parameter
       const searchLocale = localeNoHyphens( ( i18n.locale ) );
       // look up common names for predicted taxon in the current locale
-      const commonNamesRealm = realm.objects( "CommonNamesRealm" )
+      const commonNamesRealm = realm.objects<CommonNamesRealm>( "CommonNamesRealm" )
         .filtered( `taxon_id == ${taxonID} and locale == '${searchLocale}'` );
-      resolve( commonNamesRealm.length > 0 ? capitalizeNames( commonNamesRealm[0].name ) : null );
+      resolve( commonNamesRealm.length > 0 ? capitalizeNames( commonNamesRealm[0].name ) ?? null : null );
     } ).catch( ( err: Error ) => {
       console.log( "[DEBUG] Failed to open realm, error: ", err );
       reject( );
@@ -30,7 +29,7 @@ const getTaxonCommonName = ( taxonID?: number ) => (
   } )
 );
 
-const addCommonNamesFromFile = ( realm, commonNamesDict: { i: number; l: string; n: string }[], seekLocale: string ) => {
+const addCommonNamesFromFile = ( realm: Realm, commonNamesDict: CommonNameRow[], seekLocale: string ) => {
   commonNamesDict.forEach( ( commonNameRow ) => {
     if ( commonNameRow.l === seekLocale ) {
       // only create realm objects if language matches current locale
@@ -44,15 +43,15 @@ const addCommonNamesFromFile = ( realm, commonNamesDict: { i: number; l: string;
 };
 
 const setupCommonNames = ( preferredLanguage: string ) => {
-  Realm.open( realmConfig.default )
+  Realm.open( realmConfig )
     .then( ( realm ) => {
       realm.write( () => {
         const locale = setDisplayLanguage( preferredLanguage );
         // need to remove hyphens for pt-BR, es-MX, zh-CN, zh-TW
         const seekLocale = localeNoHyphens( locale );
-        const realmLocale = realm.objects( "CommonNamesRealm" ).filtered( `locale == "${seekLocale}"` );
+        const realmLocale = realm.objects<CommonNamesRealm>( "CommonNamesRealm" ).filtered( `locale == "${seekLocale}"` );
 
-        const userSettings = realm.objects( "UserSettingsRealm" )[0];
+        const userSettings = realm.objects<UserSettingsRealm>( "UserSettingsRealm" )[0];
         const prevAppVersion = userSettings?.appVersion;
         const currentAppVersion = getVersion( );
 

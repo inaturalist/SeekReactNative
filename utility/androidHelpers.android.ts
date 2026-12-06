@@ -9,8 +9,8 @@ const onlyCheckLocationPermissions = async ( ): Promise<boolean> => {
     const fine = await PermissionsAndroid.check( ACCESS_FINE_LOCATION );
     if ( fine ) return true;
     return await PermissionsAndroid.check( ACCESS_COARSE_LOCATION );
-  } catch ( err ) {
-    return err;
+  } catch ( _err ) {
+    return false;
   }
 };
 
@@ -25,8 +25,8 @@ const checkLocationPermissions = async ( ): Promise<boolean> => {
       results[ACCESS_FINE_LOCATION] === GRANTED
       || results[ACCESS_COARSE_LOCATION] === GRANTED
     );
-  } catch ( err ) {
-    return err;
+  } catch ( _err ) {
+    return false;
   }
 };
 
@@ -47,8 +47,8 @@ const checkSavePermissions = async ( ): Promise<boolean | string> => {
       return true;
     }
     return "gallery";
-  } catch ( e ) {
-    return e;
+  } catch ( _e ) {
+    return false;
   }
 };
 

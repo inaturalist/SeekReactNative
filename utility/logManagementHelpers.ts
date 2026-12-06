@@ -69,7 +69,7 @@ const emailParams = {
 
 async function emailLogFile(
   path: string,
-  onComplete?: ( error: string, event: string ) => void,
+  onComplete?: ( error: string, event?: string ) => void,
 ) {
   Mailer.mail(
     {
@@ -108,7 +108,7 @@ const concatenateLogsForSharing = async () => {
 };
 
 export async function emailRecentLogs(
-  onComplete?: ( error: string, event: string ) => void,
+  onComplete?: ( error: string, event?: string ) => void,
 ): Promise<void> {
   await concatenateLogsForSharing();
   return emailLogFile( temporaryLogForSharingPath, onComplete );

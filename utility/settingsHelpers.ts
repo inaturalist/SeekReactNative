@@ -20,12 +20,12 @@ const toggleLanguage = ( language: string ) => {
   AsyncStorage.setItem( "language", language );
 };
 
-const getLanguage = async ( ): Promise<string | boolean> => {
+const getLanguage = async ( ): Promise<string | null> => {
   try {
     const language = await AsyncStorage.getItem( "language" );
     return language || setDeviceLanguageOrFallback( );
   } catch ( _error ) {
-    return false;
+    return null;
   }
 };
 

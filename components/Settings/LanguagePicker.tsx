@@ -1,7 +1,9 @@
+import type { PickerIOSProps } from "@react-native-picker/picker/typings/PickerIOS";
 import React, { useCallback, useMemo, useState } from "react";
 import { Alert, Platform, View } from "react-native";
 import Checkbox from "react-native-check-box";
 import * as RNLocalize from "react-native-localize";
+import type { PickerSelectProps } from "react-native-picker-select";
 import RNPickerSelect from "react-native-picker-select";
 
 import i18n from "../../i18n";
@@ -21,20 +23,24 @@ const localeList = Object.keys( languages ).map( ( locale ) => (
 const placeholder = {};
 const pickerStyles = { ...viewStyles };
 const showIcon = () => <></>;
+// themeVariant is iOS-only, so react-native-picker-select's prop type omits it
+const pickerProps: NonNullable<PickerSelectProps["pickerProps"]> & Pick<PickerIOSProps, "themeVariant"> = {
+  themeVariant: "light",
+};
 
 const { languageCode } = RNLocalize.getLocales()[0];
 
 const LanguagePicker = () => {
   const { toggleLanguagePreference, preferredLanguage } = useLanguage( );
 
-  const displayLanguage = setDisplayLanguage( preferredLanguage );
+  const displayLanguage = preferredLanguage && setDisplayLanguage( preferredLanguage );
   const isChecked = preferredLanguage === "device" || displayLanguage === languageCode;
 
   const [pickerValue, setPickerValue] = useState( displayLanguage );
 
   const showAlert = useCallback( ( value: string ) => {
     const valueLabel = languages[value];
-    Alert.alert( null, i18n.t( "settings.change_language", { language: valueLabel } ), [
+    Alert.alert( "", i18n.t( "settings.change_language", { language: valueLabel } ), [
       {
         text: i18n.t( "delete.no" ),
         onPress: ( ) => null,
@@ -80,7 +86,9 @@ const LanguagePicker = () => {
   }, [displayLanguage, preferredLanguage, toggleLanguagePreference, showAlert] );
 
   const onDonePress = useCallback( ( ) => {
-    showAlert( pickerValue );
+    if ( pickerValue ) {
+      showAlert( pickerValue );
+    }
   }, [showAlert, pickerValue] );
 
   const setDeviceLanguage = useCallback( () => handleValueChange( "device" ), [handleValueChange] );
@@ -106,7 +114,6 @@ const LanguagePicker = () => {
       <StyledText style={baseTextStyles.header}>{i18n.t( "settings.language" ).toLocaleUpperCase()}</StyledText>
       {deviceLanguageSupported( ) && renderDeviceCheckbox}
       <RNPickerSelect
-        hideIcon
         Icon={showIcon}
         items={localeList}
         onValueChange={handleValueChange}
@@ -117,9 +124,7 @@ const LanguagePicker = () => {
         touchableWrapperProps={{ testID: "picker" }}
         disabled={!displayLanguage}
         style={pickerStyles}
-        pickerProps={{
-          themeVariant: "light",
-        }}
+        pickerProps={pickerProps}
       />
     </View>
   );

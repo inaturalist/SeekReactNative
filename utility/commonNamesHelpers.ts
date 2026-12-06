@@ -2,9 +2,9 @@ import { getVersion } from "react-native-device-info";
 import Realm from "realm";
 
 import i18n from "../i18n";
-import type CommonNamesRealm from "../models/CommonNamesRealm";
+import CommonNamesRealm from "../models/CommonNamesRealm";
 import realmConfig from "../models/index";
-import type UserSettingsRealm from "../models/UserSettingsRealm";
+import UserSettingsRealm from "../models/UserSettingsRealm";
 import type { CommonNameRow } from "../utility/commonNames";
 import commonNames from "../utility/commonNames";
 import { capitalizeNames } from "./helpers";
@@ -19,7 +19,7 @@ const getTaxonCommonName = ( taxonID?: number ) => (
       // the app loads or including this searchLocale parameter
       const searchLocale = localeNoHyphens( ( i18n.locale ) );
       // look up common names for predicted taxon in the current locale
-      const commonNamesRealm = realm.objects<CommonNamesRealm>( "CommonNamesRealm" )
+      const commonNamesRealm = realm.objects( CommonNamesRealm )
         .filtered( `taxon_id == ${taxonID} and locale == '${searchLocale}'` );
       resolve( commonNamesRealm.length > 0 ? capitalizeNames( commonNamesRealm[0].name ) ?? null : null );
     } ).catch( ( err: Error ) => {
@@ -49,9 +49,9 @@ const setupCommonNames = ( preferredLanguage: string ) => {
         const locale = setDisplayLanguage( preferredLanguage );
         // need to remove hyphens for pt-BR, es-MX, zh-CN, zh-TW
         const seekLocale = localeNoHyphens( locale );
-        const realmLocale = realm.objects<CommonNamesRealm>( "CommonNamesRealm" ).filtered( `locale == "${seekLocale}"` );
+        const realmLocale = realm.objects( CommonNamesRealm ).filtered( `locale == "${seekLocale}"` );
 
-        const userSettings = realm.objects<UserSettingsRealm>( "UserSettingsRealm" )[0];
+        const userSettings = realm.objects( UserSettingsRealm )[0];
         const prevAppVersion = userSettings?.appVersion;
         const currentAppVersion = getVersion( );
 

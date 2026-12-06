@@ -2,7 +2,7 @@ import * as StoreReview from "react-native-store-review";
 import Realm from "realm";
 
 import realmConfig from "../models/index";
-import type ReviewRealm from "../models/ReviewRealm";
+import ReviewRealm from "../models/ReviewRealm";
 import { isWithinPastYear } from "./dateHelpers";
 
 const updateReviews = ( realm: Realm, reviews: Realm.Results<ReviewRealm> ): void => {
@@ -24,7 +24,7 @@ const isAvailable = "isAvailable" in StoreReview && !!StoreReview.isAvailable;
 
 const showStoreReview = ( ): void => {
   Realm.open( realmConfig ).then( ( realm ) => {
-    const reviews = realm.objects<ReviewRealm>( "ReviewRealm" );
+    const reviews = realm.objects( ReviewRealm );
 
     if ( reviews.length > 0 ) {
       const withinYear = isWithinPastYear( reviews[0].date );

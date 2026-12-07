@@ -11,6 +11,8 @@ import Realm from "realm";
 
 import i18n from "../i18n";
 import realmConfig from "../models/index";
+import ObservationRealm from "../models/ObservationRealm";
+import PhotoRealm from "../models/PhotoRealm";
 import { dimensions } from "../styles/global";
 import { checkSavePermissions } from "./androidHelpers.android";
 import {
@@ -224,7 +226,7 @@ const findDuplicates = ( list: any[] ): any[] => {
 const updateRealmThumbnails = (): void => {
   Realm.open( realmConfig )
     .then( ( realm ) => {
-      const databasePhotos = realm.objects( "PhotoRealm" );
+      const databasePhotos = realm.objects( PhotoRealm );
       const backups = databasePhotos.map( ( photo ) => getThumbnailName( photo.backupUri ) );
       // check out backup names in realm
 
@@ -234,6 +236,10 @@ const updateRealmThumbnails = (): void => {
 
       filtered.forEach( ( photo ) => {
         const { backupUri } = photo;
+        // unreachable after the CONTAINS filter; narrows the nullable field
+        if ( !backupUri ) {
+          return;
+        }
         const thumbnail = backupUri.split( "/Pictures/" )[1];
 
         if ( !duplicates.includes( thumbnail ) ) {
@@ -280,16 +286,19 @@ const replacePhoto = async ( id: number, image: Image ): Promise<void> => {
   // using id, create a new backup photo URI and save new cameraroll uri
   Realm.open( realmConfig ).then( ( realm ) => {
     realm.write( () => {
-      const obsToEdit = realm.objects( "ObservationRealm" ).filtered( `taxon.id == ${id}` );
-      const taxonToEdit = obsToEdit[0].taxon;
-      const photoToEdit = taxonToEdit.defaultPhoto;
+      const obsToEdit = realm.objects( ObservationRealm ).filtered( `taxon.id == ${id}` )[0];
+      const photoToEdit = obsToEdit?.taxon?.defaultPhoto;
+      // previously threw here and aborted the write; returning also leaves realm untouched
+      if ( !photoToEdit ) {
+        return;
+      }
 
       obsToEdit.latitude = latitude || null;
       obsToEdit.longitude = longitude || null;
 
       photoToEdit.backupUri = backupUri;
       photoToEdit.mediumUrl = uri;
-      photoToEdit.lastUpdated = time ? setISOTime( time ) : new Date();
+      photoToEdit.lastUpdated = time ? new Date( setISOTime( time ) ) : new Date();
     } );
   } ).catch( ( e ) => {
     console.log( e, "error editing photo object" );

@@ -3,6 +3,8 @@ import React, { useCallback, useMemo, useState } from "react";
 import { Keyboard, View } from "react-native";
 
 import i18n from "../../i18n";
+import type { ObservationPOJO } from "../../models/ObservationRealm";
+import type { TaxonPOJO } from "../../models/TaxonRealm";
 import styles from "../../styles/observations/observations";
 import { baseTextStyles } from "../../styles/textStyles";
 import { iconicTaxaNamesById } from "../../utility/dictionaries/taxonomyDicts";
@@ -13,40 +15,31 @@ import SearchBar from "./SearchBar";
 import SearchEmpty from "./SearchEmpty";
 import SectionHeader from "./SectionHeader";
 
-interface Observation {
+interface Section {
   id: number;
-  data: any[];
+  data: ObservationPOJO[];
 }
 
-interface Taxon {
-  id: number;
-  iconicTaxonId?: number | undefined;
-  preferredCommonName?: string | undefined;
-  name: string;
-  defaultPhoto?: {
-    backupUri?: string;
-    mediumUrl?: string;
-    lastUpdated?: Date;
-  };
-}
-
-interface ConvertedDataItem {
-  taxon: Taxon;
-  photo: string;
-  toAnimate: boolean;
-  isLast?: boolean;
-  type?: "header" | "footer" | "footerHidden" | "footerEmpty" | "observation";
-  id: number;
-  dataLength: number;
+type ObservationRow = ObservationPOJO & {
+  type: "observation";
   sectionId: number;
-}
+  toAnimate?: boolean;
+  isLast?: boolean;
+};
+
+type Row =
+  | { type: "header"; id: number; dataLength: number }
+  | { type: "footerHidden" }
+  | { type: "footerEmpty"; id: number }
+  | { type: "footer" }
+  | ObservationRow;
 
 interface Props {
   fetchFilteredObservations: ( text: string ) => void;
-  observations: Observation[];
+  observations: Section[];
   searchText: string;
-  openModal: ( photo: { uri: string }, taxon: Taxon ) => void;
-  updateObs: ( observations: Observation[] ) => void;
+  openModal: ( photo: { uri: string } | null, taxon: TaxonPOJO ) => void;
+  updateObs: ( observations: Section[] ) => void;
   clearText: () => void;
 }
 
@@ -89,7 +82,7 @@ const ObsList = ( {
     [hiddenSections]
   );
 
-  let convertedData: ConvertedDataItem[] = [];
+  let convertedData: Row[] = [];
   observations.map( ( section ) => {
     const { data, id } = section;
     // Push header data
@@ -97,14 +90,15 @@ const ObsList = ( {
     // Push observation data
     if ( !sectionIsHidden( id ) ) {
       const idData = data.map( ( item, index ) => {
+        // mutate in place so each card keeps the same item object across renders
+        const row: ObservationRow = Object.assign( item, { type: "observation" as const, sectionId: id } );
         if ( index === 0 && id === 47126 ) {
-          item.toAnimate = true;
+          row.toAnimate = true;
         }
-        item.sectionId = id;
         if ( index === data.length - 1 ) {
-          item.isLast = true;
+          row.isLast = true;
         }
-        return item;
+        return row;
       } );
       convertedData = convertedData.concat( ...idData );
     }
@@ -119,7 +113,7 @@ const ObsList = ( {
   } );
 
   const renderItem = useCallback(
-    ( { item }: { item: ConvertedDataItem } ) => {
+    ( { item }: { item: Row } ) => {
       if ( item.type === "header" ) {
         // Render header
         return (
@@ -156,7 +150,7 @@ const ObsList = ( {
               itemScrolledId={itemScrolledId}
               openModal={openModal}
               updateItemScrolledId={updateItemScrolledId}
-              toAnimate={item.toAnimate}
+              toAnimate={!!item.toAnimate}
               hasAnimated={hasAnimated}
               setHasAnimated={setHasAnimated}
             />
@@ -199,7 +193,7 @@ const ObsList = ( {
 
   const dismissKeyboard = () => Keyboard.dismiss();
 
-  const extractKey = ( item: ConvertedDataItem, index: number ) => item + index;
+  const extractKey = ( item: Row, index: number ) => String( item ) + index;
   return (
     <FlashList
       testID="observations-list"
@@ -207,17 +201,10 @@ const ObsList = ( {
       onScroll={dismissKeyboard}
       scrollEventThrottle={1}
       data={convertedData}
-      initialNumToRender={5}
-      stickySectionHeadersEnabled={false}
       keyExtractor={extractKey}
       ListHeaderComponent={renderHeader}
       renderItem={renderItem}
-      getItemType={( item ) => {
-        if ( item.hasOwnProperty( "type" ) ) {
-          return item.type;
-        }
-        return "observation";
-      }}
+      getItemType={( item ) => item.type}
       ListFooterComponent={renderListFooter}
       ListEmptyComponent={renderListEmpty}
       removeClippedSubviews

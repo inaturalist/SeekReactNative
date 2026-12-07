@@ -6,6 +6,7 @@ import Realm from "realm";
 
 import realmConfig from "../../models";
 import ObservationRealm from "../../models/ObservationRealm";
+import type { TaxonPOJO } from "../../models/TaxonRealm";
 import { colors } from "../../styles/global";
 import styles from "../../styles/observations/observations";
 import { getTaxonCommonName } from "../../utility/commonNamesHelpers";
@@ -18,34 +19,16 @@ import LoadingWheel from "../UIComponents/LoadingWheel";
 import ViewWithHeader from "../UIComponents/Screens/ViewWithHeader";
 import ObsList from "./ObsList";
 
-interface Observation {
-  id: number;
-  data: any[];
-}
+type Section = ReturnType<typeof createSectionList>[number];
+type Photo = { uri: string } | null;
 
-interface Taxon {
-  id: number;
-  iconicTaxonId?: number | undefined;
-  preferredCommonName?: string | undefined;
-  name: string;
-  defaultPhoto?: {
-    backupUri?: string;
-    mediumUrl?: string;
-    lastUpdated?: Date;
-  };
-}
-
-interface Photo {
-  uri: string;
-}
-
-interface ItemToDelete extends Taxon {
+interface ItemToDelete extends Pick<TaxonPOJO, "id" | "preferredCommonName" | "name" | "iconicTaxonId"> {
   photo: Photo;
 }
 
 const Observations = ( ) => {
   const navigation = useNavigation<DrawerStackScreenProps<"Observations">["navigation"]>( );
-  const [observations, setObservations] = useState<Observation[]>( [] );
+  const [observations, setObservations] = useState<Section[]>( [] );
   const [showModal, setModal] = useState<boolean>( false );
   const [itemToDelete, setItemToDelete] = useState<ItemToDelete | null>( null );
   const [loading, setLoading] = useState<boolean>( true );
@@ -64,7 +47,7 @@ const Observations = ( ) => {
     }, [navigation] )
   );
 
-  const openModal = useCallback( ( photo: Photo, taxon: Taxon ) => {
+  const openModal = useCallback( ( photo: Photo, taxon: TaxonPOJO ) => {
     const { id, preferredCommonName, name, iconicTaxonId } = taxon;
     setItemToDelete( {
       id,
@@ -78,7 +61,7 @@ const Observations = ( ) => {
 
   const closeModal = ( ) => setModal( false );
 
-  const setupObsList = ( species: any, hideSections: boolean = false ) => {
+  const setupObsList = ( species: Realm.Results<ObservationRealm>, hideSections: boolean = false ) => {
     const obs = createSectionList( species, hideSections );
     setObservations( obs );
     setLoading( false );
@@ -175,7 +158,7 @@ const Observations = ( ) => {
     resetObservations( );
   }, [resetObservations] );
 
-  const updateObs = useCallback( ( obs: Observation[] ) => setObservations( obs ), [] );
+  const updateObs = useCallback( ( obs: Section[] ) => setObservations( obs ), [] );
 
   return (
     <ViewWithHeader header="observations.header">
@@ -188,11 +171,13 @@ const Observations = ( ) => {
         backdropTransitionOutTiming={0}
         hideModalContentWhileAnimating
       >
-        <DeleteModal
-          deleteObservation={deleteObservation}
-          itemToDelete={itemToDelete}
-          closeModal={closeModal}
-        />
+        {itemToDelete && (
+          <DeleteModal
+            deleteObservation={deleteObservation}
+            itemToDelete={itemToDelete}
+            closeModal={closeModal}
+          />
+        )}
       </Modal>
       <View style={styles.whiteContainer}>
         {loading

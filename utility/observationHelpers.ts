@@ -3,9 +3,8 @@ import * as createUUID from "uuid";
 
 import type { ObservationImage } from "../components/Providers/ObservationProvider";
 import realmConfig from "../models/index";
-import type ObservationRealm from "../models/ObservationRealm";
 import type { ObservationPOJO } from "../models/ObservationRealm";
-import { observationToPOJO } from "../models/ObservationRealm";
+import ObservationRealm, { observationToPOJO } from "../models/ObservationRealm";
 import { checkNumberOfBadgesEarned, deleteBadges } from "./badgeHelpers";
 import { checkNumberOfChallengesCompleted, recalculateChallenges } from "./challengeHelpers";
 import { setISOTime } from "./dateHelpers";
@@ -79,9 +78,13 @@ const addToCollection = async ( observation: {
 const removeFromCollection = ( id: number ) => {
   Realm.open( realmConfig ).then( ( realm ) => {
     realm.write( ( ) => {
-      const obsToDelete = realm.objects( "ObservationRealm" ).filtered( `taxon.id == ${id}` );
-      const taxonToDelete = obsToDelete[0].taxon;
-      const photoObjToDelete = taxonToDelete.defaultPhoto;
+      const obsToDelete = realm.objects( ObservationRealm ).filtered( `taxon.id == ${id}` );
+      const taxonToDelete = obsToDelete[0]?.taxon;
+      const photoObjToDelete = taxonToDelete?.defaultPhoto;
+      // previously threw here and aborted the write; returning also leaves realm untouched
+      if ( !taxonToDelete || !photoObjToDelete ) {
+        return;
+      }
 
       const { backupUri } = photoObjToDelete;
 

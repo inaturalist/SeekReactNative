@@ -13,10 +13,10 @@ const useUserPhoto = ( item: {
     } | null;
   } | null;
   uuidString?: string | null;
- } | null ): { uri: string } => {
+ } | null ): { uri: string } | null => {
    const [photo, setPhoto] = useState<{ uri: string } | null>( null );
 
-   const checkForSeekV2Photos = useCallback( ( isCurrent ) => {
+   const checkForSeekV2Photos = useCallback( ( isCurrent: boolean ) => {
      if ( !item ) {
        return;
      }
@@ -47,7 +47,7 @@ const useUserPhoto = ( item: {
      }
    }, [item] );
 
-   const checkV1 = useCallback( async ( uuidString: string | null | undefined, isCurrent ) => {
+   const checkV1 = useCallback( async ( uuidString: string | null | undefined, isCurrent: boolean ) => {
      const seekv1Photos = `${DocumentDirectoryPath}/large`;
      const photoPath = `${seekv1Photos}/${uuidString}`;
 

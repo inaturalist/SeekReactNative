@@ -31,15 +31,21 @@ export interface ObservationImage {
   // true when the photo was taken with the live camera, not picked from the gallery
   arCamera?: boolean;
 }
+// the species or common ancestor the photo was matched to
+export interface MatchTaxon {
+  taxaId: number;
+  scientificName: string;
+  // null when the default photo could not be fetched
+  speciesSeenImage: string | null | undefined;
+  // only set for a common ancestor match
+  rank?: number;
+  // only set for a species match; null when the species is new to the user
+  seenDate?: string | null;
+}
 export interface Observation {
   image: ObservationImage;
-  taxon?: {
-    taxaId?: number;
-    speciesSeenImage?: string;
-    scientificName?: string;
-    rank?: any;
-    seenDate?: string;
-  };
+  // undefined when the photo is unidentified
+  taxon?: MatchTaxon;
 }
 const ObservationContext = React.createContext<
   {

@@ -7,18 +7,19 @@ import { textStyles, viewStyles } from "../../styles/match/speciesNearby";
 import { baseTextStyles } from "../../styles/textStyles";
 import { fetchSpeciesNearby } from "../../utility/apiCalls";
 import LoadingWheel from "../UIComponents/LoadingWheel";
+import type { NearbyTaxon } from "../UIComponents/SpeciesNearby/SpeciesNearbyList";
 import SpeciesNearbyList from "../UIComponents/SpeciesNearby/SpeciesNearbyList";
 import TapToLoad from "../UIComponents/SpeciesNearby/TapToLoad";
 import StyledText from "../UIComponents/StyledText";
 
 interface Props {
-  readonly ancestorId: number | null | undefined;
+  readonly ancestorId: number | undefined;
   readonly latitude: number;
   readonly longitude: number;
 }
 
 const SpeciesNearbyMatch = ( { ancestorId, latitude, longitude }: Props ) => {
-  const [taxa, setTaxa] = useState( [] );
+  const [taxa, setTaxa] = useState<NearbyTaxon[]>( [] );
   const [loading, setLoading] = useState( false );
   const [loaded, setLoaded] = useState( false );
 
@@ -31,7 +32,8 @@ const SpeciesNearbyMatch = ( { ancestorId, latitude, longitude }: Props ) => {
 
     const fetchTaxa = async ( ) => {
       const results = await fetchSpeciesNearby( params );
-      setTaxa( results );
+      // results is "unknown" when the fetch failed
+      setTaxa( Array.isArray( results ) ? results : [] );
       setLoaded( true );
     };
 

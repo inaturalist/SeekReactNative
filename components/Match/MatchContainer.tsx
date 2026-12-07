@@ -69,7 +69,7 @@ const MatchContainer = ( {
 
   const greenButtonText = speciesIdentified ? "results.view_species" : "results.take_photo";
 
-  const showSpeciesNearby = ( screenType === "commonAncestor" && rank < 60 ) && ( latitude != null && longitude != null );
+  const showSpeciesNearby = ( screenType === "commonAncestor" && rank !== undefined && rank < 60 ) && ( latitude != null && longitude != null );
 
   return (
     <View style={[styles.marginLarge, isLandscape && styles.marginLandscape]}>

@@ -9,6 +9,7 @@ import { useSeenTaxa } from "../../utility/customHooks/useSeenTaxa";
 import { useUserPhoto } from "../../utility/customHooks/useUserPhoto";
 import { formatShortMonthDayYear } from "../../utility/dateHelpers";
 import { replacePhoto } from "../../utility/photoHelpers";
+import type { MatchTaxon } from "../Providers/ObservationProvider";
 import { useObservation } from "../Providers/ObservationProvider";
 import Button from "../UIComponents/Buttons/Button";
 import ModalWithGradient from "../UIComponents/Modals/ModalWithGradient";
@@ -16,13 +17,10 @@ import StyledText from "../UIComponents/StyledText";
 
 interface Props {
   closeModal: () => void;
-  seenDate: string;
-  taxon: {
-    taxaId: number;
-    scientificName: string;
-  };
+  seenDate: string | null | undefined;
+  taxon: MatchTaxon | undefined;
   scientificNames: boolean;
-  commonName: string | null;
+  commonName: string | null | undefined;
 }
 
 const ReplacePhotoModal = ( {
@@ -33,14 +31,14 @@ const ReplacePhotoModal = ( {
   commonName,
 }: Props ) => {
   const { observation } = useObservation();
-  const { taxaId, scientificName } = taxon;
-  const seenTaxa = useSeenTaxa( taxaId );
+  const seenTaxa = useSeenTaxa( taxon?.taxaId );
   const currentUserPhoto = useUserPhoto( seenTaxa );
 
-  if ( !observation || !seenTaxa ) {
+  if ( !observation || !seenTaxa || !taxon ) {
     return null;
   }
 
+  const { taxaId, scientificName } = taxon;
   const { image } = observation;
   const showScientificName = !commonName || scientificNames;
   const defaultPhoto = seenTaxa.taxon?.defaultPhoto;

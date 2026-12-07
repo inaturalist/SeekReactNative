@@ -173,7 +173,7 @@ const MatchModals = ( {
       navigation.navigate( "Camera" );
     } else if ( navPath === "Species" ) {
       setNavigationPath( null );
-      setId( taxaId );
+      setId( taxaId ?? null );
       // return user to match screen
       setRoute( StoredRoutes.Match );
       // params are not actually working here, and I'm not sure why

@@ -16,7 +16,8 @@ import { createNotification, isDuplicateNotification } from "./notificationHelpe
 
 const calculatePercent = ( seen: number, total: number ): number => Math.round( ( seen / total ) * 100 );
 
-const setChallengeProgress = async ( index: number ): Promise<void> => AsyncStorage.setItem( "challengeProgress", index.toString() );
+// "none" clears the challenge in progress
+const setChallengeProgress = async ( index: number | "none" ): Promise<void> => AsyncStorage.setItem( "challengeProgress", index.toString() );
 
 const fetchIncompleteChallenges = ( realm: Realm ): any => {
   const incomplete = realm.objects( ChallengeRealm ).filtered( "percentComplete != 100 AND startedDate != null" );

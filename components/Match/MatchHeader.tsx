@@ -28,16 +28,16 @@ const MatchHeader = ( {
 
   const setCameraPath = ( ) => setNavigationPath( "Camera" );
 
-  const showSpeciesImage = ( taxon && taxon.speciesSeenImage ) && screenType !== "unidentified";
+  const speciesImageUri = screenType !== "unidentified" && taxon && taxon.speciesSeenImage;
 
   return (
     <LinearGradient colors={[gradientDark, gradientLight]} style={styles.header}>
       <CustomBackArrow handlePress={setCameraPath} style={styles.backButton} />
       <View style={styles.imageContainer}>
         {imageUri && <Image source={{ uri: imageUri }} style={[styles.imageCell, isLandscape && styles.landscapeImage]} />}
-        {showSpeciesImage && (
+        {speciesImageUri && (
           <Image
-            source={{ uri: taxon.speciesSeenImage }}
+            source={{ uri: speciesImageUri }}
             style={[
               styles.imageCell,
               styles.marginLeft,
@@ -46,7 +46,7 @@ const MatchHeader = ( {
             ]}
           />
         )}
-        {isLandscape && !showSpeciesImage && <View style={[styles.landscapeImage, styles.largeMargin]} />}
+        {isLandscape && !speciesImageUri && <View style={[styles.landscapeImage, styles.largeMargin]} />}
       </View>
     </LinearGradient>
   );

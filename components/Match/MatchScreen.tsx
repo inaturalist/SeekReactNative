@@ -18,20 +18,32 @@ import MatchFooter from "./MatchFooter";
 import MatchHeader from "./MatchHeader";
 import MatchModals from "./MatchModals";
 
+interface State {
+  navPath: string | null;
+  flagModal: boolean;
+  // written on CLOSE_FLAG but never read; the screen uses the computed screenType
+  screenType?: string;
+}
+
+type Action =
+  | { type: "SET_NAV_PATH"; path: string | null }
+  | { type: "OPEN_FLAG_MODAL" }
+  | { type: "CLOSE_FLAG"; screenType: string };
+
 const MatchScreen = ( ) => {
   const { observation } = useObservation();
   const scrollView = useRef<any>( null );
   const navigation = useNavigation<DrawerStackScreenProps<"Match">["navigation"]>( );
   const settings = useFetchUserSettings( );
-  const scientificNames = settings?.scientificNames;
-  const taxon = observation && observation.taxon;
+  const scientificNames = !!settings?.scientificNames;
+  const taxon = observation?.taxon;
   const seenDate = taxon && taxon.seenDate;
 
   // move this out of state, so can navigate with .navigate instead of .push
   const screenType = setScreenType( taxon, seenDate );
 
 
-  const [state, dispatch] = useReducer( ( prevState, action ) => {
+  const [state, dispatch] = useReducer( ( prevState: State, action: Action ): State => {
     switch ( action.type ) {
       case "SET_NAV_PATH":
         return { ...prevState, navPath: action.path };
@@ -53,7 +65,7 @@ const MatchScreen = ( ) => {
 
   const openFlagModal = ( ) => dispatch( { type: "OPEN_FLAG_MODAL" } );
 
-  const closeFlagModal = useCallback( ( showFailure ) => {
+  const closeFlagModal = useCallback( ( showFailure: boolean ) => {
     if ( showFailure ) {
       dispatch( { type: "CLOSE_FLAG", screenType: "unidentified" } );
     } else {
@@ -61,7 +73,7 @@ const MatchScreen = ( ) => {
     }
   }, [screenType] );
 
-  const setNavigationPath = useCallback( ( path: string ) => dispatch( { type: "SET_NAV_PATH", path } ), [] );
+  const setNavigationPath = useCallback( ( path: string | null ) => dispatch( { type: "SET_NAV_PATH", path } ), [] );
 
   useFocusEffect(
     useCallback( () => {

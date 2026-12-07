@@ -7,6 +7,7 @@ import {
 } from "react-native";
 
 import i18n from "../../i18n";
+import type { ObservationPOJO } from "../../models/ObservationRealm";
 import {
   imageStyles,
   textStyles,
@@ -22,7 +23,16 @@ import { useSpeciesDetail } from "../Providers/SpeciesDetailProvider";
 import HorizontalScroll from "../UIComponents/HorizontalScroll";
 import StyledText from "../UIComponents/StyledText";
 
-const SeekYearInReviewPhotoItem = ( { observation, index } ) => {
+interface PhotoItemProps {
+  observation: ObservationPOJO;
+  index: number;
+}
+
+interface Props {
+  observations: ObservationPOJO[];
+}
+
+const SeekYearInReviewPhotoItem = ( { observation, index }: PhotoItemProps ) => {
   const seenTaxa = useSeenTaxa( observation?.taxon?.id );
   const userPhoto = useUserPhoto( seenTaxa );
 
@@ -56,7 +66,7 @@ const SeekYearInReviewPhotoItem = ( { observation, index } ) => {
   );
 };
 
-const SeekYearInReviewPhotos = ( { observations } ) => {
+const SeekYearInReviewPhotos = ( { observations }: Props ) => {
   const renderPhotos = () =>
     observations.map( ( obs, index ) => <SeekYearInReviewPhotoItem observation={obs} index={index} /> );
   const photoList = renderPhotos();

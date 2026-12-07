@@ -3,11 +3,14 @@ import { useEffect, useState } from "react";
 import realmConfig from "../../models";
 import ObservationRealm from "../../models/ObservationRealm";
 
-const useSeenTaxa = ( id: number ) => {
+const useSeenTaxa = ( id: number | undefined ) => {
   const [seenTaxa, setSeenTaxa] = useState<ObservationRealm | null>( null );
 
   useEffect( () => {
     setSeenTaxa( null );
+    if ( id === undefined ) {
+      return;
+    }
     let isCurrent = true;
 
     Realm.open( realmConfig ).then( ( realm ) => {

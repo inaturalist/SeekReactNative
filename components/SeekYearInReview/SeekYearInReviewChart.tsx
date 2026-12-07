@@ -19,11 +19,12 @@ interface Props {
 
 interface DecoratorProps {
   readonly data: Datum[];
-  x: ( _: number ) => NumberProp;
-  y: ( _: number ) => NumberProp;
+  // injected by LineChart into its children
+  x?: ( _: number ) => NumberProp;
+  y?: ( _: number ) => NumberProp;
 }
 
-const Decorator = ( { data, x, y }: DecoratorProps ) => data.map( ( value ) => (
+const Decorator = ( { data, x, y }: DecoratorProps ) => x && y && data.map( ( value ) => (
   <Circle
     key={`circle-${value.month}`}
     cx={x( value.month )}

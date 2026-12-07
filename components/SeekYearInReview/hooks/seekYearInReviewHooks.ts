@@ -189,9 +189,9 @@ const useFetchStats = ( year: number ): StatsState => {
   return state;
 };
 
-const useFetchChallengesForYear = ( year: number ): { challengeBadges: any[]; challengeCount: number | undefined } => {
+const useFetchChallengesForYear = ( year: number ): { challengeBadges: any[]; challengeCount: number } => {
   const [challengeBadges, setChallengeBadges] = useState<any[]>( [] );
-  const [challengeCount, setChallengeCount] = useState<number | undefined>( undefined );
+  const [challengeCount, setChallengeCount] = useState( 0 );
 
   useEffect( () => {
     recalculateChallenges( );

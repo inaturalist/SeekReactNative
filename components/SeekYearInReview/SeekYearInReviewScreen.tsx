@@ -97,7 +97,7 @@ const SeekYearInReviewScreen = () => {
     <LevelModal
       level={state.level}
       screen="achievements"
-      speciesCount={speciesCount}
+      speciesCount={speciesCount ?? undefined}
       closeModal={closeModal}
     />
   );

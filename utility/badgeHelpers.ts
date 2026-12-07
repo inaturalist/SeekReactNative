@@ -189,7 +189,7 @@ const checkForNewBadges = async (): Promise<NewBadgeResult> => {
   );
 };
 
-const createBadgeSetList = ( badges: Badge[] ): number[] => {
+const createBadgeSetList = ( badges: readonly unknown[] ): number[] => {
   const numOfSets = Math.ceil( badges.length / 5 );
 
   const sets: number[] = [];

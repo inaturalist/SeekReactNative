@@ -34,7 +34,7 @@ function useAppLog() {
       const badges = realm.objects( "BadgeRealm" );
 
       const iconicTaxonIds = Object.keys( taxonIds ).map( id => taxonIds[id] );
-      const speciesBadges = [];
+      const speciesBadges: { index: unknown; earnedDate: unknown }[] = [];
       iconicTaxonIds.forEach( ( id ) => {
         if ( id === null ) { return; }
         const highestEarned = badges
@@ -95,11 +95,15 @@ function useAppLog() {
       const realm = await Realm.open( realmConfig );
 
       const observations = realm.objects( "ObservationRealm" );
-      const observationsLogState = observations.map( observation => ( {
-        date: observation.date,
-        taxonID: observation.taxon.id,
-        iconicTaxonId: observation.taxon.iconicTaxonId,
-      } ) );
+      const observationsLogState = observations.map( ( observation ) => {
+        // taxon is optional in the schema
+        const taxon = typeof observation.taxon === "object" ? observation.taxon : null;
+        return {
+          date: observation.date,
+          taxonID: taxon && "id" in taxon ? taxon.id : undefined,
+          iconicTaxonId: taxon && "iconicTaxonId" in taxon ? taxon.iconicTaxonId : undefined,
+        };
+      } );
 
       await logToApi( {
         level: LogLevels.INFO,

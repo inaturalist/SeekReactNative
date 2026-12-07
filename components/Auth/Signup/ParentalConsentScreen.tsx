@@ -20,11 +20,11 @@ import ErrorMessage from "../ErrorMessage";
 
 const ParentalConsentScreen = ( { navigation }: RootStackScreenProps<"Parent"> ) => {
   const [email, setEmail] = useState( "" );
-  const [error, setError] = useState<Error | string | null>( null );
+  const [error, setError] = useState<string | null>( null );
   const [loading, setLoading] = useState( false );
 
   function shareEmailWithiNat() {
-    const handleError = ( err: Error | string ) => {
+    const handleError = ( err: string ) => {
       setError( err );
       setLoading( false );
     };
@@ -58,7 +58,7 @@ const ParentalConsentScreen = ( { navigation }: RootStackScreenProps<"Parent"> )
           handleError( i18n.t( "login.error_request_could_not_be_completed" ) );
         }
       } ).catch( ( err: Error ) => {
-        handleError( err );
+        handleError( err.message );
       } );
   }
 

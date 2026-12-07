@@ -28,17 +28,17 @@ const NotificationCard = ( { item }: Props ) => {
   const { setIndex } = useChallenge( );
   const navigation = useNavigation<DrawerStackScreenProps<"Notifications">["navigation"]>( );
 
-  let image: ImageSourcePropType = notifications[item.iconName];
+  let image: ImageSourcePropType | undefined = item.iconName ? notifications[item.iconName] : undefined;
 
   if ( item.title === "notifications.challenge_completed" ) {
     const challenges = Object.keys( challengesDict ).map( challenge => challengesDict[challenge] );
-    const completed = challenges[item.challengeIndex];
+    const completed = item.challengeIndex !== undefined ? challenges[item.challengeIndex] : undefined;
     image = completed && badges[completed.earnedIconName];
   }
 
   const goToNotification = () => {
     if ( item.nextScreen === "ChallengeDetails" ) {
-      setIndex( item.challengeIndex );
+      setIndex( item.challengeIndex ?? null );
     }
     if ( item.seen === false ) {
       markNotificationAsSeen( item.index );

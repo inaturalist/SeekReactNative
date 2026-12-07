@@ -17,7 +17,7 @@ const INatHeaderLoggedIn = ( ) => {
   const { isTablet } = useAppOrientation( );
   const count = useUploadedObservationCount( {
     login,
-    username: userProfile.login,
+    username: userProfile?.login,
     triggerReload,
   } );
 

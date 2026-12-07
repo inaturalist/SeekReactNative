@@ -48,7 +48,7 @@ const AboutScreen = ( ) => {
         <StyledText style={[baseTextStyles.body, textStyles.text]}>{i18n.t( "about.translators" )}</StyledText>
         <View style={viewStyles.marginSmallest} />
         <StyledText style={[baseTextStyles.body, textStyles.text]}>{i18n.t( "about.join_crowdin" )}</StyledText>
-        <PrivacyAndTerms login={login} />
+        <PrivacyAndTerms login={!!login} />
         <TouchableOpacity
           onPress={navToDebug}
           style={viewStyles.debug}

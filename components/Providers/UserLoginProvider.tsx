@@ -20,20 +20,28 @@ interface UserContextValue {
   updateLogin: ( ) => Promise<void>;
 }
 
+// the user record returned by the iNaturalist API
+interface INatProfile {
+  login: string;
+  icon_url: string | null;
+  roles?: string[];
+}
+
 const UserContext = createContext<UserContextValue | undefined>( undefined );
 
 const UserLoginProvider = ( { children }: PropsWithChildren ) => {
   const [login, setLogin] = useState<string | null>( null );
   const [userProfile, setUserProfile] = useState<UserProfile | null>( null );
 
-  const checkINatAdminStatus = ( profile ) => {
-    if ( profile?.roles?.includes( "admin" ) ) {
+  const checkINatAdminStatus = ( profile: INatProfile ) => {
+    if ( profile.roles?.includes( "admin" ) ) {
       return true;
     }
     return false;
   };
 
-  const updateSavedLogin = useCallback( async ( profile, token ): Promise<any> => {
+  // profile is null when offline
+  const updateSavedLogin = useCallback( async ( profile: INatProfile | null, token: string ): Promise<any> => {
     try {
       const realm = await Realm.open( realmConfig );
       const savedLogin = realm.objects( "LoginRealm" );

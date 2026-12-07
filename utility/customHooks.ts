@@ -176,9 +176,9 @@ const useUploadedObservationCount = ( {
   triggerReload,
 }: {
   login: string | null;
-  username: string;
-  year: number | null;
-  triggerReload: boolean;
+  username: string | null | undefined;
+  year?: number;
+  triggerReload?: boolean;
 } ): number | null => {
   const [observationCount, setObservationCount] = useState<number | null>( null );
 
@@ -201,14 +201,14 @@ const useUploadedObservationCount = ( {
   useEffect( () => {
     let isCurrent = true;
 
-    const fetchObservationsMadeViaSeek = async () => {
+    const fetchObservationsMadeViaSeek = async ( userId: string ) => {
       // TODO: rewrite to not use API request but local data only, otherwise data from other phones (but same login) would also show here
-      let params = {
+      const params: { oauth_application_id: number; user_id: string; year?: number } = {
         oauth_application_id: 333,
-        user_id: username,
+        user_id: userId,
       };
       if ( year ) {
-        params = {...params, year};
+        params.year = year;
       }
       const response = await inatjs.observations.search( params );
 
@@ -222,8 +222,8 @@ const useUploadedObservationCount = ( {
       }
     };
 
-    if ( login ) {
-      fetchObservationsMadeViaSeek();
+    if ( login && username ) {
+      fetchObservationsMadeViaSeek( username );
     }
 
     return () => {

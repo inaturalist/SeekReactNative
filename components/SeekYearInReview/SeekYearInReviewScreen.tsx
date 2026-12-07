@@ -232,7 +232,7 @@ const SeekYearInReviewScreen = () => {
               text={i18n.t(
                 "seek_year_in_review.x_uploaded_observations_text_1",
                 {
-                  count,
+                  count: count ?? undefined,
                   year,
                 }
               )}

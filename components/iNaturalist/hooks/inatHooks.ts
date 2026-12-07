@@ -8,8 +8,20 @@ import { localizeAttributions } from "../../../utility/photoHelpers";
 
 interface ProjectPhoto {
   photoUrl: string;
-  commonName: string | null;
+  commonName: string | undefined;
   attribution: string;
+}
+
+interface ObservationTaxon {
+  preferred_common_name?: string;
+  iconic_taxon_name: string;
+  defaultPhoto?: {
+    medium_url: string;
+    attribution: string;
+    license_code: string;
+    // some original dimensions can be null
+    original_dimensions: { width: number; height: number } | null;
+  };
 }
 
 const useFetchPhotos = ( ): ProjectPhoto[] => {
@@ -32,7 +44,7 @@ const useFetchPhotos = ( ): ProjectPhoto[] => {
         locale: i18n.locale,
       };
 
-      inatjs.observations.search( params ).then( ( { results } ) => {
+      inatjs.observations.search( params ).then( ( { results }: { results: { taxon: ObservationTaxon }[] } ) => {
         const taxa = results.map( ( r ) => r.taxon );
 
         const projectPhotos: ProjectPhoto[] = [];
@@ -66,7 +78,7 @@ const useFetchPhotos = ( ): ProjectPhoto[] => {
         if ( isCurrent ) {
           setPhotos( randomEightPhotos );
         }
-      } ).catch( ( e ) => console.log( e, "couldn't fetch project photos" ) );
+      } ).catch( ( e: unknown ) => console.log( e, "couldn't fetch project photos" ) );
     };
 
     fetchProjectPhotos( );

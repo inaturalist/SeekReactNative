@@ -96,7 +96,7 @@ const SimilarSpecies = ( { id }: Props ) => {
           locale: i18n.locale,
         };
 
-        inatjs.identifications.similar_species( params ).then( ( { results } ) => {
+        inatjs.identifications.similar_species( params ).then( ( { results }: { results: { taxon: Taxon }[] } ) => {
           const species = results.map( r => r.taxon );
 
           if ( isActive ) {

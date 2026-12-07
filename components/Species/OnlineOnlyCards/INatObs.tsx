@@ -25,7 +25,7 @@ interface Props {
 
 const INatObs = ( { id, timesSeen, region }: Props ) => {
   const navigation = useNavigation<DrawerStackScreenProps<"Species">["navigation"]>( );
-  const [nearbySpeciesCount, setNearbySpeciesCount] = useState( null );
+  const [nearbySpeciesCount, setNearbySpeciesCount] = useState<number | null>( null );
 
   useEffect( () => {
     let isFocused = true;
@@ -38,8 +38,7 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
         taxon_id: id,
       };
 
-      // TODO: iNat API TS ?
-      inatjs.observations.speciesCounts( params ).then( ( { results } ) => {
+      inatjs.observations.speciesCounts( params ).then( ( { results }: { results: { count: number }[] } ) => {
         if ( isFocused ) {
           setNearbySpeciesCount( results.length > 0 ? results[0].count : 0 );
         }

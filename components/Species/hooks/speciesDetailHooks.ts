@@ -28,10 +28,17 @@ const useSpeciesSeen = ( id: number ) => {
 
 interface Taxon {
   rank: string;
-  name: string | null;
+  name: string;
+  preferred_common_name?: string | void | null;
 }
 
-const createTaxonomyList = ( ancestors: Taxon[], scientificName?: string | null ) => {
+interface Photo {
+  attribution: string;
+  license_code: string | null;
+  medium_url: string;
+}
+
+const createTaxonomyList = ( ancestors: Taxon[], scientificName: string ) => {
   const taxonomyList: Taxon[] = [];
   const ranks = ["kingdom", "phylum", "class", "order", "family", "genus"];
   ancestors.forEach( ( ancestor ) => {
@@ -42,7 +49,7 @@ const createTaxonomyList = ( ancestors: Taxon[], scientificName?: string | null 
 
   taxonomyList.push( {
     rank: "species",
-    name: scientificName || null,
+    name: scientificName,
   } );
 
   return taxonomyList;
@@ -54,10 +61,10 @@ interface TaxonDetails {
     scientificName: string;
     iconicTaxonId: number;
   };
-  photos: object[];
+  photos: Photo[];
   details: {
-    wikiUrl: string;
-    about: string;
+    wikiUrl: string | null;
+    about: string | null;
     timesSeen: number;
     ancestors: Taxon[];
     stats: {
@@ -80,8 +87,8 @@ const useTaxonDetails = ( id: number ) => {
         const conservationStatus = taxa.taxon_photos[0]?.taxon.conservation_status;
 
         const taxonPhotos = taxa.taxon_photos
-          .map( ( p ) => p.photo )
-          .filter( ( p ) => p.medium_url );
+          .map( ( p: { photo: Photo } ) => p.photo )
+          .filter( ( p: Photo ) => p.medium_url );
 
         setTaxonDetails( {
           taxon: {
@@ -110,6 +117,7 @@ const useTaxonDetails = ( id: number ) => {
   return taxonDetails;
 };
 
+export type { Photo, Taxon, TaxonDetails };
 export {
   useSpeciesSeen,
   useTaxonDetails,

@@ -11,6 +11,18 @@ import IconicTaxaName from "./IconicTaxaName";
 import SpeciesName from "./SpeciesName";
 import SpeciesPhotos from "./SpeciesPhotos";
 
+// all stored routes are screens in the drawer
+const drawerScreenForRoute: Record<StoredRoutes, "Achievements" | "ChallengeDetails" | "Home" | "Match" | "Observations" | "SeekYearInReview"> = {
+  [StoredRoutes.Achievements]: "Achievements",
+  [StoredRoutes.ChallengeDetails]: "ChallengeDetails",
+  [StoredRoutes.Home]: "Home",
+  [StoredRoutes.Match]: "Match",
+  [StoredRoutes.Observations]: "Observations",
+  [StoredRoutes.SeekYearInReview]: "SeekYearInReview",
+  // the side menu stores this route on its way to Observations
+  [StoredRoutes.SideMenu]: "Observations",
+};
+
 interface Props {
   readonly loading: boolean;
   readonly photos: {
@@ -21,7 +33,7 @@ interface Props {
   readonly taxon: {
     scientificName: string;
     iconicTaxonId: number;
-  };
+  } | null;
   readonly id: number;
   readonly selectedText: boolean;
   readonly highlightSelectedText: ( ) => void;
@@ -30,23 +42,12 @@ interface Props {
 const SpeciesHeader = ( { loading, photos, taxon, id, selectedText, highlightSelectedText }: Props ) => {
   const navigation = useNavigation<DrawerStackScreenProps<"Species">["navigation"]>( );
 
-  const iconicTaxonId = taxon && taxon.iconicTaxonId;
+  const iconicTaxonId = taxon ? taxon.iconicTaxonId : null;
 
   const backAction = useCallback( async ( ) => {
     const routeName = await getRoute( );
     if ( routeName ) {
-      // ChallengeDetails, Observations, Home, or Match, or SeekYearInReview
-      if ( routeName === StoredRoutes.SideMenu
-        || routeName === StoredRoutes.Home
-        || routeName === StoredRoutes.Match
-        || routeName === StoredRoutes.Observations
-        || routeName === StoredRoutes.SeekYearInReview
-        || routeName === StoredRoutes.ChallengeDetails
-      ) {
-        navigation.popTo( "Drawer", { screen: routeName } );
-      } else {
-        navigation.popTo( routeName );
-      }
+      navigation.popTo( "Drawer", { screen: drawerScreenForRoute[routeName] } );
     } else {
       resetRouter( navigation );
     }

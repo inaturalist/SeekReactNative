@@ -46,7 +46,7 @@ const SpeciesStats = ( { loading, stats, region, id, seenDate }: Props ) => {
         taxon_id: id,
       };
 
-      inatjs.observations.search( params ).then( ( { results } ) => {
+      inatjs.observations.search( params ).then( ( { results }: { results: { taxon?: Record<string, boolean | undefined> }[] } ) => {
         if ( results.length > 0 ) {
           const taxonStats = results[0].taxon;
           if ( taxonStats ) {

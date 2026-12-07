@@ -35,5 +35,8 @@ const taxonToPOJO = ( taxon: TaxonRealm ) => ( {
   ancestorIds: Array.from( taxon.ancestorIds ),
 } );
 
+type TaxonPOJO = ReturnType<typeof taxonToPOJO>;
+
 export default TaxonRealm;
+export type { TaxonPOJO };
 export { taxonToPOJO };

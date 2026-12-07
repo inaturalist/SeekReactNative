@@ -2,39 +2,40 @@ import { useEffect, useState } from "react";
 import Realm from "realm";
 
 import realmConfig from "../../../models";
+import type { ChallengePOJO } from "../../../models/ChallengeRealm";
+import ChallengeRealm, { challengeToPOJO } from "../../../models/ChallengeRealm";
+import type ObservationRealm from "../../../models/ObservationRealm";
+import type { TaxonPOJO } from "../../../models/TaxonRealm";
+import { taxonToPOJO } from "../../../models/TaxonRealm";
 import { fetchObservationsAfterChallengeStarted, recalculateChallenges } from "../../../utility/challengeHelpers";
 import missionsDict from "../../../utility/dictionaries/missionsDict";
 import { taxonDictForMissions } from "../../../utility/dictionaries/taxonomyDicts";
 import type { TruncatedCoords } from "../../../utility/locationHelpers";
 import { fetchTruncatedUserLocation } from "../../../utility/locationHelpers";
 
-interface Challenge {
-  startedDate: Date;
-  index: number;
-  missions: any;
-  numbersObserved: any;
-}
-
 interface Section {
   id: number;
-  data: any[];
+  data: Realm.Results<ChallengeRealm> | never[];
   header: string;
   empty: string;
 }
 
+type ChallengeListItem =
+  | ChallengePOJO
+  | { type: "header"; header: string; id: number }
+  | { type: "noChallenges" }
+  | { type: "empty"; empty: string };
+
+interface ObservedSpecies {
+  taxon: TaxonPOJO;
+}
+
 interface Mission {
-  mission: any;
-  observations: any;
+  mission: string;
+  observations: number;
 }
 
-interface Taxon {
-  taxon: {
-    ancestorIds: any;
-    iconicTaxonId: number;
-  };
-}
-
-const createChallengeSections = ( challenges: any ): Section[] => {
+const createChallengeSections = ( challenges: Realm.OrderedCollection<ChallengeRealm, [number, ChallengeRealm]> ): Section[] => {
   const started = challenges.filtered( "startedDate != null AND percentComplete != 100" );
     const notStarted = challenges.filtered( "startedDate == null" );
     const completed = challenges.filtered( "startedDate != null AND percentComplete == 100" );
@@ -77,8 +78,8 @@ const createChallengeSections = ( challenges: any ): Section[] => {
     }
 };
 
-const convertDataToFlashListFormat = ( sections: Section[] ): any[] => {
-  let convertedList: any[] = [];
+const convertDataToFlashListFormat = ( sections: Section[] ): ChallengeListItem[] => {
+  let convertedList: ChallengeListItem[] = [];
   sections.map( ( section ) => {
     const { data, id, header, empty } = section;
 
@@ -87,7 +88,7 @@ const convertDataToFlashListFormat = ( sections: Section[] ): any[] => {
     }
 
     if ( data.length !== 0 ) {
-      convertedList = convertedList.concat( ...data );
+      convertedList = convertedList.concat( data.map( challengeToPOJO ) );
     } else if ( sections.length === 2 && id === 0 ) {
       convertedList.push( { type: "noChallenges" } );
     } else {
@@ -97,10 +98,10 @@ const convertDataToFlashListFormat = ( sections: Section[] ): any[] => {
   return convertedList;
 };
 
-const useFetchChallenges = ( ): any[] => {
+const useFetchChallenges = ( ): ChallengeListItem[] => {
   const [list, setList] = useState<{
-    data: any[];
-    changes: any;
+    data: ChallengeListItem[];
+    changes: Realm.CollectionChangeSet | null;
   }>( {
     data: [],
     changes: null,
@@ -111,9 +112,9 @@ const useFetchChallenges = ( ): any[] => {
     Realm.open( realmConfig ).then( ( realm ) => {
       // add a realm listener to fetch challenge hook, to make sure data gets updated in flatlist
       // https://github.com/realm/realm-js/issues/2345#issuecomment-619565280
-      const query = ( ) => realm.objects( "ChallengeRealm" ).sorted( "availableDate", true );
+      const query = ( ) => realm.objects( ChallengeRealm ).sorted( "availableDate", true );
 
-      const handleChange = ( newData: any, newChanges: any ) => {
+      const handleChange: Realm.CollectionChangeCallback<ChallengeRealm, [number, ChallengeRealm]> = ( newData, newChanges ) => {
         setList( { data: convertDataToFlashListFormat( createChallengeSections( newData ) ), changes: newChanges } );
       };
 
@@ -129,17 +130,13 @@ const useFetchChallenges = ( ): any[] => {
   return list.data;
 };
 
-const useFetchMissions = ( challenge: Challenge ): Mission[] => {
+const useFetchMissions = ( challenge: ChallengePOJO ): Mission[] => {
   const [missions, setMissions] = useState<Mission[]>( [] );
 
   useEffect( ( ) => {
-    const { numbersObserved } = challenge;
-    const missionList = Object.keys( challenge.missions ).map( mission => challenge.missions[mission] );
-    const observationsList = Object.keys( numbersObserved ).map( number => numbersObserved[number] );
-
-    const newMissions = missionList.map( ( mission, i ) => ( {
+    const newMissions = challenge.missions.map( ( mission, i ) => ( {
       mission,
-      observations: observationsList[i],
+      observations: challenge.numbersObserved[i],
     } ) );
 
     setMissions( newMissions );
@@ -148,8 +145,8 @@ const useFetchMissions = ( challenge: Challenge ): Mission[] => {
   return missions;
 };
 
-const fetchMatchingAncestors = ( seenTaxa: Taxon[], taxaForMission: number[] ): Taxon[] => {
-  const matchingAncestors: Taxon[] = [];
+const fetchMatchingAncestors = ( seenTaxa: ObservationRealm[], taxaForMission: number[] ): ObservationRealm[] => {
+  const matchingAncestors: ObservationRealm[] = [];
 
   const taxaWithAncestors = seenTaxa.filter( ( t ) => (
     t.taxon && t.taxon.ancestorIds.length > 0
@@ -157,9 +154,7 @@ const fetchMatchingAncestors = ( seenTaxa: Taxon[], taxaForMission: number[] ): 
 
   taxaForMission.forEach( ( taxon ) => {
     taxaWithAncestors.forEach( ( t ) => {
-      const { ancestorIds } = t.taxon;
-      const ancestors = Object.keys( ancestorIds ).map( ( id ) => ancestorIds[id] );
-      if ( ancestors.includes( taxon ) ) {
+      if ( t.taxon?.ancestorIds.includes( taxon ) ) {
         matchingAncestors.push( t );
       }
     } );
@@ -168,12 +163,12 @@ const fetchMatchingAncestors = ( seenTaxa: Taxon[], taxaForMission: number[] ): 
   return matchingAncestors;
 };
 
-const findSpeciesObserved = ( seenTaxa: Taxon[], challenge: Challenge ): Taxon[] => {
+const findSpeciesObserved = ( seenTaxa: ObservationRealm[], challenge: ChallengePOJO ): ObservationRealm[] => {
   const challengeMonth = missionsDict[challenge.index];
   const challengeMissions = Object.keys( challengeMonth );
 
-  let species: Taxon[] = [];
-  let ancestors: Taxon[] = [];
+  let species: ObservationRealm[] = [];
+  let ancestors: ObservationRealm[] = [];
   let taxaForMission: number[] = [];
 
   challengeMissions.forEach( ( mission ) => {
@@ -226,8 +221,8 @@ const findSpeciesObserved = ( seenTaxa: Taxon[], challenge: Challenge ): Taxon[]
   return species;
 };
 
-const useFetchSpeciesObserved = ( challenge: Challenge ): Taxon[] => {
-  const [speciesObserved, setSpeciesObserved] = useState<Taxon[]>( [] );
+const useFetchSpeciesObserved = ( challenge: ChallengePOJO ): ObservedSpecies[] => {
+  const [speciesObserved, setSpeciesObserved] = useState<ObservedSpecies[]>( [] );
 
   useEffect( ( ) => {
     const fetchSpeciesObservedForChallenge = ( ) => {
@@ -235,7 +230,8 @@ const useFetchSpeciesObserved = ( challenge: Challenge ): Taxon[] => {
         const seenTaxa = fetchObservationsAfterChallengeStarted( realm, challenge );
         const species = findSpeciesObserved( seenTaxa, challenge );
 
-        setSpeciesObserved( species );
+        // only observations with a taxon can be shown as a species
+        setSpeciesObserved( species.flatMap( ( { taxon } ) => ( taxon ? [{ taxon: taxonToPOJO( taxon ) }] : [] ) ) );
       } );
     };
 
@@ -273,6 +269,7 @@ const useFetchTruncatedUserCoords = ( ): TruncatedCoords | {
   return coords;
 };
 
+export type { ChallengeListItem, Mission };
 export {
   useFetchChallenges,
   useFetchMissions,

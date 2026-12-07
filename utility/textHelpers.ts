@@ -1,24 +1,12 @@
 import { PixelRatio } from "react-native";
 
 import i18n from "../i18n";
+import type { ChallengePOJO } from "../models/ChallengeRealm";
 
 const { getFontScale } = PixelRatio;
 
-interface Challenge {
-  index: number;
-  percentComplete: number;
-  startedDate: Date;
-  availableDate: Date;
-  backgroundName: string;
-  name: string;
-  logo: string;
-  sponsorName: string;
-  secondLogo: string;
-  earnedIconName: string;
-  badgeName: string;
-}
 
-const setChallengeDetailsButtonText = ( challenge: Challenge, challengeStarted?: Date ): string => {
+const setChallengeDetailsButtonText = ( challenge: Pick<ChallengePOJO, "percentComplete">, challengeStarted?: Date | null ): string => {
   if ( !challengeStarted ) {
     return "challenges.start_challenge";
   } else if ( challengeStarted && challenge.percentComplete === 100 ) {

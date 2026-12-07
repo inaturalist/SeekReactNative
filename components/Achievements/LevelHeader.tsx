@@ -11,7 +11,6 @@ import i18n from "../../i18n";
 import { imageStyles, textStyles, viewStyles } from "../../styles/badges/achievements";
 import { colors } from "../../styles/global";
 import { baseTextStyles } from "../../styles/textStyles";
-import { localizeNumber } from "../../utility/helpers";
 import LevelModal from "../Modals/LevelModal";
 import Modal from "../UIComponents/Modals/Modal";
 import StyledText from "../UIComponents/StyledText";
@@ -61,7 +60,7 @@ const LevelHeader = ( { level, nextLevelCount, speciesCount }: Props ) => {
               <StyledText style={[baseTextStyles.bodyWhite, textStyles.text]}>
                 {level.count >= 150
                   ? i18n.t( "badges.observe_max" )
-                  : i18n.t( "badges.observe_plural", { count: localizeNumber( nextLevelCount ) } )}
+                  : i18n.t( "badges.observe_plural", { count: nextLevelCount } )}
               </StyledText>
             </View>
           </>

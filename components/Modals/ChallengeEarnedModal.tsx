@@ -11,6 +11,7 @@ import badges from "../../assets/badges";
 import icons from "../../assets/icons";
 import logos from "../../assets/logos";
 import i18n from "../../i18n";
+import type { ChallengePOJO } from "../../models/ChallengeRealm";
 import { imageStyles, textStyles, viewStyles } from "../../styles/modals/challengeEarnedModal";
 import { baseTextStyles } from "../../styles/textStyles";
 import { formatMonth, formatMonthYear } from "../../utility/dateHelpers";
@@ -19,28 +20,22 @@ import StyledText from "../UIComponents/StyledText";
 
 interface Props {
   closeModal: ( ) => void;
-  challenge: {
-    availableDate: Date;
-    backgroundName: string;
-    sponsorName: string;
-    secondLogo: string;
-    earnedIconName: string;
-    badgeName: string;
-  };
+  challenge: Pick<ChallengePOJO,
+    "availableDate" | "backgroundName" | "sponsorName" | "secondLogo" | "earnedIconName" | "badgeName">;
 };
 
 const ChallengeEarnedModal = ( { closeModal, challenge }: Props ) => {
-  const is2020OrAfterChallenge = challenge && isAfter( challenge.availableDate, new Date( 2020, 2, 1 ) );
+  const is2020OrAfterChallenge = !!challenge.availableDate && isAfter( challenge.availableDate, new Date( 2020, 2, 1 ) );
 
   return (
     <WhiteModal closeModal={closeModal}>
       <ImageBackground
-        source={backgrounds[challenge.backgroundName]}
+        source={backgrounds[challenge.backgroundName ?? ""]}
         imageStyle={viewStyles.header}
         style={imageStyles.headerImage}
       >
         <Image
-          source={badges[challenge.earnedIconName]}
+          source={badges[challenge.earnedIconName ?? ""]}
           style={imageStyles.badge}
         />
         <ImageBackground
@@ -56,9 +51,9 @@ const ChallengeEarnedModal = ( { closeModal, challenge }: Props ) => {
       <StyledText style={[baseTextStyles.highlight, textStyles.headerText]}>
         {i18n.t( "challenges_all.you_completed_sponsor_challenge", {
           sponsorName: challenge.sponsorName.toLocaleUpperCase( ),
-          date: challenge.sponsorName === "Our Planet"
+          date: challenge.availableDate && ( challenge.sponsorName === "Our Planet"
             ? formatMonth( challenge.availableDate ).toLocaleUpperCase( )
-            : formatMonthYear( challenge.availableDate ).toLocaleUpperCase( ),
+            : formatMonthYear( challenge.availableDate ).toLocaleUpperCase( ) ),
         } )}
       </StyledText>
       <StyledText style={[baseTextStyles.body, textStyles.text]}>
@@ -70,8 +65,7 @@ const ChallengeEarnedModal = ( { closeModal, challenge }: Props ) => {
       <Image
         source={logos[challenge.secondLogo]}
         style={[
-          // TODO: where is this style coming from?
-          viewStyles.logo,
+          imageStyles.logo,
           challenge.secondLogo === "iNat" && imageStyles.iNatLogo,
           challenge.secondLogo === "natGeoBlack" && imageStyles.natGeoLogo,
         ]}

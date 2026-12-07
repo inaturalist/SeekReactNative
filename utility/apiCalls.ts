@@ -10,13 +10,16 @@ interface ApiParams {
   observed_on: Date;
   seek_exceptions: boolean;
   locale: string;
-  taxon_id: number | undefined;
+  taxon_id: number | string | undefined;
+  without_taxon_id?: string;
 }
 
 interface Params {
   lat: number;
   lng: number;
-  taxon_id: number | undefined;
+  // a single id, or a comma-separated list of ids
+  taxon_id: number | string | undefined;
+  without_taxon_id?: string;
 }
 
 const fetchSpeciesNearby = async ( params: Params ): Promise<string | any[]> => {
@@ -47,6 +50,8 @@ const fetchSpeciesNearby = async ( params: Params ): Promise<string | any[]> => 
     return "unknown";
   }
 };
+
+export type { Params as SpeciesNearbyParams };
 
 export enum LogLevels {
   INFO = "info",

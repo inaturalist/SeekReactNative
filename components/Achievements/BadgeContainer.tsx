@@ -5,7 +5,7 @@ import { viewStyles } from "../../styles/badges/achievements";
 
 interface Badge {
   name: string;
-  earnedIconName: string;
+  earnedIconName?: string | null;
 }
 
 interface Props<T extends Badge> {

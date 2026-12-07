@@ -20,14 +20,16 @@ import type { DrawerParamList, DrawerStackScreenProps } from "../../Navigation/t
 import { useSpeciesDetail } from "../../Providers/SpeciesDetailProvider";
 import StyledText from "../StyledText";
 
-interface Props {
-  readonly item: {
-    taxon: {
-      id: number;
-      name: string;
-      iconicTaxonId: number;
-    };
+interface ObservedTaxon {
+  taxon: {
+    id: number;
+    name: string;
+    iconicTaxonId: number;
   };
+}
+
+interface Props {
+  readonly item: ObservedTaxon;
 }
 
 const SpeciesObservedCell = ( { item }: Props ) => {
@@ -76,4 +78,5 @@ const SpeciesObservedCell = ( { item }: Props ) => {
   );
 };
 
+export type { ObservedTaxon };
 export default SpeciesObservedCell;

@@ -67,7 +67,7 @@ const ChallengeDetailsHeader = ( { challenge, showMission }: Props ) => {
         )}
       />
       <ImageBackground
-        source={backgrounds[challenge.backgroundName]}
+        source={backgrounds[challenge.backgroundName ?? ""]}
         style={viewStyles.challengeBackground}
       >
         <BackArrow />

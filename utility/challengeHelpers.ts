@@ -23,7 +23,7 @@ const fetchIncompleteChallenges = ( realm: Realm ): any => {
   return incomplete;
 };
 
-const fetchObservationsAfterChallengeStarted = ( realm: Realm, challenge: { startedDate: Date } ): any[] => {
+const fetchObservationsAfterChallengeStarted = ( realm: Realm, challenge: { startedDate: Date | null } ): any[] => {
   const { startedDate } = challenge;
 
   const seenTaxa: any[] = [];

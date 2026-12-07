@@ -1,13 +1,14 @@
 import React from "react";
 import { View } from "react-native";
 
+import type { ChallengePOJO } from "../../../models/ChallengeRealm";
 import { viewStyles } from "../../../styles/challenges/challengeDetails";
 import GreenText from "../../UIComponents/GreenText";
 import SpeciesNearbyList from "../../UIComponents/SpeciesNearby/SpeciesNearbyList";
 import { useFetchSpeciesObserved } from "../hooks/challengeHooks";
 
 interface Props {
-  challenge: object;
+  challenge: ChallengePOJO;
 }
 
 const SpeciesObserved = ( { challenge }: Props ) => {

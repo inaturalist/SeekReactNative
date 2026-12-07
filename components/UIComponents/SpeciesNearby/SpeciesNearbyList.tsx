@@ -4,14 +4,10 @@ import { FlatList } from "react-native";
 import styles from "../../../styles/uiComponents/speciesNearby/speciesNearbyList";
 import EmptyList from "./EmptyList";
 import SpeciesImageCell from "./SpeciesImageCell";
+import type { ObservedTaxon } from "./SpeciesObservedCell";
 import SpeciesObservedCell from "./SpeciesObservedCell";
 
 interface Taxon {
-  taxon: {
-    id: number;
-    name: string;
-    iconicTaxonId: number;
-  };
   id: number;
   name: string;
   iconic_taxon_id: number;
@@ -33,7 +29,7 @@ interface Taxon {
   }[];
 }
 interface Props {
-  taxa: Taxon[];
+  taxa: ( Taxon | ObservedTaxon )[];
   observed?: boolean;
 }
 
@@ -47,16 +43,19 @@ const SpeciesNearbyList = ( { taxa, observed }: Props ) => {
     }
   ), [] );
 
-  const extractKey = useCallback( ( taxon: Taxon, i: number ) => observed ? `observed-${i}` : `species-${taxon.id}`, [observed] );
+  const extractKey = useCallback( ( taxon: Taxon | ObservedTaxon, i: number ) => (
+    observed || "taxon" in taxon ? `observed-${i}` : `species-${taxon.id}`
+  ), [observed] );
 
   const renderEmptyList = useCallback( () => <EmptyList />, [] );
 
-  const renderSpecies = useCallback( ( { item }: { item: Taxon } ) => {
-    if ( observed ) {
+  const renderSpecies = useCallback( ( { item }: { item: Taxon | ObservedTaxon } ) => {
+    // observed items are the only ones with a nested taxon
+    if ( "taxon" in item ) {
       return <SpeciesObservedCell item={item} />;
     }
     return <SpeciesImageCell item={item} />;
-  }, [observed] );
+  }, [] );
 
   return (
     <FlatList
@@ -75,4 +74,5 @@ const SpeciesNearbyList = ( { taxa, observed }: Props ) => {
   );
 };
 
+export type { Taxon as NearbyTaxon };
 export default SpeciesNearbyList;

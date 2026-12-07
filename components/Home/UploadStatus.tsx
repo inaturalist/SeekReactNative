@@ -10,11 +10,13 @@ import Animated, {
 import icons from "../../assets/icons";
 import logos from "../../assets/logos";
 import i18n from "../../i18n";
+import type UploadObservationRealm from "../../models/UploadObservationRealm";
 import { colors } from "../../styles/global";
 import { imageStyles, textStyles, viewStyles } from "../../styles/home/uploadStatus";
 import { baseTextStyles } from "../../styles/textStyles";
 import { useInternetStatus } from "../../utility/customHooks";
 import { resetRouter } from "../../utility/navigationHelpers";
+import type { UploadError } from "../../utility/uploadHelpers";
 import { checkForUploads, markCurrentUploadAsSeen, uploadObservation } from "../../utility/uploadHelpers";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
@@ -40,7 +42,7 @@ const UploadStatus = ( {
     width: `${progress.value}%`,
   } ) );
   const [isUploading, setIsUploading] = useState( false );
-  const [error, setError] = useState( null );
+  const [error, setError] = useState<UploadError["error"] | null>( null );
   const internet = useInternetStatus( );
 
   const setUploadText = ( ) => {
@@ -55,12 +57,12 @@ const UploadStatus = ( {
 
   const setErrorText = ( ) => {
     if ( error !== null ) {
-      const { numOfHours, errorText } = error;
+      const { errorText } = error;
 
       if ( internet === false || error.type === "timeout" ) {
         return i18n.t( "post_to_inat_card.error_internet" );
       } else if ( error.type === "downtime" ) {
-        return i18n.t( "post_to_inat_card.error_downtime", { count: numOfHours } );
+        return i18n.t( "post_to_inat_card.error_downtime", { count: error.numOfHours } );
       } else if ( error.type === "login" ) {
         return i18n.t( "post_to_inat_card.error_login" );
       } else {
@@ -81,7 +83,7 @@ const UploadStatus = ( {
     let currentUploads = 0;
     const tick = 100 / numPendingUploads;
 
-    const beginUpload = async ( observation ) => {
+    const beginUpload = async ( observation: UploadObservationRealm ) => {
       const upload = await uploadObservation( observation );
 
       if ( upload === true ) {
@@ -130,10 +132,7 @@ const UploadStatus = ( {
           onPress={closeCard}
           style={viewStyles.closeButton}
         >
-          <Image
-            style={imageStyles.closeIcon}
-            source={icons.closeWhite}
-          />
+          <Image source={icons.closeWhite} />
         </Pressable>
       )}
       <View style={viewStyles.containerPadding}>

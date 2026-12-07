@@ -14,7 +14,7 @@ class UploadObservationRealm extends Realm.Object<UploadObservationRealm> {
   longitude!: number | null;
   positional_accuracy!: number | null;
   description!: string | null;
-  // Realm links can be null; saveObservationToRealm always sets photo. Revisit in #14
+  // Realm links can be null; saveObservationToRealm always sets photo
   photo!: UploadPhotoRealm;
   vision!: boolean;
 

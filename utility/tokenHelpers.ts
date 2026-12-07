@@ -1,15 +1,18 @@
+import { serverBackOnlineTime } from "./dateHelpers";
 import EnvConfig from "./envConfig";
-import { handleServerError } from "./serverHelpers";
 import createUserAgent from "./userAgent";
 
-// loginToken is null when logged out; the server then answers without an api_token
-const fetchJSONWebToken = async ( loginToken: string | null ): Promise<string | {
+// Server downtime, timeout or login error, shared by the upload helpers, the upload card and the web view
+export interface TokenError {
   error: {
-    type: string;
+    type: "downtime" | "timeout" | "login";
     errorText?: string;
     numOfHours?: number;
   };
-}> => {
+}
+
+// loginToken is null when logged out; the server then answers without an api_token
+const fetchJSONWebToken = async ( loginToken: string | null ): Promise<string | TokenError> => {
   const headers = {
     "Content-Type": "application/json",
     "User-Agent": createUserAgent(),
@@ -29,7 +32,7 @@ const fetchJSONWebToken = async ( loginToken: string | null ): Promise<string | 
         error: {
           type: "downtime",
           errorText: e.message,
-          numOfHours: handleServerError( e ),
+          numOfHours: serverBackOnlineTime( e.response.headers.map["retry-after"] ),
         },
       };
     }

@@ -17,8 +17,8 @@ const createRegion = ( region: { latitude: number; longitude: number } ) => {
 };
 
 interface Coords {
-  latitude?: number;
-  longitude?: number;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 const useRegion = (

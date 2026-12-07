@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import Realm from "realm";
 
 import realmConfig from "../../../models";
+import BadgeRealm from "../../../models/BadgeRealm";
+import ChallengeRealm from "../../../models/ChallengeRealm";
 import { taxonIds } from "../../../utility/dictionaries/taxonomyDicts";
 
 interface AchievementState {
@@ -24,11 +26,11 @@ const useFetchAchievements = ( ): AchievementState => {
     const fetchAchievements = async ( ) => {
       try {
         const realm = await Realm.open( realmConfig );
-        const badges = realm.objects( "BadgeRealm" );
+        const badges = realm.objects( BadgeRealm );
         const badgesEarned = badges.filtered( "iconicTaxonName != null AND earned == true" ).length;
         const iconicTaxonIds = Object.keys( taxonIds ).map( id => taxonIds[id] );
 
-        const speciesBadges = [];
+        const speciesBadges: BadgeRealm[] = [];
 
         iconicTaxonIds.forEach( ( id ) => {
           if ( id === null ) { return; }
@@ -108,7 +110,7 @@ const useFetchChallenges = ( ): ChallengeBadge[] => {
     const fetchChallenges = async ( ) => {
       try {
         const realm = await Realm.open( realmConfig );
-        const challenges = realm.objects( "ChallengeRealm" ).sorted( "availableDate", false );
+        const challenges = realm.objects( ChallengeRealm ).sorted( "availableDate", false );
         const badges = challenges.map( ( challenge ) => challenge );
         const badgesWithPlaceholders = createPlaceholderBadges( badges );
         setChallengeBadges( badgesWithPlaceholders );

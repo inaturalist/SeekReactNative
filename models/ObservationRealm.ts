@@ -1,7 +1,15 @@
 import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
-class ObservationRealm extends Realm.Object {
+import type TaxonRealm from "./TaxonRealm";
+
+class ObservationRealm extends Realm.Object<ObservationRealm> {
+  uuidString!: string | null;
+  date!: Date | null;
+  taxon!: TaxonRealm | null;
+  latitude!: number | null;
+  longitude!: number | null;
+
   static schema: ObjectSchema = {
     name: "ObservationRealm",
     primaryKey: "uuidString",

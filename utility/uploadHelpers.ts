@@ -4,6 +4,8 @@ import * as createUUID from "uuid";
 
 import i18n from "../i18n";
 import realmConfig from "../models/index";
+import UploadObservationRealm from "../models/UploadObservationRealm";
+import UploadPhotoRealm from "../models/UploadPhotoRealm";
 import { log } from "../react-native-logs.config";
 import { fetchAccessToken } from "./loginHelpers";
 import { resizeImage } from "./photoHelpers";
@@ -21,7 +23,7 @@ const logger = log.extend( "uploadHelpers.js" );
 
 const saveUploadSucceeded = async ( id: number ): Promise<void> => {
   const realm = await Realm.open( realmConfig );
-  const photo = realm.objects( "UploadPhotoRealm" ).filtered( `id == ${id}` )[0];
+  const photo = realm.objects( UploadPhotoRealm ).filtered( `id == ${id}` )[0];
 
   try {
     realm.write( ( ) => {
@@ -34,7 +36,7 @@ const saveUploadSucceeded = async ( id: number ): Promise<void> => {
 
 const saveUploadFailed = async ( id: number ): Promise<void> => {
   const realm = await Realm.open( realmConfig );
-  const photo = realm.objects( "UploadPhotoRealm" ).filtered( `id == ${id}` )[0];
+  const photo = realm.objects( UploadPhotoRealm ).filtered( `id == ${id}` )[0];
 
   try {
     realm.write( ( ) => {
@@ -278,7 +280,7 @@ const saveObservationToRealm = async ( observation: Observation, uri: string ): 
       }, true );
     } );
 
-    const latestObs = realm.objects( "UploadObservationRealm" ).filtered( `uuid == '${obsUUID}'` )[0];
+    const latestObs = realm.objects( UploadObservationRealm ).filtered( `uuid == '${obsUUID}'` )[0];
     return uploadObservation( latestObs );
   } catch ( e ) {
     console.log( "couldn't save observation to UploadObservationRealm", e );
@@ -289,13 +291,13 @@ const saveObservationToRealm = async ( observation: Observation, uri: string ): 
 const checkForNumSuccessfulUploads = async ( ): Promise<number> => {
   const realm = await Realm.open( realmConfig );
 
-  return realm.objects( "UploadPhotoRealm" )
+  return realm.objects( UploadPhotoRealm )
     .filtered( "uploadSucceeded == true AND notificationShown == false" ).length;
 };
 
 const markUploadsAsSeen = async ( ): Promise<void> => {
   const realm = await Realm.open( realmConfig );
-  const uploads = realm.objects( "UploadPhotoRealm" );
+  const uploads = realm.objects( UploadPhotoRealm );
 
   try {
     uploads.forEach( upload => {
@@ -330,7 +332,7 @@ const markCurrentUploadAsSeen = async ( upload: {
 
 const checkForUploads = async ( ) => {
   const realm = await Realm.open( realmConfig );
-  return realm.objects( "UploadObservationRealm" );
+  return realm.objects( UploadObservationRealm );
 };
 
 export {

@@ -43,7 +43,7 @@ const ReplacePhotoModal = ( {
 
   const { image } = observation;
   const showScientificName = !commonName || scientificNames;
-  const { defaultPhoto } = seenTaxa.taxon;
+  const defaultPhoto = seenTaxa.taxon?.defaultPhoto;
 
   const displayDate = ( defaultPhoto && defaultPhoto.lastUpdated )
     ? formatShortMonthDayYear( defaultPhoto.lastUpdated )

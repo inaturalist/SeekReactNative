@@ -1,7 +1,16 @@
 import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
-class TaxonRealm extends Realm.Object {
+import type PhotoRealm from "./PhotoRealm";
+
+class TaxonRealm extends Realm.Object<TaxonRealm> {
+  name!: string;
+  id!: number;
+  preferredCommonName!: string | null;
+  defaultPhoto!: PhotoRealm | null;
+  iconicTaxonId!: number;
+  ancestorIds!: Realm.List<number>;
+
   static schema: ObjectSchema = {
     name: "TaxonRealm",
     primaryKey: "id",

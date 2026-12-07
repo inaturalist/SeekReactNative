@@ -1,7 +1,18 @@
 import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
-class BadgeRealm extends Realm.Object {
+class BadgeRealm extends Realm.Object<BadgeRealm> {
+  name!: string;
+  intlName!: string;
+  earned!: boolean;
+  earnedDate!: Date | null;
+  iconicTaxonName!: string | null;
+  iconicTaxonId!: number;
+  count!: number;
+  earnedIconName!: string | null;
+  infoText!: string | null;
+  index!: number;
+
   static schema: ObjectSchema = {
     name: "BadgeRealm",
     primaryKey: "name",

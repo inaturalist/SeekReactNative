@@ -3,6 +3,9 @@ import { useEffect, useState } from "react";
 import Realm from "realm";
 
 import realmConfig from "../../../models";
+import BadgeRealm, { badgeToPOJO } from "../../../models/BadgeRealm";
+import type { ObservationPOJO } from "../../../models/ObservationRealm";
+import ObservationRealm, { observationToPOJO } from "../../../models/ObservationRealm";
 import { recalculateChallenges } from "../../../utility/challengeHelpers";
 
 const useCountObservationsForYear = ( year: number ): number | null => {
@@ -34,8 +37,8 @@ const useCountObservationsForYear = ( year: number ): number | null => {
   return countObservationsThisYear;
 };
 
-const useObservationsForYear = ( year: number ): any => {
-  const [observationsForYear, setObservationsThisYear] = useState<any | null>( null );
+const useObservationsForYear = ( year: number ): ObservationPOJO[] | null => {
+  const [observationsForYear, setObservationsThisYear] = useState<ObservationPOJO[] | null>( null );
   useEffect( () => {
     const fetchObservations = async () => {
       try {
@@ -43,13 +46,13 @@ const useObservationsForYear = ( year: number ): any => {
         const lastOfYear = () => new Date( year, 11, 31, 23, 59, 59 );
 
         const realm = await Realm.open( realmConfig );
-        const observations = realm.objects( "ObservationRealm" );
+        const observations = realm.objects( ObservationRealm );
         const observationsYear = observations.filtered(
           "date >= $0 && date < $1",
           firstOfYear(),
           lastOfYear()
         );
-        setObservationsThisYear( observationsYear );
+        setObservationsThisYear( observationsYear.map( observationToPOJO ) );
       } catch ( e ) {
         console.log( e, "couldn't open realm for fetching observations for year" );
       }
@@ -62,9 +65,9 @@ const useObservationsForYear = ( year: number ): any => {
 
 interface StatsState {
   level: any;
-  observationsThisYear: any[];
+  observationsThisYear: ObservationPOJO[];
   topThreeSpeciesBadges: any[];
-  randomObservations: any[];
+  randomObservations: ObservationPOJO[];
   histogram: any[];
 }
 
@@ -86,15 +89,15 @@ const useFetchStats = ( year: number ): StatsState => {
         const realm = await Realm.open( realmConfig );
 
         // TODO: get observations from above useObservationsForYear hook
-        const observations = realm.objects( "ObservationRealm" );
+        const observations = realm.objects( ObservationRealm );
         const observationsThisYear = observations.filtered(
           "date >= $0 && date < $1",
           firstOfYear(),
           lastOfYear()
-        );
+        ).map( observationToPOJO );
         const countObservationsThisYear = observationsThisYear.length;
 
-        function getRandom( arr: any[], n: number ) {
+        function getRandom<T>( arr: T[], n: number ): T[] {
           let len = arr.length;
           const result = new Array( n ),
             taken = new Array( len );
@@ -110,7 +113,7 @@ const useFetchStats = ( year: number ): StatsState => {
           return result;
         }
         // Get ten random observations from this year
-        let randomObservations: any[] = [];
+        let randomObservations: ObservationPOJO[] = [];
         if ( countObservationsThisYear > 10 ) {
           randomObservations = getRandom( observationsThisYear, 10 );
         } else {
@@ -131,7 +134,7 @@ const useFetchStats = ( year: number ): StatsState => {
           .slice( 0, 3 );
 
         const _badges: any[] = [];
-        const badges = realm.objects( "BadgeRealm" );
+        const badges = realm.objects( BadgeRealm );
         topThreeIconicTaxonIds.forEach( ( id ) => {
           if ( id === null ) {
             return;
@@ -145,8 +148,7 @@ const useFetchStats = ( year: number ): StatsState => {
             return;
           }
           // Add the number of observations for this year to the badge info
-          highestEarnedBadge.observationsThisYear = reduced[id];
-          _badges.push( highestEarnedBadge );
+          _badges.push( { ...badgeToPOJO( highestEarnedBadge ), observationsThisYear: reduced[id] } );
         } );
 
         const topThreeSpeciesBadges = _badges
@@ -169,8 +171,9 @@ const useFetchStats = ( year: number ): StatsState => {
           }
         }
 
+        const highestLevel = levelsEarned[0];
         setState( {
-          level: levelsEarned[0],
+          level: highestLevel ? badgeToPOJO( highestLevel ) : null,
           observationsThisYear,
           topThreeSpeciesBadges,
           randomObservations,

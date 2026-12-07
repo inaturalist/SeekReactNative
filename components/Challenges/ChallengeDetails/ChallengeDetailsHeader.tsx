@@ -4,6 +4,7 @@ import { Image, ImageBackground, View } from "react-native";
 
 import backgrounds from "../../../assets/backgrounds";
 import logos from "../../../assets/logos";
+import type { ChallengePOJO } from "../../../models/ChallengeRealm";
 import { imageStyles, viewStyles } from "../../../styles/challenges/challengeDetails";
 import { colors } from "../../../styles/global";
 import { startChallenge } from "../../../utility/challengeHelpers";
@@ -17,19 +18,7 @@ import ChallengeTitle from "../../UIComponents/Challenges/ChallengeTitle";
 import Modal from "../../UIComponents/Modals/Modal";
 
 interface Props {
-  challenge: {
-    index: number;
-    percentComplete: number;
-    startedDate: Date;
-    availableDate: Date;
-    backgroundName: string;
-    name: string;
-    logo: string;
-    sponsorName: string;
-    secondLogo: string;
-    earnedIconName: string;
-    badgeName: string;
-  };
+  challenge: ChallengePOJO;
   showMission: ( number: number ) => void;
 }
 

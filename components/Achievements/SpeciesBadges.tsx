@@ -6,6 +6,8 @@ import Realm from "realm";
 import badgeImages from "../../assets/badges";
 import i18n from "../../i18n";
 import realmConfig from "../../models";
+import type { BadgePOJO } from "../../models/BadgeRealm";
+import BadgeRealm, { badgeToPOJO } from "../../models/BadgeRealm";
 import { imageStyles, viewStyles } from "../../styles/badges/achievements";
 import { createBadgeSetList } from "../../utility/badgeHelpers";
 import BadgeModal from "../Modals/BadgeModal";
@@ -29,7 +31,7 @@ interface Props {
 const SpeciesBadges = ( { speciesBadges }: Props ) => {
   const [showModal, setModal] = useState( false );
   const [iconicSpeciesCount, setIconicSpeciesCount] = useState( 0 );
-  const [iconicTaxonBadges, setIconicTaxonBadges] = useState<SpeciesBadge[]>( [] );
+  const [iconicTaxonBadges, setIconicTaxonBadges] = useState<BadgePOJO[]>( [] );
 
   const sets = createBadgeSetList( speciesBadges );
 
@@ -39,11 +41,11 @@ const SpeciesBadges = ( { speciesBadges }: Props ) => {
   const fetchBadgesByIconicId = ( taxaId: number ) => {
     Realm.open( realmConfig )
       .then( ( realm ) => {
-        const badges = realm.objects( "BadgeRealm" ).filtered( `iconicTaxonId == ${taxaId}` ).sorted( "index" );
+        const badges = realm.objects( BadgeRealm ).filtered( `iconicTaxonId == ${taxaId}` ).sorted( "index" );
         const collectedTaxa = realm.objects( "TaxonRealm" );
         const collection = collectedTaxa.filtered( `iconicTaxonId == ${taxaId}` ).length;
 
-        setIconicTaxonBadges( badges );
+        setIconicTaxonBadges( badges.map( badgeToPOJO ) );
         setIconicSpeciesCount( collection );
         openModal();
       } ).catch( () => {

@@ -2,6 +2,7 @@ import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
 import type TaxonRealm from "./TaxonRealm";
+import { taxonToPOJO } from "./TaxonRealm";
 
 class ObservationRealm extends Realm.Object<ObservationRealm> {
   uuidString!: string | null;
@@ -23,4 +24,16 @@ class ObservationRealm extends Realm.Object<ObservationRealm> {
   };
 }
 
+const observationToPOJO = ( observation: ObservationRealm ) => ( {
+  uuidString: observation.uuidString,
+  date: observation.date,
+  taxon: observation.taxon && taxonToPOJO( observation.taxon ),
+  latitude: observation.latitude,
+  longitude: observation.longitude,
+} );
+
+type ObservationPOJO = ReturnType<typeof observationToPOJO>;
+
 export default ObservationRealm;
+export type { ObservationPOJO };
+export { observationToPOJO };

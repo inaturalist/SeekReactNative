@@ -16,6 +16,7 @@ import {
   useSpeciesCount,
   useUploadedObservationCount,
 } from "../../utility/customHooks";
+import { hasLocation } from "../../utility/observationHelpers";
 // TODO: refactor into component folder
 import SpeciesBadges from "../Achievements/SpeciesBadges";
 import LevelModal from "../Modals/LevelModal";
@@ -90,9 +91,7 @@ const SeekYearInReviewScreen = () => {
   const navToDonation = () =>
     navigate( "Donation", { utmCampaign: `${year}-year-in-review` } );
 
-  const observationsWithLocation = state?.observationsThisYear.filter(
-    ( observation ) => observation.latitude && observation.longitude
-  );
+  const observationsWithLocation = state?.observationsThisYear.filter( hasLocation );
 
   const renderModalContent = (
     <LevelModal

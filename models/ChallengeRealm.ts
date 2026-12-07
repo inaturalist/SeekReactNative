@@ -48,4 +48,29 @@ class ChallengeRealm extends Realm.Object<ChallengeRealm> {
   };
 }
 
+const challengeToPOJO = ( challenge: ChallengeRealm ) => ( {
+  name: challenge.name,
+  description: challenge.description,
+  totalSpecies: challenge.totalSpecies,
+  backgroundName: challenge.backgroundName,
+  earnedIconName: challenge.earnedIconName,
+  missions: Array.from( challenge.missions ),
+  numbersObserved: Array.from( challenge.numbersObserved ),
+  percentComplete: challenge.percentComplete,
+  availableDate: challenge.availableDate,
+  startedDate: challenge.startedDate,
+  completedDate: challenge.completedDate,
+  photographer: challenge.photographer,
+  action: challenge.action,
+  logo: challenge.logo,
+  sponsorName: challenge.sponsorName,
+  secondLogo: challenge.secondLogo,
+  badgeName: challenge.badgeName,
+  index: challenge.index,
+} );
+
+type ChallengePOJO = ReturnType<typeof challengeToPOJO>;
+
 export default ChallengeRealm;
+export type { ChallengePOJO };
+export { challengeToPOJO };

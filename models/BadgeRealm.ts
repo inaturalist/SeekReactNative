@@ -31,4 +31,21 @@ class BadgeRealm extends Realm.Object<BadgeRealm> {
   };
 }
 
+const badgeToPOJO = ( badge: BadgeRealm ) => ( {
+  name: badge.name,
+  intlName: badge.intlName,
+  earned: badge.earned,
+  earnedDate: badge.earnedDate,
+  iconicTaxonName: badge.iconicTaxonName,
+  iconicTaxonId: badge.iconicTaxonId,
+  count: badge.count,
+  earnedIconName: badge.earnedIconName,
+  infoText: badge.infoText,
+  index: badge.index,
+} );
+
+type BadgePOJO = ReturnType<typeof badgeToPOJO>;
+
 export default BadgeRealm;
+export type { BadgePOJO };
+export { badgeToPOJO };

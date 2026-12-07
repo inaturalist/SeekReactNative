@@ -18,7 +18,7 @@ interface Props {
   readonly observations: {
     latitude: number;
     longitude: number;
-    uuidString: string;
+    uuidString: string | null;
   }[];
 }
 
@@ -76,7 +76,7 @@ const SeekYearInReviewMap = ( { year, observations }: Props ) => {
             observations.map( ( obs ) => {
               const { latitude, longitude, uuidString } = obs;
               return (
-                <Marker testID={uuidString} key={uuidString} coordinate={{ latitude, longitude }}>
+                <Marker testID={uuidString ?? undefined} key={uuidString} coordinate={{ latitude, longitude }}>
                   <Image source={icons.cameraOnMap} />
                 </Marker>
               );

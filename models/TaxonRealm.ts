@@ -2,6 +2,7 @@ import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
 import type PhotoRealm from "./PhotoRealm";
+import { photoToPOJO } from "./PhotoRealm";
 
 class TaxonRealm extends Realm.Object<TaxonRealm> {
   name!: string;
@@ -25,4 +26,14 @@ class TaxonRealm extends Realm.Object<TaxonRealm> {
   };
 }
 
+const taxonToPOJO = ( taxon: TaxonRealm ) => ( {
+  name: taxon.name,
+  id: taxon.id,
+  preferredCommonName: taxon.preferredCommonName,
+  defaultPhoto: taxon.defaultPhoto && photoToPOJO( taxon.defaultPhoto ),
+  iconicTaxonId: taxon.iconicTaxonId,
+  ancestorIds: Array.from( taxon.ancestorIds ),
+} );
+
 export default TaxonRealm;
+export { taxonToPOJO };

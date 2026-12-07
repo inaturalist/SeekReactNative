@@ -21,17 +21,20 @@ import StyledText from "../UIComponents/StyledText";
 
 interface Badge {
   earned: boolean;
-  earnedIconName: string;
+  earnedIconName: string | null;
   intlName: string;
-  iconicTaxonName: string;
+  iconicTaxonName: string | null;
   count: number;
-  infoText: string;
+  infoText: string | null;
 }
 interface Props {
   badges: Badge[];
   iconicSpeciesCount: number;
   closeModal: () => void;
 }
+
+// iconic taxon badges always set earnedIconName; a null name gets no image, as indexing with null did
+const earnedImage = ( name: string | null ) => ( name ? badgeImages[name] : undefined );
 
 const BadgeModal = ( { badges, iconicSpeciesCount, closeModal }: Props ) => {
   const flatList = useRef<FlatList>( null );
@@ -109,7 +112,7 @@ const BadgeModal = ( { badges, iconicSpeciesCount, closeModal }: Props ) => {
     >
       <Image
         source={badges[item].earned
-          ? badgeImages[badges[item].earnedIconName]
+          ? earnedImage( badges[item].earnedIconName )
           : badgeImages.badge_empty}
         style={imageStyles.smallImage}
       />
@@ -125,7 +128,7 @@ const BadgeModal = ( { badges, iconicSpeciesCount, closeModal }: Props ) => {
       style={viewStyles.carousel}
     >
       {item.earned ? (
-        <Image source={badgeImages[item.earnedIconName]} style={imageStyles.badgeIcon} />
+        <Image source={earnedImage( item.earnedIconName )} style={imageStyles.badgeIcon} />
       ) : (
         <ImageBackground
           imageStyle={imageStyles.imageStyle}
@@ -145,7 +148,7 @@ const BadgeModal = ( { badges, iconicSpeciesCount, closeModal }: Props ) => {
       <StyledText allowFontScaling={false} style={[baseTextStyles.body, textStyles.nameText]}>
         {i18n.t( "badges.observe_species" )}
         {" "}
-        {i18n.t( item.infoText )}
+        {i18n.t( item.infoText ?? "" )}
       </StyledText>
     </View>
   );
@@ -156,7 +159,7 @@ const BadgeModal = ( { badges, iconicSpeciesCount, closeModal }: Props ) => {
     <WhiteModal closeModal={closeModal}>
       <BannerHeader
         modal
-        text={i18n.t( badges[0].iconicTaxonName ).toLocaleUpperCase()}
+        text={i18n.t( badges[0].iconicTaxonName ?? "" ).toLocaleUpperCase()}
       />
       <FlatList
         ref={flatList}

@@ -16,4 +16,11 @@ class PhotoRealm extends Realm.Object<PhotoRealm> {
   };
 }
 
+const photoToPOJO = ( photo: PhotoRealm ) => ( {
+  mediumUrl: photo.mediumUrl,
+  backupUri: photo.backupUri,
+  lastUpdated: photo.lastUpdated,
+} );
+
 export default PhotoRealm;
+export { photoToPOJO };

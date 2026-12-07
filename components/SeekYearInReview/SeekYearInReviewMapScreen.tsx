@@ -9,6 +9,7 @@ import i18n from "../../i18n";
 import { textStyles, viewStyles } from "../../styles/species/rangeMap";
 import { baseTextStyles } from "../../styles/textStyles";
 import { fetchTruncatedUserLocation } from "../../utility/locationHelpers";
+import { hasLocation } from "../../utility/observationHelpers";
 import Legend from "../Modals/LegendModal";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import Modal from "../UIComponents/Modals/Modal";
@@ -33,9 +34,7 @@ const SeekYearInReviewMapScreen = ( ) => {
   const closeModal = ( ) => setModal( false );
 
   const observationsThisYear = useObservationsForYear( year );
-  const observationsWithLocation = observationsThisYear?.filter(
-    ( observation ) => observation.latitude && observation.longitude
-  );
+  const observationsWithLocation = observationsThisYear?.filter( hasLocation );
 
   const getUserLocation = ( ) => {
     fetchTruncatedUserLocation()

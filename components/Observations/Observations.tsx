@@ -5,6 +5,7 @@ import Modal from "react-native-modal";
 import Realm from "realm";
 
 import realmConfig from "../../models";
+import ObservationRealm from "../../models/ObservationRealm";
 import { colors } from "../../styles/global";
 import styles from "../../styles/observations/observations";
 import { getTaxonCommonName } from "../../utility/commonNamesHelpers";
@@ -83,7 +84,7 @@ const Observations = ( ) => {
     setLoading( false );
   };
 
-  const fetchCommonNames = ( realm: Realm, species: { taxon: { id: number  } }[] ) => {
+  const fetchCommonNames = ( realm: Realm, species: Realm.Results<ObservationRealm> ) => {
     const commonNames: Promise<void>[] = [];
 
     species.forEach( ( { taxon } ) => {
@@ -108,7 +109,7 @@ const Observations = ( ) => {
 
   const fetchObservations = ( ) => {
     Realm.open( realmConfig ).then( ( realm ) => {
-      const species = realm.objects( "ObservationRealm" );
+      const species = realm.objects( ObservationRealm );
 
       if ( species.length === 0 ) {
         setLoading( false );
@@ -122,7 +123,7 @@ const Observations = ( ) => {
 
   const resetObservations = useCallback( ( ) => {
     Realm.open( realmConfig ).then( ( realm ) => {
-      const species = realm.objects( "ObservationRealm" );
+      const species = realm.objects( ObservationRealm );
       setupObsList( species );
     } ).catch( ( ) => {
         // console.log( "Err: ", err )
@@ -135,7 +136,7 @@ const Observations = ( ) => {
     // otherwise hard to use search in languages with characters
     if ( text.length >= 1 ) {
       Realm.open( realmConfig ).then( ( realm ) => {
-        const species = realm.objects( "ObservationRealm" ).filtered( `taxon.name CONTAINS[c] '${text}' OR taxon.preferredCommonName CONTAINS[c] '${text}'` );
+        const species = realm.objects( ObservationRealm ).filtered( `taxon.name CONTAINS[c] '${text}' OR taxon.preferredCommonName CONTAINS[c] '${text}'` );
         setupObsList( species, true );
       } ).catch( ( ) => {
         // console.log( "Err: ", err )

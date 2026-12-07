@@ -3,6 +3,9 @@ import * as createUUID from "uuid";
 
 import type { ObservationImage } from "../components/Providers/ObservationProvider";
 import realmConfig from "../models/index";
+import type ObservationRealm from "../models/ObservationRealm";
+import type { ObservationPOJO } from "../models/ObservationRealm";
+import { observationToPOJO } from "../models/ObservationRealm";
 import { checkNumberOfBadgesEarned, deleteBadges } from "./badgeHelpers";
 import { checkNumberOfChallengesCompleted, recalculateChallenges } from "./challengeHelpers";
 import { setISOTime } from "./dateHelpers";
@@ -108,13 +111,16 @@ const sortNewestToOldest = ( observations: { data: any[] }[] ) => {
   } );
 };
 
-const createSectionList = ( species: any, hideSections: boolean ): {id: number; data: any[]}[] => {
-  const obs: {id: number; data: any[]}[] = [];
+const createSectionList = (
+  species: Realm.Results<ObservationRealm>,
+  hideSections: boolean
+): {id: number; data: ObservationPOJO[]}[] => {
+  const obs: {id: number; data: ObservationPOJO[]}[] = [];
 
   const taxaList = [47126, 20978, 47170, 47178, 26036, 47119, 3, 47158, 47115, 40151];
 
   taxaList.forEach( ( id ) => {
-    const data = species.filtered( `taxon.iconicTaxonId == ${id}` ).sorted( "date", true );
+    const data = species.filtered( `taxon.iconicTaxonId == ${id}` ).sorted( "date", true ).map( observationToPOJO );
 
     if ( hideSections ) {
       if ( data.length > 0 ) {
@@ -129,7 +135,8 @@ const createSectionList = ( species: any, hideSections: boolean ): {id: number; 
 
   const otherData = species
     .filtered( "taxon.iconicTaxonId == 1 OR taxon.iconicTaxonId == 47686 OR taxon.iconicTaxonId == 48222" )
-    .sorted( "date", true );
+    .sorted( "date", true )
+    .map( observationToPOJO );
   // added protozoans here because they weren't saving with iconicTaxonId == 1 on iOS
 
   if ( hideSections ) {
@@ -143,8 +150,14 @@ const createSectionList = ( species: any, hideSections: boolean ): {id: number; 
   return obs;
 };
 
+type LocatedObservation = ObservationPOJO & { latitude: number; longitude: number };
+
+const hasLocation = ( observation: ObservationPOJO ): observation is LocatedObservation =>
+  !!observation.latitude && !!observation.longitude;
+
 export {
   addToCollection,
   createSectionList,
+  hasLocation,
   removeFromCollection,
 };

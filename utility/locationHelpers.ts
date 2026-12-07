@@ -1,5 +1,6 @@
 import type { AlertButton} from "react-native";
 import { Alert, Linking, Platform } from "react-native";
+import type { GeocodeResult } from "react-native-geocoder";
 import Geocoder from "react-native-geocoder";
 import Geolocation from "react-native-geolocation-service";
 
@@ -15,18 +16,6 @@ export interface Coords {
   latitude: number;
   longitude: number;
   accuracy: number;
-}
-
-interface GeocodeResult {
-  locality?: string;
-  subAdminArea?: string;
-  adminArea?: string;
-  country?: string;
-  feature?: string;
-  position: {
-    lat: number;
-    lng: number;
-  };
 }
 
 interface LocationResult {
@@ -125,14 +114,14 @@ const setPlaceName = ( results: GeocodeResult[] ): string | null => {
 
 const fetchLocationName = ( lat: number | null, lng: number | null ): Promise<string | null> => (
   new Promise( ( resolve, reject ) => {
-    Geocoder.geocodePosition( { lat, lng } ).then( ( results: GeocodeResult[] ) => {
+    Geocoder.geocodePosition( { lat, lng } ).then( ( results ) => {
       if ( results.length === 0 ) {
         resolve( null );
       }
 
       const placeName = setPlaceName( results );
       resolve( placeName );
-    } ).catch( ( e ) => {
+    } ).catch( ( e: unknown ) => {
       reject( e );
     } );
   } )
@@ -148,7 +137,7 @@ const fetchCoordsByLocationName = async ( location: string ): Promise<LocationRe
   };
 
   try {
-    const results: GeocodeResult[] = await Geocoder.geocodeAddress( location );
+    const results = await Geocoder.geocodeAddress( location );
 
     if ( results.length === 0 ) { return emptyResults; }
 
@@ -219,7 +208,7 @@ const createAlertUserLocationOnMaps = ( errorCode: number ): void => {
     body = i18n.t( "species_nearby.location_timeout" );
   }
 
-  Alert.alert( null, body, button );
+  Alert.alert( "", body, button );
 };
 
 export {

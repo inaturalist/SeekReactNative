@@ -26,13 +26,13 @@ import {
 } from "./logManagementHelpers";
 
 interface Location {
-  latitude: number;
-  longitude: number;
+  latitude?: number;
+  longitude?: number;
 }
 
 interface Image {
-  latitude?: number;
-  longitude?: number;
+  latitude?: number | null;
+  longitude?: number | null;
   uri: string;
   time?: number;
 }

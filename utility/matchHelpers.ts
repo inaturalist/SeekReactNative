@@ -26,7 +26,7 @@ const renderHeaderText = ( screenType: string, rank: number ): string => {
   return i18n.t( headerText ).toLocaleUpperCase();
 };
 
-const renderText = ( screenType: string, seenDate: string | null | undefined, image: { latitude: number } ): string => {
+const renderText = ( screenType: string, seenDate: string | null | undefined, image: { latitude?: number | null } ): string => {
   let text: string;
 
   if ( screenType === "resighted" ) {

@@ -171,7 +171,7 @@ const FrameProcessorCamera = ( props: Props ) => {
           // react-native-worklets-core documentation for what is supported in those worklets.
           const timeBefore = new Date().getTime();
 
-          const options = {
+          const options: Parameters<typeof InatVision.inatVision>[1] = {
             version: "2.13",
             modelPath: dirModel,
             taxonomyPath: dirTaxonomy,
@@ -196,9 +196,10 @@ const FrameProcessorCamera = ( props: Props ) => {
           scheduleOnRN( handleResult, result, timeTaken );
         } catch ( classifierError ) {
           // Currently the native side throws RuntimeException but that doesn't seem to arrive here over he bridge
-          console.log( `Error: ${classifierError.message}` );
+          const message = classifierError instanceof Error ? classifierError.message : String( classifierError );
+          console.log( `Error: ${message}` );
           const returnError = {
-            nativeEvent: { error: classifierError.message },
+            nativeEvent: { error: message },
           };
           scheduleOnRN( onClassifierError, returnError );
         } finally {

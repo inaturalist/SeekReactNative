@@ -13,21 +13,19 @@ import StyledText from "../UIComponents/StyledText";
 
 interface Props {
   readonly ancestorId: number | null | undefined;
-  readonly image: {
-    latitude: number;
-    longitude: number;
-  };
+  readonly latitude: number;
+  readonly longitude: number;
 }
 
-const SpeciesNearbyMatch = ( { ancestorId, image }: Props ) => {
+const SpeciesNearbyMatch = ( { ancestorId, latitude, longitude }: Props ) => {
   const [taxa, setTaxa] = useState( [] );
   const [loading, setLoading] = useState( false );
   const [loaded, setLoaded] = useState( false );
 
   useEffect( ( ) => {
     const params = {
-      lat: image.latitude,
-      lng: image.longitude,
+      lat: latitude,
+      lng: longitude,
       taxon_id: ancestorId,
     };
 
@@ -40,7 +38,7 @@ const SpeciesNearbyMatch = ( { ancestorId, image }: Props ) => {
     if ( loading ) {
       fetchTaxa( );
     }
-  }, [loading, image, ancestorId] );
+  }, [loading, latitude, longitude, ancestorId] );
 
   const startLoading = ( ) => setLoading( true );
 

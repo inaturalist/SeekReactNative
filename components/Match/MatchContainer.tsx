@@ -44,6 +44,8 @@ const MatchContainer = ( {
   const taxaId = taxon && taxon.taxaId;
   const scientificName = taxon && taxon.scientificName;
   const rank = taxon && taxon.rank;
+  const latitude = image && image.latitude;
+  const longitude = image && image.longitude;
 
   const taxaInfo = {
     // don't pass taxon data in when user has flagged as misidentification
@@ -67,7 +69,7 @@ const MatchContainer = ( {
 
   const greenButtonText = speciesIdentified ? "results.view_species" : "results.take_photo";
 
-  const showSpeciesNearby = ( screenType === "commonAncestor" && rank < 60 ) && ( image && image.latitude );
+  const showSpeciesNearby = ( screenType === "commonAncestor" && rank < 60 ) && ( latitude != null && longitude != null );
 
   return (
     <View style={[styles.marginLarge, isLandscape && styles.marginLandscape]}>
@@ -89,7 +91,7 @@ const MatchContainer = ( {
       <View style={styles.marginMedium} />
       {showSpeciesNearby && (
         <>
-          <SpeciesNearby ancestorId={taxaId} image={image} />
+          <SpeciesNearby ancestorId={taxaId} latitude={latitude} longitude={longitude} />
           <View style={styles.marginMedium} />
         </>
       )}

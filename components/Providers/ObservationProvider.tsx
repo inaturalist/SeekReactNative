@@ -17,16 +17,19 @@ interface Prediction {
 export interface ObservationImage {
   predictions: Prediction[];
   errorCode: number;
-  latitude: number;
-  longitude: number;
-  uri: string;
-  time: number;
-  // only set for logged in users, used by the Post screen
+  // missing or null when the photo has no location
+  latitude?: number | null;
+  longitude?: number | null;
+  // untruncated coordinates, only set for logged-in users to post to iNat
   preciseCoords?: {
     latitude: number | null;
     longitude: number | null;
     accuracy: number | null;
   };
+  uri: string;
+  time: number;
+  // true when the photo was taken with the live camera, not picked from the gallery
+  arCamera?: boolean;
 }
 export interface Observation {
   image: ObservationImage;

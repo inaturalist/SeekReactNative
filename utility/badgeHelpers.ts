@@ -141,12 +141,13 @@ const checkNumberOfBadgesEarned = (): void => {
     } );
 };
 
-const getBadgesEarned = async (): Promise<string | null> => {
+// undefined when the count could not be read, so no new badge is shown
+const getBadgesEarned = async (): Promise<string | null | undefined> => {
   try {
     const earned = await AsyncStorage.getItem( "badgesEarned" );
     return earned;
-  } catch ( error ) {
-    return ( error );
+  } catch ( _error ) {
+    return undefined;
   }
 };
 
@@ -156,8 +157,8 @@ const checkForNewBadges = async (): Promise<NewBadgeResult> => {
   return (
     new Promise( ( resolve ) => {
       Realm.open( realmConfig ).then( ( realm: Realm ) => {
-        let latestBadge: Badge;
-        let latestLevel: Badge;
+        let latestBadge: Badge | undefined;
+        let latestLevel: Badge | undefined;
 
         const earnedBadges = realm.objects( BadgeRealm ).filtered( "earned == true AND iconicTaxonName != null" );
         const badges = earnedBadges.sorted( "earnedDate", true );
@@ -167,7 +168,7 @@ const checkForNewBadges = async (): Promise<NewBadgeResult> => {
           .filtered( "earned == true AND iconicTaxonName == null" )
           .sorted( "count", true );
 
-        if ( badgesEarned < earnedBadges.length ) {
+        if ( Number( badgesEarned ) < earnedBadges.length ) {
           [latestBadge] = badges;
         }
 

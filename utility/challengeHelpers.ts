@@ -19,7 +19,7 @@ const calculatePercent = ( seen: number, total: number ): number => Math.round( 
 // "none" clears the challenge in progress
 const setChallengeProgress = async ( index: number | "none" ): Promise<void> => AsyncStorage.setItem( "challengeProgress", index.toString() );
 
-const fetchIncompleteChallenges = ( realm: Realm ): any => {
+const fetchIncompleteChallenges = ( realm: Realm ): Realm.Results<ChallengeRealm> => {
   const incomplete = realm.objects( ChallengeRealm ).filtered( "percentComplete != 100 AND startedDate != null" );
   return incomplete;
 };
@@ -40,28 +40,20 @@ const fetchObservationsAfterChallengeStarted = ( realm: Realm, challenge: { star
   return seenTaxa;
 };
 
-interface Challenge {
-  index: number;
-  percentComplete: number;
-  numbersObserved: number[];
-  totalSpecies: number;
-  completedDate: Date;
-}
-
-const checkForChallengeInProgress = ( percentComplete: number, prevPercent: number, challenge: Challenge ): void => {
+const checkForChallengeInProgress = ( percentComplete: number, prevPercent: number, challenge: ChallengeRealm ): void => {
   if ( percentComplete >= 75 && prevPercent < 75 ) {
     createNotification( "challengeProgress", challenge.index );
   }
 };
 
-const checkForChallengeComplete = ( percentComplete: number, challenge: Challenge ): void => {
+const checkForChallengeComplete = ( percentComplete: number, challenge: ChallengeRealm ): void => {
   if ( percentComplete === 100 ) {
     challenge.completedDate = new Date();
     createNotification( "challengeCompleted", challenge.index );
   }
 };
 
-const updateChallengePercentages = ( challenge: Challenge ): void => {
+const updateChallengePercentages = ( challenge: ChallengeRealm ): void => {
   const prevPercent = challenge.percentComplete;
   const totalSeen = challenge.numbersObserved.reduce( ( acc, val ) => acc + val, 0 );
   const newPercent = calculatePercent( totalSeen, challenge.totalSpecies );
@@ -77,7 +69,7 @@ const updateChallengePercentages = ( challenge: Challenge ): void => {
   checkForChallengeInProgress( newPercent, prevPercent, challenge );
 };
 
-const updateNumberObservedPerMission = ( challenge: Challenge, count: number, number: number ): number => {
+const updateNumberObservedPerMission = ( challenge: ChallengeRealm, count: number, number: number ): number => {
   let totalSeen = 0;
 
   if ( count <= number ) {
@@ -221,7 +213,7 @@ const showAdminAlert = ( ): void => {
   // this lets admins know that they should expect to see the
   // newest challenge before the start of the month
   Alert.alert(
-    null,
+    "",
     i18n.t( "challenges_card.inat_admin" )
   );
 };
@@ -297,12 +289,13 @@ const checkNumberOfChallengesCompleted = (): void => {
     } );
 };
 
-const getChallengesCompleted = async (): Promise<string | unknown> => {
+// undefined when the count could not be read, so no completed challenge is shown
+const getChallengesCompleted = async (): Promise<string | null | undefined> => {
   try {
     const earned = await AsyncStorage.getItem( "challengesCompleted" );
     return earned;
-  } catch ( error ) {
-    return ( error );
+  } catch ( _error ) {
+    return undefined;
   }
 };
 
@@ -342,7 +335,7 @@ const checkForChallengesCompleted = async ( ): Promise<{
           [challengeInProgress] = incompleteChallenges;
         }
 
-        if ( challenges.length > prevChallengesCompleted ) {
+        if ( challenges.length > Number( prevChallengesCompleted ) ) {
           [challengeComplete] = challenges;
         }
 

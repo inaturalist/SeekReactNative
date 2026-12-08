@@ -106,7 +106,7 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
     const { errorCode, latitude } = image;
     const species = Object.assign( { }, param );
 
-    const createSpecies = ( photo: string | null, seenDate: string | null ) => {
+    const createSpecies = ( photo: string | null | undefined, seenDate: string | null ) => {
       return {
         taxaId: Number( species.taxon_id ),
         speciesSeenImage: photo,

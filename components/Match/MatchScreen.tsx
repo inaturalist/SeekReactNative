@@ -32,7 +32,7 @@ type Action =
 
 const MatchScreen = ( ) => {
   const { observation } = useObservation();
-  const scrollView = useRef<any>( null );
+  const scrollView = useRef<ScrollView>( null );
   const navigation = useNavigation<DrawerStackScreenProps<"Match">["navigation"]>( );
   const settings = useFetchUserSettings( );
   const scientificNames = !!settings?.scientificNames;

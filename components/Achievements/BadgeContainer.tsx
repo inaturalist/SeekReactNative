@@ -10,7 +10,7 @@ interface Badge {
 
 interface Props<T extends Badge> {
   data: T[];
-  renderItem: ( item: T ) => React.ReactElement<any>;
+  renderItem: ( item: T ) => React.ReactElement;
 }
 
 const BadgeContainer = <T extends Badge>( { data, renderItem }: Props<T> ) => (

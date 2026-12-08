@@ -12,6 +12,7 @@ import { taxonIds } from "../../../utility/dictionaries/taxonomyDicts";
 import EnvConfig from "../../../utility/envConfig";
 import { fetchTruncatedUserLocation } from "../../../utility/locationHelpers";
 import createUserAgent from "../../../utility/userAgent";
+import type { NearbyTaxon } from "../../Providers/SpeciesNearbyProvider";
 import { useSpeciesNearby } from "../../Providers/SpeciesNearbyProvider";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
 import SpeciesNearbyList from "../../UIComponents/SpeciesNearby/SpeciesNearbyList";
@@ -188,7 +189,7 @@ const SpeciesNearby = ( ) => {
 
       fetch( `${site}?${queryString}`, options )
         .then( response => response.json( ) )
-        .then( ( { results }: { results: { taxon: any }[] } ) => {
+        .then( ( { results }: { results: { taxon: NearbyTaxon }[] } ) => {
           const newTaxa = results.map( r => r.taxon );
           setSpeciesNearby( {
             ...speciesNearby,

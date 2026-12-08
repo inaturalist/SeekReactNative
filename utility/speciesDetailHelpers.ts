@@ -10,7 +10,7 @@ interface Region {
   longitude: number;
 }
 
-const createHistogramChartData = ( results: any ): HistogramDataPoint[] => {
+const createHistogramChartData = ( results: { month_of_year: Record<number, number> } ): HistogramDataPoint[] => {
   const countsByMonth = results.month_of_year;
   const months = Array.from( { length: 12 }, ( v, i ) => i + 1 );
 
@@ -19,8 +19,17 @@ const createHistogramChartData = ( results: any ): HistogramDataPoint[] => {
   } );
 };
 
+interface HistogramParams {
+  date_field: string;
+  interval: string;
+  taxon_id: number;
+  lat?: number;
+  lng?: number;
+  radius?: number;
+}
+
 const fetchHistogram = async ( id: number, region?: Region ): Promise<HistogramDataPoint[]> => {
-  const params: any = {
+  const params: HistogramParams = {
     date_field: "observed",
     interval: "month_of_year",
     taxon_id: id,

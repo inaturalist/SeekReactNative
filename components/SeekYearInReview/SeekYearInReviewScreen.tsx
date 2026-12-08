@@ -41,7 +41,7 @@ import SeekYearInReviewChart from "./SeekYearInReviewChart";
 import SeekYearInReviewMap from "./SeekYearInReviewMap";
 import SeekYearInReviewPhotos from "./SeekYearInReviewPhotos";
 
-const SubstringStyledText = ( { text, greenText }: { text: any; greenText: any } ) => {
+const SubstringStyledText = ( { text, greenText }: { text: string; greenText: number | null } ) => {
   // Split the text into an array using whitespace
   if ( typeof text !== "string" ) {
     return null;
@@ -95,7 +95,7 @@ const SeekYearInReviewScreen = () => {
 
   const renderModalContent = (
     <LevelModal
-      level={state.level}
+      level={state.level!}
       screen="achievements"
       speciesCount={speciesCount ?? undefined}
       closeModal={closeModal}
@@ -135,7 +135,7 @@ const SeekYearInReviewScreen = () => {
               </StyledText>
             </View>
             <Image
-              source={badgeImages[state.level.earnedIconName]}
+              source={badgeImages[state.level.earnedIconName ?? ""]}
               style={imageStyles.levelImage}
             />
           </LinearGradient>
@@ -161,7 +161,7 @@ const SeekYearInReviewScreen = () => {
                 center
                 small
                 noTranslation
-                text={state.topThreeSpeciesBadges[0].observationsThisYear}
+                text={String( state.topThreeSpeciesBadges[0].observationsThisYear )}
               />
               {state.topThreeSpeciesBadges[1] && (
                 <GreenText
@@ -169,7 +169,7 @@ const SeekYearInReviewScreen = () => {
                   center
                   small
                   noTranslation
-                  text={state.topThreeSpeciesBadges[1].observationsThisYear}
+                  text={String( state.topThreeSpeciesBadges[1].observationsThisYear )}
                 />
               )}
               {state.topThreeSpeciesBadges[2] && (
@@ -178,7 +178,7 @@ const SeekYearInReviewScreen = () => {
                   center
                   small
                   noTranslation
-                  text={state.topThreeSpeciesBadges[2].observationsThisYear}
+                  text={String( state.topThreeSpeciesBadges[2].observationsThisYear )}
                 />
               )}
             </View>
@@ -186,20 +186,20 @@ const SeekYearInReviewScreen = () => {
               <StyledText
                 style={[viewStyles.badgeTextContainer, baseTextStyles.emptyState, textStyles.center]}
               >
-                {i18n.t( state.topThreeSpeciesBadges[0].iconicTaxonName )}
+                {i18n.t( state.topThreeSpeciesBadges[0].iconicTaxonName ?? "" )}
               </StyledText>
               {state.topThreeSpeciesBadges[1] && (
                 <StyledText
                   style={[viewStyles.badgeTextContainer, baseTextStyles.emptyState, textStyles.center]}
                 >
-                  {i18n.t( state.topThreeSpeciesBadges[1].iconicTaxonName )}
+                  {i18n.t( state.topThreeSpeciesBadges[1].iconicTaxonName ?? "" )}
                 </StyledText>
               )}
               {state.topThreeSpeciesBadges[2] && (
                 <StyledText
                   style={[viewStyles.badgeTextContainer, baseTextStyles.emptyState, textStyles.center]}
                 >
-                  {i18n.t( state.topThreeSpeciesBadges[2].iconicTaxonName )}
+                  {i18n.t( state.topThreeSpeciesBadges[2].iconicTaxonName ?? "" )}
                 </StyledText>
               )}
             </View>

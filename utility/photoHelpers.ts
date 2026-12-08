@@ -95,7 +95,7 @@ const resizeImage = async ( path: string, width: number, height?: number, output
   }
 };
 
-const movePhotoToAppStorage = async ( filePath: string, newFilepath: string ): Promise<any> => (
+const movePhotoToAppStorage = async ( filePath: string, newFilepath: string ): Promise<boolean | string> => (
   new Promise( ( resolve ) => {
     mkdir( dirPictures ) // doesn't throw error if directory already exists
       .then( () => {
@@ -179,7 +179,7 @@ const createBackupUri = async ( uri: string, uuid?: string | null ): Promise<str
   }
 };
 
-const moveFileAndUpdateRealm = async ( timestamp: string, photo: any, realm: Realm ): Promise<void> => {
+const moveFileAndUpdateRealm = async ( timestamp: string, photo: PhotoRealm, realm: Realm ): Promise<void> => {
   const oldAndroidDir = `${ExternalStorageDirectoryPath}/Seek/Pictures`;
   const oldFile = `${oldAndroidDir}/${timestamp}`;
   const newFile = `${dirPictures}/${timestamp}`;
@@ -209,10 +209,10 @@ const getThumbnailName = ( thumbnail: string | null ): string | null => {
   return uri;
 };
 
-const findDuplicates = ( list: any[] ): any[] => {
+const findDuplicates = <T>( list: T[] ): T[] => {
   const sorted = list.slice().sort();
 
-  const duplicates: any[] = [];
+  const duplicates: T[] = [];
   for ( let i = 0; i < sorted.length - 1; i += 1 ) {
     if ( sorted[i + 1] === sorted[i] && sorted[i] !== null ) {
       if ( !duplicates.includes( sorted[i] ) ) {

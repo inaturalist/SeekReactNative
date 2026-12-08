@@ -14,8 +14,8 @@ export interface Badge {
 }
 
 interface NewBadgeResult {
-  latestBadge: Badge | null;
-  latestLevel: Badge | null;
+  latestBadge: BadgeRealm | null;
+  latestLevel: BadgeRealm | null;
 }
 
 const createNewBadge = ( realm: Realm, badge: Badge ): void => {
@@ -157,8 +157,8 @@ const checkForNewBadges = async (): Promise<NewBadgeResult> => {
   return (
     new Promise( ( resolve ) => {
       Realm.open( realmConfig ).then( ( realm: Realm ) => {
-        let latestBadge: Badge | undefined;
-        let latestLevel: Badge | undefined;
+        let latestBadge: BadgeRealm | undefined;
+        let latestLevel: BadgeRealm | undefined;
 
         const earnedBadges = realm.objects( BadgeRealm ).filtered( "earned == true AND iconicTaxonName != null" );
         const badges = earnedBadges.sorted( "earnedDate", true );

@@ -105,7 +105,7 @@ const removeFromCollection = ( id: number ) => {
   } );
 };
 
-const sortNewestToOldest = ( observations: { data: any[] }[] ) => {
+const sortNewestToOldest = ( observations: { data: unknown[] }[] ) => {
   observations.sort( ( a, b ) => {
     if ( a.data.length > b.data.length ) {
       return -1;

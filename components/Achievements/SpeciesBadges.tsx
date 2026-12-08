@@ -13,19 +13,8 @@ import { createBadgeSetList } from "../../utility/badgeHelpers";
 import BadgeModal from "../Modals/BadgeModal";
 import BadgeContainer from "./BadgeContainer";
 
-interface SpeciesBadge {
-  name: string;
-  earned: boolean;
-  earnedIconName: string;
-  intlName: string;
-  iconicTaxonName: string;
-  count: number;
-  infoText: string;
-  iconicTaxonId: number;
-}
-
 interface Props {
-  speciesBadges: SpeciesBadge[];
+  speciesBadges: BadgePOJO[];
 }
 
 const SpeciesBadges = ( { speciesBadges }: Props ) => {
@@ -53,7 +42,7 @@ const SpeciesBadges = ( { speciesBadges }: Props ) => {
       } );
   };
 
-  const renderSpeciesBadge = ( item: SpeciesBadge ) => {
+  const renderSpeciesBadge = ( item: BadgePOJO ) => {
     let imageSrc = badgeImages.badge_empty;
 
     if ( item && item.earned && item.earnedIconName ) {
@@ -65,7 +54,7 @@ const SpeciesBadges = ( { speciesBadges }: Props ) => {
       >
         <Image
           accessible
-          accessibilityLabel={i18n.t( item.infoText )}
+          accessibilityLabel={i18n.t( item.infoText ?? "" )}
           source={imageSrc}
           style={imageStyles.badgeIcon}
         />

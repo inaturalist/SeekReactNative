@@ -6,7 +6,8 @@ import React, {
 } from "react";
 import Modal from "react-native-modal";
 
-import type { Badge} from "../../utility/badgeHelpers";
+import type BadgeRealm from "../../models/BadgeRealm";
+import type ChallengeRealm from "../../models/ChallengeRealm";
 import { checkForNewBadges } from "../../utility/badgeHelpers";
 import { checkForChallengesCompleted, setChallengeProgress } from "../../utility/challengeHelpers";
 import { useCommonName } from "../../utility/customHooks/useCommonName";
@@ -23,11 +24,11 @@ import Toasts from "../Toasts/Toasts";
 import RNModal from "../UIComponents/Modals/Modal";
 
 interface State {
-  latestLevel: any | null;
-  levelShown: any | null;
-  badge: any | null;
-  challenge: any | null;
-  challengeInProgress: any | null;
+  latestLevel: BadgeRealm | null;
+  levelShown: boolean | null;
+  badge: BadgeRealm | null;
+  challenge: ChallengeRealm | null;
+  challengeInProgress: ChallengeRealm | null;
   challengeShown: boolean;
   challengeModal: boolean;
   levelModal: boolean;
@@ -44,8 +45,8 @@ enum ACTION_TYPE {
 }
 
 type Action =
-  | { type: ACTION_TYPE.SET_BADGES; latestLevel: Badge | null; latestBadge: Badge | null }
-  | { type: ACTION_TYPE.SET_CHALLENGES; challenge: any; challengeInProgress: any }
+  | { type: ACTION_TYPE.SET_BADGES; latestLevel: BadgeRealm | null; latestBadge: BadgeRealm | null }
+  | { type: ACTION_TYPE.SET_CHALLENGES; challenge: ChallengeRealm | null; challengeInProgress: ChallengeRealm | null }
   | { type: ACTION_TYPE.SET_CHALLENGE_MODAL; challengeModal: boolean; challengeShown: boolean }
   | { type: ACTION_TYPE.SET_LEVEL_MODAL; levelModal: boolean; levelShown: boolean }
   | { type: ACTION_TYPE.CLOSE_REPLACE_PHOTO_MODAL }
@@ -263,7 +264,7 @@ const MatchModals = ( {
         closeModal={closeLevelModal}
         modal={
           <LevelModal
-            level={latestLevel}
+            level={latestLevel!}
             speciesCount={latestLevel ? latestLevel.count : 0}
             closeModal={closeLevelModal}
           />

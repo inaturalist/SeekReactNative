@@ -8,6 +8,7 @@ import LinearGradient from "react-native-linear-gradient";
 
 import badgeImages from "../../assets/badges";
 import i18n from "../../i18n";
+import type BadgeRealm from "../../models/BadgeRealm";
 import { imageStyles, textStyles, viewStyles } from "../../styles/badges/achievements";
 import { colors } from "../../styles/global";
 import { baseTextStyles } from "../../styles/textStyles";
@@ -16,11 +17,7 @@ import Modal from "../UIComponents/Modals/Modal";
 import StyledText from "../UIComponents/StyledText";
 
 interface Props {
-  level: {
-    earnedIconName: string;
-    intlName: string;
-    count: number;
-  };
+  level: BadgeRealm | null;
   nextLevelCount: number;
   speciesCount?: number;
 }
@@ -33,7 +30,7 @@ const LevelHeader = ( { level, nextLevelCount, speciesCount }: Props ) => {
 
   const renderModalContent = (
     <LevelModal
-      level={level}
+      level={level!}
       screen="achievements"
       speciesCount={speciesCount}
       closeModal={closeModal}
@@ -53,7 +50,7 @@ const LevelHeader = ( { level, nextLevelCount, speciesCount }: Props ) => {
       >
         {level && (
           <>
-            <Image source={badgeImages[level.earnedIconName]} style={imageStyles.levelImage} />
+            <Image source={badgeImages[level.earnedIconName ?? ""]} style={imageStyles.levelImage} />
             <View style={viewStyles.textContainer}>
               <StyledText style={[baseTextStyles.challengeMonth, textStyles.lightText]}>{i18n.t( "badges.your_level" ).toLocaleUpperCase()}</StyledText>
               <StyledText style={baseTextStyles.challengeTitle}>{i18n.t( level.intlName ).toLocaleUpperCase()}</StyledText>

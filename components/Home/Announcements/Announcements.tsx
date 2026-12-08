@@ -34,7 +34,7 @@ const Webshell = makeWebshell(
   } )
 );
 
-const AutoheightWebView = ( webshellProps: any ) => {
+const AutoheightWebView = ( webshellProps: React.ComponentProps<typeof Webshell> ) => {
   const { autoheightWebshellProps } = useAutoheight( {
     webshellProps,
   } );
@@ -58,7 +58,7 @@ const Announcements = ( ) => {
 
   const navigation = useNavigation<DrawerStackScreenProps<"Home">["navigation"]>( );
 
-  const onLinkPress = ( target: any ) => {
+  const onLinkPress = ( target: { uri: string } ) => {
     navigation.navigate( "FullAnnouncement", { uri: target.uri } );
   };
 

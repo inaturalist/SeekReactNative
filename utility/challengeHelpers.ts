@@ -24,15 +24,15 @@ const fetchIncompleteChallenges = ( realm: Realm ): Realm.Results<ChallengeRealm
   return incomplete;
 };
 
-const fetchObservationsAfterChallengeStarted = ( realm: Realm, challenge: { startedDate: Date | null } ): any[] => {
+const fetchObservationsAfterChallengeStarted = ( realm: Realm, challenge: { startedDate: Date | null } ): ObservationRealm[] => {
   const { startedDate } = challenge;
 
-  const seenTaxa: any[] = [];
+  const seenTaxa: ObservationRealm[] = [];
   const observations = realm.objects( ObservationRealm ).sorted( "date" );
 
   if ( startedDate ) {
-    observations.forEach( ( observation: any ) => {
-      if ( observation.date >= startedDate ) {
+    observations.forEach( ( observation ) => {
+      if ( observation.date && observation.date >= startedDate ) {
         seenTaxa.push( observation );
       }
     } );
@@ -82,15 +82,15 @@ const updateNumberObservedPerMission = ( challenge: ChallengeRealm, count: numbe
   return totalSeen;
 };
 
-const checkForAncestors = ( seenTaxa: any[], taxaId: number ): number[] => {
+const checkForAncestors = ( seenTaxa: ObservationRealm[], taxaId: number ): number[] => {
   const taxaWithAncestors = seenTaxa.filter( ( t ) => (
     t.taxon && t.taxon.ancestorIds.length > 0
   ) );
   const matchingAncestors: number[] = [];
 
-  taxaWithAncestors.forEach( ( taxon ) => {
-    const { ancestorIds } = taxon.taxon;
-    const ancestors = Object.keys( ancestorIds ).map( ( id ) => ancestorIds[id] );
+  taxaWithAncestors.forEach( ( observation ) => {
+    if ( !observation.taxon ) { return; }
+    const ancestors = Array.from( observation.taxon.ancestorIds );
     if ( ancestors.includes( taxaId ) ) {
       matchingAncestors.push( taxaId );
     }
@@ -98,12 +98,7 @@ const checkForAncestors = ( seenTaxa: any[], taxaId: number ): number[] => {
   return matchingAncestors;
 };
 
-interface SeenTaxon {
-  taxon: {
-    iconicTaxonId: number;
-  };
-}
-const calculateTaxaSeenPerMission = ( types: string[], seenTaxa: SeenTaxon[] ): number => {
+const calculateTaxaSeenPerMission = ( types: string[], seenTaxa: ObservationRealm[] ): number => {
   let count = 0;
 
   types.forEach( ( taxa ) => {
@@ -312,8 +307,8 @@ const getChallengeProgress = async (): Promise<number | null | unknown> => {
 };
 
 const checkForChallengesCompleted = async ( ): Promise<{
-  challengeInProgress: any | null;
-  challengeComplete: any | null;
+  challengeInProgress: ChallengeRealm | null;
+  challengeComplete: ChallengeRealm | null;
 }> => {
   const prevChallengesCompleted = await getChallengesCompleted();
   const challengeProgressIndex = await getChallengeProgress();

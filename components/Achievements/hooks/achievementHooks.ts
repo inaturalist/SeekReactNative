@@ -9,8 +9,8 @@ import ChallengeRealm, { challengeToPOJO } from "../../../models/ChallengeRealm"
 import { taxonIds } from "../../../utility/dictionaries/taxonomyDicts";
 
 interface AchievementState {
-  speciesBadges: any[];
-  level: any;
+  speciesBadges: BadgeRealm[];
+  level: BadgeRealm | null;
   nextLevelCount: number;
   badgesEarned: number | null;
 }

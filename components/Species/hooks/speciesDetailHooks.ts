@@ -4,15 +4,16 @@ import Realm from "realm";
 
 import i18n from "../../../i18n";
 import realmConfig from "../../../models";
+import ObservationRealm from "../../../models/ObservationRealm";
 
 const useSpeciesSeen = ( id: number ) => {
-  const [seenTaxa, setSeenTaxa] = useState<any>( );
+  const [seenTaxa, setSeenTaxa] = useState<ObservationRealm | undefined>( );
 
   useEffect( ( ) => {
     const fetchSpeciesSeen = async ( ) => {
       if ( id === null ) { return; }
       const realm = await Realm.open( realmConfig );
-      const observations = realm.objects( "ObservationRealm" );
+      const observations = realm.objects( ObservationRealm );
       const seen = observations.filtered( `taxon.id == ${id}` )[0];
 
       if ( seen ) {

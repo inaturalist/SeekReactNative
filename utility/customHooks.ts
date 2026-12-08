@@ -1,7 +1,9 @@
 import NetInfo from "@react-native-community/netinfo";
+import type { NavigationProp, ParamListBase } from "@react-navigation/native";
 import inatjs from "inaturalistjs";
+import type { RefObject } from "react";
 import { useCallback, useEffect, useState } from "react";
-import type { AppStateStatus} from "react-native";
+import type { AppStateStatus, ScrollView } from "react-native";
 import { AppState, Platform } from "react-native";
 import Realm from "realm";
 
@@ -12,20 +14,8 @@ import type { TruncatedCoords } from "./locationHelpers";
 import { fetchLocationName, fetchTruncatedUserLocation } from "./locationHelpers";
 
 const useScrollToTop = (
-  scrollView: {
-    current: {
-      scrollTo: ( {
-        x,
-        y,
-        animated,
-      }: {
-        x: number;
-        y: number;
-        animated: boolean;
-      } ) => void;
-    };
-  },
-  navigation: any,
+  scrollView: RefObject<ScrollView | null>,
+  navigation: NavigationProp<ParamListBase>,
   route?: string
 ) => {
   const scrollToTop = useCallback( () => {

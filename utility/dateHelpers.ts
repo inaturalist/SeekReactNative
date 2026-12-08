@@ -166,7 +166,7 @@ const locale = locales[i18n.locale] || locales[i18n.locale.split( "-" )[0]];
 
 const formatDateToDisplay = ( date: Date ): string => format( date, "PPPPpaaa", { locale } );
 
-const formatDateToDisplayShort = ( date: any ): string => format( date, "PPp", { locale } );
+const formatDateToDisplayShort = ( date: Date | number ): string => format( date, "PPp", { locale } );
 
 const setISOTime = ( time: number ): string => formatISO( fromUnixTime( time ) );
 

@@ -25,18 +25,22 @@ const fetchJSONWebToken = async ( loginToken: string | null ): Promise<string | 
     const r = await fetch( `${site}/users/api_token`, { headers } );
     const parsedResponse = await r.json();
     return parsedResponse.api_token;
-  } catch ( e: any ) {
-    if ( e.response && e.response.status && e.response.status === 503 ) {
+  } catch ( e ) {
+    const err = e as {
+      message?: string;
+      response?: { status: number; headers: { map: Record<string, string> } };
+    };
+    if ( err.response && err.response.status && err.response.status === 503 ) {
       // not 100% sure if this is working
       return {
         error: {
           type: "downtime",
-          errorText: e.message,
-          numOfHours: serverBackOnlineTime( e.response.headers.map["retry-after"] ),
+          errorText: err.message,
+          numOfHours: serverBackOnlineTime( err.response.headers.map["retry-after"] ),
         },
       };
     }
-    if ( e.message === "timeout" ) {
+    if ( err.message === "timeout" ) {
       return {
         error: {
           type: "timeout",
@@ -46,7 +50,7 @@ const fetchJSONWebToken = async ( loginToken: string | null ): Promise<string | 
     return {
       error: {
         type: "login",
-        errorText: e.message,
+        errorText: err.message,
       },
     };
   }

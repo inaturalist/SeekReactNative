@@ -59,7 +59,7 @@ const SeekYearInReviewPhotoItem = ( { observation, index }: PhotoItemProps ) => 
         {i18n.t( "seek_year_in_review.observed_on", {
           speciesName:
             observation?.taxon?.preferredCommonName || observation?.taxon?.name,
-          date: formatDateToDisplayShort( observation?.date ),
+          date: formatDateToDisplayShort( observation.date! ),
         } )}
       </StyledText>
     </Pressable>

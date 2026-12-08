@@ -50,7 +50,7 @@ export interface Observation {
 const ObservationContext = React.createContext<
   {
     observation: Observation | null;
-    setObservation: React.Dispatch<React.SetStateAction<any>>;
+    setObservation: React.Dispatch<React.SetStateAction<Observation | null>>;
     startObservationWithImage: ( _image: ObservationImage, _callback: () => void ) => void;
   } | undefined
 >( undefined );

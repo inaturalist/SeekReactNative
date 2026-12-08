@@ -2229,7 +2229,7 @@ PODS:
     - Yoga
   - RNDeviceInfo (15.0.2):
     - React-Core
-  - RNGestureHandler (2.30.0):
+  - RNGestureHandler (2.33.1):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -3094,7 +3094,7 @@ SPEC CHECKSUMS:
   RNCPicker: a3921be99ae291e420e3e8940e5b2b53e572c543
   RNDateTimePicker: ba072494acf1f051a9dd625e991cf4ef60d2a041
   RNDeviceInfo: 4c852998208b60dc192ae3529e5867817719ad1e
-  RNGestureHandler: 328d0e561dcef899fd80fc8d6b74df9bf06bf847
+  RNGestureHandler: 5755e001f95a6570c37f434c9d859e09e2e50c10
   RNLocalize: 2842e07f3a2f261f98ad84a33ce1490adbad27f9
   RNQuickAction: c2c8f379e614428be0babe4d53a575739667744d
   RNReanimated: d848c98771d201c16ad6b10e4bd7b1841eb267a9

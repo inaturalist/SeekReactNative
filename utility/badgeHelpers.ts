@@ -104,7 +104,7 @@ const setupBadges = ( ): void => {
         const badges = badgesDict[badgeType];
 
         try {
-          realm.create( "BadgeRealm", {
+          realm.create( BadgeRealm, {
             name: badges.name,
             intlName: badges.intlName,
             iconicTaxonName: badges.iconicTaxonName || null,

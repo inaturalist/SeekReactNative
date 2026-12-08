@@ -155,13 +155,12 @@ const recalculateChallenges = (): void => {
 
 const startChallenge = ( index: number ): void => {
   Realm.open( realmConfig ).then( ( realm ) => {
-    // string form: the typed model rejects assigning a plain array to numbersObserved below
-    const challenges = realm.objects( "ChallengeRealm" ).filtered( `index == ${index}` );
+    const challenges = realm.objects( ChallengeRealm ).filtered( `index == ${index}` );
 
     challenges.forEach( ( challenge ) => {
       realm.write( () => {
         challenge.startedDate = new Date();
-        challenge.numbersObserved = [0, 0, 0, 0, 0];
+        challenge.numbersObserved.splice( 0, challenge.numbersObserved.length, 0, 0, 0, 0, 0 );
       } );
     } );
   } ).catch( ( err ) => {
@@ -235,7 +234,7 @@ const setupChallenges = async ( isAdmin: boolean ): Promise<void> => {
             adminAlertShown = true;
           }
 
-          realm.create( "ChallengeRealm", {
+          realm.create( ChallengeRealm, {
             name: challenge.name,
             description: challenge.description,
             totalSpecies: challenge.totalSpecies,

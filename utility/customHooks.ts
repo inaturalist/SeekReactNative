@@ -9,6 +9,8 @@ import Realm from "realm";
 
 import i18n from "../i18n";
 import realmConfig from "../models";
+import LoginRealm from "../models/LoginRealm";
+import TaxonRealm from "../models/TaxonRealm";
 import { checkLocationPermissions } from "./androidHelpers.android";
 import type { TruncatedCoords } from "./locationHelpers";
 import { fetchLocationName, fetchTruncatedUserLocation } from "./locationHelpers";
@@ -175,7 +177,7 @@ const useUploadedObservationCount = ( {
   const updateSavedLogin = async ( newCount: number ) => {
     try {
       const realm = await Realm.open( realmConfig );
-      const savedLogin = realm.objects( "LoginRealm" );
+      const savedLogin = realm.objects( LoginRealm );
 
       if ( savedLogin[0].observationCount !== newCount ) {
         realm.write( () => {
@@ -231,7 +233,7 @@ const useSpeciesCount = (): number | null => {
     const fetchSpeciesCount = async () => {
       try {
         const realm = await Realm.open( realmConfig );
-        const count = realm.objects( "TaxonRealm" ).length;
+        const count = realm.objects( TaxonRealm ).length;
         setSpeciesCount( count );
       } catch ( e ) {
         console.log( e, "couldn't open realm for fetching species count" );

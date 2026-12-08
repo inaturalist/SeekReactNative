@@ -11,6 +11,7 @@ import {
 import badges from "../../assets/badges";
 import notifications from "../../assets/notifications";
 import i18n from "../../i18n";
+import type NotificationRealm from "../../models/NotificationRealm";
 import { imageStyles, textStyles, viewStyles } from "../../styles/notifications";
 import { baseTextStyles } from "../../styles/textStyles";
 import challengesDict from "../../utility/dictionaries/challengesDict";
@@ -18,10 +19,9 @@ import { markNotificationAsSeen } from "../../utility/notificationHelpers";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useChallenge } from "../Providers/ChallengeProvider";
 import StyledText from "../UIComponents/StyledText";
-import type { Notification } from "./hooks/notificationHooks";
 
 interface Props {
-  readonly item: Notification;
+  readonly item: NotificationRealm;
 }
 
 const NotificationCard = ( { item }: Props ) => {
@@ -32,7 +32,7 @@ const NotificationCard = ( { item }: Props ) => {
 
   if ( item.title === "notifications.challenge_completed" ) {
     const challenges = Object.keys( challengesDict ).map( challenge => challengesDict[challenge] );
-    const completed = item.challengeIndex !== undefined ? challenges[item.challengeIndex] : undefined;
+    const completed = item.challengeIndex != null ? challenges[item.challengeIndex] : undefined;
     image = completed && badges[completed.earnedIconName];
   }
 

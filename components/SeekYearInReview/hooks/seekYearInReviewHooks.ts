@@ -48,7 +48,7 @@ const useCountObservationsForYear = ( year: number ): number | null => {
         const lastOfYear = () => new Date( year, 11, 31, 23, 59, 59 );
 
         const realm = await Realm.open( realmConfig );
-        const observations = realm.objects( "ObservationRealm" );
+        const observations = realm.objects( ObservationRealm );
         const observationsThisYear = observations.filtered(
           "date >= $0 && date < $1",
           firstOfYear(),

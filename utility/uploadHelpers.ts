@@ -254,13 +254,13 @@ const saveObservationToRealm = async (
 
   try {
     realm.write( ( ) => {
-      const photo = realm.create( "UploadPhotoRealm", {
+      const photo = realm.create( UploadPhotoRealm, {
         uri,
         uploadSucceeded: false,
         uuid: photoUUID,
         notificationShown: false,
       } );
-      realm.create( "UploadObservationRealm", {
+      realm.create( UploadObservationRealm, {
         ...observation,
         uuid: obsUUID,
         photo,

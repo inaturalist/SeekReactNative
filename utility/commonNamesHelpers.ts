@@ -33,7 +33,7 @@ const addCommonNamesFromFile = ( realm: Realm, commonNamesDict: CommonNameRow[],
   commonNamesDict.forEach( ( commonNameRow ) => {
     if ( commonNameRow.l === seekLocale ) {
       // only create realm objects if language matches current locale
-      realm.create( "CommonNamesRealm", {
+      realm.create( CommonNamesRealm, {
         taxon_id: commonNameRow.i,
         locale: commonNameRow.l,
         name: commonNameRow.n,
@@ -64,7 +64,7 @@ const setupCommonNames = ( preferredLanguage: string ) => {
         }
 
         // otherwise, delete all existing common names from Realm and update with preferred language
-        realm.delete( realm.objects( "CommonNamesRealm" ) );
+        realm.delete( realm.objects( CommonNamesRealm ) );
         // load names from each file. React-native requires need to be strings
         // so each file is listed here instead of some kind of loop
         Object.keys( commonNames ).forEach( ( key ) => {

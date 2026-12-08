@@ -5,11 +5,11 @@ import type TaxonRealm from "./TaxonRealm";
 import { taxonToPOJO } from "./TaxonRealm";
 
 class ObservationRealm extends Realm.Object<ObservationRealm> {
-  uuidString!: string | null;
-  date!: Date | null;
-  taxon!: TaxonRealm | null;
-  latitude!: number | null;
-  longitude!: number | null;
+  declare uuidString: string | null;
+  declare date: Date | null;
+  declare taxon: TaxonRealm | null;
+  declare latitude: number | null;
+  declare longitude: number | null;
 
   static schema: ObjectSchema = {
     name: "ObservationRealm",

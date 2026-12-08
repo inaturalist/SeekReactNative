@@ -53,7 +53,7 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
 
       if ( savedLogin.length === 0 || !savedLogin[0] ) {
         realm.write( ( ) => {
-          realm.create( "LoginRealm", {
+          realm.create( LoginRealm, {
             loginToken: token,
             username: profile.login,
             profilePhoto: profile.icon_url,
@@ -82,7 +82,7 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
   const deleteSavedLogin = async ( ) => {
     try {
       const realm = await Realm.open( realmConfig );
-      const savedLogin = realm.objects( "LoginRealm" );
+      const savedLogin = realm.objects( LoginRealm );
       realm.write( ( ) => {
         realm.delete( savedLogin );
       } );

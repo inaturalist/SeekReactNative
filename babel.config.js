@@ -13,6 +13,9 @@ module.exports = ( api ) => {
   ];
   const plugins = [
     "babel-plugin-react-compiler", // must run first!
+    // The RN preset runs flow-strip-types on .ts files too; without this it throws on the
+    // `declare` fields that type Realm model classes
+    ["@babel/plugin-transform-flow-strip-types", { allowDeclareFields: true }],
     [
       "module-resolver",
       {

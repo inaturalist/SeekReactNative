@@ -2,7 +2,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect } from "react";
 import Realm from "realm";
 
+import BadgeRealm from "../../../models/BadgeRealm";
+import ChallengeRealm from "../../../models/ChallengeRealm";
 import realmConfig from "../../../models/index";
+import ObservationRealm from "../../../models/ObservationRealm";
 import { LogLevels, logToApi } from "../../../utility/apiCalls";
 import { taxonIds } from "../../../utility/dictionaries/taxonomyDicts";
 
@@ -31,7 +34,7 @@ function useAppLog() {
     // For every badge the user has earned, we log the index, and earned date
     const logBadgesAppState = async () => {
       const realm = await Realm.open( realmConfig );
-      const badges = realm.objects( "BadgeRealm" );
+      const badges = realm.objects( BadgeRealm );
 
       const iconicTaxonIds = Object.keys( taxonIds ).map( id => taxonIds[id] );
       const speciesBadges: { index: unknown; earnedDate: unknown }[] = [];
@@ -71,7 +74,7 @@ function useAppLog() {
       const realm = await Realm.open( realmConfig );
 
       // Challenges that have been started
-      const challenges = realm.objects( "ChallengeRealm" ).filtered( "startedDate != null" );
+      const challenges = realm.objects( ChallengeRealm ).filtered( "startedDate != null" );
       const challengesLogState = challenges.map( challenge => ( {
         name: challenge.name,
         startedDate: challenge.startedDate,
@@ -94,7 +97,7 @@ function useAppLog() {
     const logChallengesAppState = async () => {
       const realm = await Realm.open( realmConfig );
 
-      const observations = realm.objects( "ObservationRealm" );
+      const observations = realm.objects( ObservationRealm );
       const observationsLogState = observations.map( ( observation ) => {
         // taxon is optional in the schema
         const taxon = typeof observation.taxon === "object" ? observation.taxon : null;

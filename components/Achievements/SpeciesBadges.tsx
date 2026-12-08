@@ -8,6 +8,7 @@ import i18n from "../../i18n";
 import realmConfig from "../../models";
 import type { BadgePOJO } from "../../models/BadgeRealm";
 import BadgeRealm, { badgeToPOJO } from "../../models/BadgeRealm";
+import TaxonRealm from "../../models/TaxonRealm";
 import { imageStyles, viewStyles } from "../../styles/badges/achievements";
 import { createBadgeSetList } from "../../utility/badgeHelpers";
 import BadgeModal from "../Modals/BadgeModal";
@@ -31,7 +32,7 @@ const SpeciesBadges = ( { speciesBadges }: Props ) => {
     Realm.open( realmConfig )
       .then( ( realm ) => {
         const badges = realm.objects( BadgeRealm ).filtered( `iconicTaxonId == ${taxaId}` ).sorted( "index" );
-        const collectedTaxa = realm.objects( "TaxonRealm" );
+        const collectedTaxa = realm.objects( TaxonRealm );
         const collection = collectedTaxa.filtered( `iconicTaxonId == ${taxaId}` ).length;
 
         setIconicTaxonBadges( badges.map( badgeToPOJO ) );

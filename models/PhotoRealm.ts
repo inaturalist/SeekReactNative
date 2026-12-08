@@ -2,9 +2,9 @@ import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
 class PhotoRealm extends Realm.Object<PhotoRealm> {
-  mediumUrl!: string | null;
-  backupUri!: string | null;
-  lastUpdated!: Date | null;
+  declare mediumUrl: string | null;
+  declare backupUri: string | null;
+  declare lastUpdated: Date | null;
 
   static schema: ObjectSchema = {
     name: "PhotoRealm",

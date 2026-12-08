@@ -54,6 +54,8 @@ import Realm from "realm";
 
 import i18n from "../i18n";
 import realmConfig from "../models/index";
+import ObservationRealm from "../models/ObservationRealm";
+import TaxonRealm from "../models/TaxonRealm";
 import { localeNoHyphens } from "./languageHelpers";
 
 interface GMTTimeResult {
@@ -141,9 +143,9 @@ const fetchSpeciesSeenDate = ( taxaId: number ): Promise<string | null> => (
   new Promise( ( resolve ) => {
     Realm.open( realmConfig )
       .then( ( realm: Realm ) => {
-        const seenTaxaIds = realm.objects( "TaxonRealm" ).map( ( t ) => t.id );
+        const seenTaxaIds = realm.objects( TaxonRealm ).map( ( t ) => t.id );
         if ( seenTaxaIds.includes( taxaId ) ) {
-          const seenTaxa = realm.objects( "ObservationRealm" ).filtered( `taxon.id == ${taxaId}` );
+          const seenTaxa = realm.objects( ObservationRealm ).filtered( `taxon.id == ${taxaId}` );
           const { date } = seenTaxa[0];
           // a missing date used to throw inside format() and resolve null via the catch below
           resolve( date instanceof Date ? formatShortMonthDayYear( date ) : null );

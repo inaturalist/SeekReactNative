@@ -5,12 +5,12 @@ import type PhotoRealm from "./PhotoRealm";
 import { photoToPOJO } from "./PhotoRealm";
 
 class TaxonRealm extends Realm.Object<TaxonRealm> {
-  name!: string;
-  id!: number;
-  preferredCommonName!: string | null;
-  defaultPhoto!: PhotoRealm | null;
-  iconicTaxonId!: number;
-  ancestorIds!: Realm.List<number>;
+  declare name: string;
+  declare id: number;
+  declare preferredCommonName: string | null;
+  declare defaultPhoto: PhotoRealm | null;
+  declare iconicTaxonId: number;
+  declare ancestorIds: Realm.List<number>;
 
   static schema: ObjectSchema = {
     name: "TaxonRealm",

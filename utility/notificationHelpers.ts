@@ -1,15 +1,16 @@
 import Realm from "realm";
 
 import realmConfig from "../models/index";
+import NotificationRealm from "../models/NotificationRealm";
 import notificationDict from "./dictionaries/notificationDict";
 
 const createNotification = ( type: string, challengeIndex?: number ) => {
   Realm.open( realmConfig ).then( ( realm ) => {
-    const notifications = realm.objects( "NotificationRealm" );
+    const notifications = realm.objects( NotificationRealm );
 
     realm.write( () => {
       const newNotification = notificationDict[type];
-      realm.create( "NotificationRealm", {
+      realm.create( NotificationRealm, {
         title: newNotification.title,
         message: newNotification.message,
         iconName: newNotification.iconName,
@@ -27,7 +28,7 @@ const createNotification = ( type: string, challengeIndex?: number ) => {
 
 const markNotificationAsSeen = ( index: number ) => {
   Realm.open( realmConfig ).then( ( realm ) => {
-    const notification = realm.objects( "NotificationRealm" ).filtered( `index == ${index}` )[0];
+    const notification = realm.objects( NotificationRealm ).filtered( `index == ${index}` )[0];
     realm.write( () => {
       notification.seen = true;
     } );
@@ -39,7 +40,7 @@ const markNotificationAsSeen = ( index: number ) => {
 const markNotificationsAsViewed = () => {
   // mark all notifications viewed when a user navigates to Notification Screen
   Realm.open( realmConfig ).then( ( realm ) => {
-    const notifications = realm.objects( "NotificationRealm" );
+    const notifications = realm.objects( NotificationRealm );
 
     notifications.forEach( ( notification ) => {
       // past notifications will not have this object key
@@ -55,7 +56,7 @@ const markNotificationsAsViewed = () => {
 };
 
 const isDuplicateNotification = ( realm: Realm, i: number ): boolean => {
-  const notification = realm.objects( "NotificationRealm" )
+  const notification = realm.objects( NotificationRealm )
     .filtered( `title == "notifications.new_challenge" AND challengeIndex == ${i}` );
   if ( notification.length > 0 ) {
     return true;

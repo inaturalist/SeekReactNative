@@ -2,24 +2,24 @@ import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
 class ChallengeRealm extends Realm.Object<ChallengeRealm> {
-  name!: string;
-  description!: string;
-  totalSpecies!: number;
-  backgroundName!: string | null;
-  earnedIconName!: string | null;
-  missions!: Realm.List<string>;
-  numbersObserved!: Realm.List<number>;
-  percentComplete!: number;
-  availableDate!: Date | null;
-  startedDate!: Date | null;
-  completedDate!: Date | null;
-  photographer!: string | null;
-  action!: string;
-  logo!: string;
-  sponsorName!: string;
-  secondLogo!: string;
-  badgeName!: string;
-  index!: number;
+  declare name: string;
+  declare description: string;
+  declare totalSpecies: number;
+  declare backgroundName: string | null;
+  declare earnedIconName: string | null;
+  declare missions: Realm.List<string>;
+  declare numbersObserved: Realm.List<number>;
+  declare percentComplete: number;
+  declare availableDate: Date | null;
+  declare startedDate: Date | null;
+  declare completedDate: Date | null;
+  declare photographer: string | null;
+  declare action: string;
+  declare logo: string;
+  declare sponsorName: string;
+  declare secondLogo: string;
+  declare badgeName: string;
+  declare index: number;
 
   static schema: ObjectSchema = {
     name: "ChallengeRealm",

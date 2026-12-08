@@ -6,6 +6,7 @@ import Realm from "realm";
 
 import i18n from "../i18n";
 import realmConfig from "../models/index";
+import TaxonRealm from "../models/TaxonRealm";
 import EnvConfig from "./envConfig";
 
 const checkForInternet = ( ): Promise<string | null> => (
@@ -127,7 +128,7 @@ const fetchNumberSpeciesSeen = ( ): Promise<number> => (
   new Promise( ( resolve ) => {
     Realm.open( realmConfig )
       .then( ( realm ) => {
-        const { length } = realm.objects( "TaxonRealm" );
+        const { length } = realm.objects( TaxonRealm );
         resolve( length );
       } ).catch( ( ) => {
         resolve( 0 );

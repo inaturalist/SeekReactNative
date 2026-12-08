@@ -8,7 +8,7 @@ import { isWithinPastYear } from "./dateHelpers";
 const updateReviews = ( realm: Realm, reviews: Realm.Results<ReviewRealm> ): void => {
   realm.write( ( ) => {
     if ( reviews.length === 0 ) {
-      realm.create( "ReviewRealm", {
+      realm.create( ReviewRealm, {
         date: new Date(),
         timesSeen: 1,
       } );

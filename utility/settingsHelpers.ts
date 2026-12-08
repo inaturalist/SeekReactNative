@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import Realm from "realm";
 
 import realmConfig from "../models/index";
+import UserSettingsRealm from "../models/UserSettingsRealm";
 import { setDeviceLanguageOrFallback } from "./languageHelpers";
 
 const getScientificNames = async ( ): Promise<boolean> => {
@@ -64,11 +65,11 @@ const setupUserSettings = async ( ) => {
     const scientificNames = await getScientificNames( );
 
     realm.write( ( ) => {
-      if ( realm.objects( "UserSettingsRealm" ).length > 0 ) {
+      if ( realm.objects( UserSettingsRealm ).length > 0 ) {
         // don't overwrite user settings during setup
         return;
       }
-      realm.create( "UserSettingsRealm", {
+      realm.create( UserSettingsRealm, {
         autoCapture,
         localSeasonality,
         scientificNames,
@@ -79,9 +80,12 @@ const setupUserSettings = async ( ) => {
   }
 };
 
-const updateUserSetting = async ( key: string, value: boolean ): Promise<boolean | undefined> => {
+const updateUserSetting = async (
+  key: "autoCapture" | "localSeasonality" | "scientificNames",
+  value: boolean,
+): Promise<boolean | undefined> => {
   const realm = await Realm.open( realmConfig );
-  const userSettings = realm.objects( "UserSettingsRealm" );
+  const userSettings = realm.objects( UserSettingsRealm );
 
   try {
     realm.write( ( ) => {

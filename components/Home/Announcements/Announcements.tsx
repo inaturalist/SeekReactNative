@@ -7,11 +7,12 @@ import makeWebshell, {
 } from "@formidable-webview/webshell";
 import { useNetInfo } from "@react-native-community/netinfo";
 import { useNavigation } from "@react-navigation/native";
-import inatjs from "inaturalistjs";
 import React, { useCallback, useEffect } from "react";
 import { View } from "react-native";
 import { WebView } from "react-native-webview";
 
+import { dismissAnnouncement, searchAnnouncements } from "../../../api/announcements";
+import type { ApiAnnouncement } from "../../../api/types";
 import i18n from "../../../i18n";
 import { textStyles, viewStyles } from "../../../styles/home/announcements";
 import { baseTextStyles } from "../../../styles/textStyles";
@@ -42,16 +43,8 @@ const AutoheightWebView = ( webshellProps: React.ComponentProps<typeof Webshell>
 };
 
 
-interface Announcement {
-  id: number;
-  body: string;
-  dismissible: boolean;
-  start: string;
-  placement: string;
-}
-
 const Announcements = ( ) => {
-  const [announcements, setAnnouncements] = React.useState<Announcement[] | undefined>( undefined );
+  const [announcements, setAnnouncements] = React.useState<ApiAnnouncement[] | undefined>( undefined );
 
   const netInfo = useNetInfo();
   const { isConnected } = netInfo;
@@ -73,10 +66,10 @@ const Announcements = ( ) => {
     };
     const accessToken = await fetchAccessToken();
     const apiToken = await fetchJSONWebToken( accessToken );
+    if ( typeof apiToken !== "string" ) { return; }
     const options = { api_token: apiToken };
-    inatjs.announcements
-      .search( params, options )
-      .then( ( { results }: { results: Announcement[] } ) => {
+    searchAnnouncements( params, options )
+      .then( ( { results } ) => {
         // TODO: .then also returns total_results; if > results, should we paginate and get more?
         // Array of { id, body, dismissible }
         const homeAnnouncements = results
@@ -118,9 +111,9 @@ const Announcements = ( ) => {
   const dismiss = async ( ) => {
     const accessToken = await fetchAccessToken();
     const apiToken = await fetchJSONWebToken( accessToken );
+    if ( typeof apiToken !== "string" ) { return; }
     const options = { api_token: apiToken };
-    inatjs.announcements
-      .dismiss( { id }, options )
+    dismissAnnouncement( { id }, options )
       .then( ( ) => {
         // Optimistically remove the announcement from the list in state
         const newAnnouncements = announcements.filter( ( a ) => a.id !== id );

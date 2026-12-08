@@ -1,4 +1,5 @@
-import inatjs from "inaturalistjs";
+import { fetchObservationsHistogram } from "../api/observations";
+import type { ApiHistogramResponse, ApiObservationsHistogramParams } from "../api/types";
 
 interface HistogramDataPoint {
   month: number;
@@ -10,7 +11,7 @@ interface Region {
   longitude: number;
 }
 
-const createHistogramChartData = ( results: { month_of_year: Record<number, number> } ): HistogramDataPoint[] => {
+const createHistogramChartData = ( results: ApiHistogramResponse["results"] ): HistogramDataPoint[] => {
   const countsByMonth = results.month_of_year;
   const months = Array.from( { length: 12 }, ( v, i ) => i + 1 );
 
@@ -19,17 +20,8 @@ const createHistogramChartData = ( results: { month_of_year: Record<number, numb
   } );
 };
 
-interface HistogramParams {
-  date_field: string;
-  interval: string;
-  taxon_id: number;
-  lat?: number;
-  lng?: number;
-  radius?: number;
-}
-
 const fetchHistogram = async ( id: number, region?: Region ): Promise<HistogramDataPoint[]> => {
-  const params: HistogramParams = {
+  const params: ApiObservationsHistogramParams = {
     date_field: "observed",
     interval: "month_of_year",
     taxon_id: id,
@@ -42,7 +34,7 @@ const fetchHistogram = async ( id: number, region?: Region ): Promise<HistogramD
   }
 
   try {
-    const { results } = await inatjs.observations.histogram( params );
+    const { results } = await fetchObservationsHistogram( params );
     return createHistogramChartData( results );
   } catch ( _e ) {
     return [];

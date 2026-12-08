@@ -1,7 +1,7 @@
-import inatjs from "inaturalistjs";
 import type { PropsWithChildren } from "react";
 import React, { useCallback, useState } from "react";
 
+import { fetchTaxon } from "../../api/taxa";
 import { fetchSpeciesSeenDate } from "../../utility/dateHelpers";
 import { iconicTaxaIds } from "../../utility/dictionaries/taxonomyDicts";
 import { createLocationAlert } from "../../utility/locationHelpers";
@@ -81,8 +81,8 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
     // probably should break this into a helper function to use in other places
     // like species nearby fetches for better offline experience
     const fetchWithTimeout = ( timeout: number ) => Promise.race( [
-      inatjs.taxa.fetch( id ),
-      new Promise( ( _, reject ) =>
+      fetchTaxon( id ),
+      new Promise<never>( ( _, reject ) =>
           setTimeout( ( ) => reject( new Error( "timeout" ) ), timeout )
         ),
     ] );
@@ -96,7 +96,7 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
       // started with 500 which was apparently too slow, now 5 seconds
       const { results } = await fetchWithTimeout( 5000 );
       const taxa = results[0];
-      return taxa.default_photo.medium_url;
+      return taxa.default_photo?.medium_url;
     } catch ( _e ) {
       return null;
     }

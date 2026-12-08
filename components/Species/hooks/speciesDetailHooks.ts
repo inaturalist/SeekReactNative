@@ -1,7 +1,7 @@
-import inatjs from "inaturalistjs";
 import { useEffect, useState } from "react";
 import Realm from "realm";
 
+import { fetchTaxon } from "../../../api/taxa";
 import i18n from "../../../i18n";
 import realmConfig from "../../../models";
 import ObservationRealm from "../../../models/ObservationRealm";
@@ -60,7 +60,7 @@ interface TaxonDetails {
   taxon: {
     id: number;
     scientificName: string;
-    iconicTaxonId: number;
+    iconicTaxonId: number | null;
   };
   photos: Photo[];
   details: {
@@ -82,14 +82,14 @@ const useTaxonDetails = ( id: number ) => {
       const localeParams = { locale: i18n.locale };
 
       try {
-        const response = await inatjs.taxa.fetch( id, localeParams );
+        const response = await fetchTaxon( id, localeParams );
         const taxa = response.results[0];
         const scientificName = taxa.name;
         const conservationStatus = taxa.taxon_photos[0]?.taxon.conservation_status;
 
         const taxonPhotos = taxa.taxon_photos
-          .map( ( p: { photo: Photo } ) => p.photo )
-          .filter( ( p: Photo ) => p.medium_url );
+          .map( ( p ) => p.photo )
+          .filter( ( p ) => p.medium_url );
 
         setTaxonDetails( {
           taxon: {

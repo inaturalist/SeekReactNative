@@ -1,28 +1,18 @@
-import inatjs from "inaturalistjs";
 import { useEffect, useState } from "react";
 
+import { autocompleteTaxa } from "../../../api/taxa";
 import i18n from "../../../i18n";
 import { capitalizeNames } from "../../../utility/helpers";
 import type { Coords} from "../../../utility/locationHelpers";
 import { fetchUserLocation } from "../../../utility/locationHelpers";
 import type { Suggestion } from "../types";
 
-// A taxon as returned by the iNaturalist API taxa autocomplete
-interface TaxonResult {
-  defaultPhoto?: {
-    medium_url?: string;
-  };
-  iconic_taxon_id?: number;
-  id?: number;
-  name?: string;
-  preferred_common_name?: string;
-}
-
 const useSearchSpecies = ( speciesName: string | null ) => {
   const [suggestions, setSuggestions] = useState<Suggestion[]>( [] );
 
   useEffect( ( ) => {
     const searchForSpecies = ( ) => {
+      if ( !speciesName ) { return; }
       const params = {
         q: speciesName,
         per_page: 5,
@@ -30,7 +20,7 @@ const useSearchSpecies = ( speciesName: string | null ) => {
         locale: i18n.locale,
       };
 
-      inatjs.taxa.autocomplete( params ).then( ( { results }: { results: TaxonResult[] } ) => {
+      autocompleteTaxa( params ).then( ( { results } ) => {
         if ( results.length === 0 ) { return; }
 
         const newSuggestions: Suggestion[] = results.map( ( s ) => {

@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import inatjs from "inaturalistjs";
 
+import { fetchUserMe } from "../api/users";
 import type { INatProfile } from "../components/Providers/UserLoginProvider";
 import { fetchJSONWebToken } from "./tokenHelpers";
 
@@ -58,8 +58,9 @@ const formatError = ( error: string ): string => {
 const fetchUserProfile = async ( login: string ): Promise<INatProfile | null> => {
   try {
     const apiToken = await fetchJSONWebToken( login );
+    if ( typeof apiToken !== "string" ) { return null; }
     const options = { api_token: apiToken };
-    const { results } = await inatjs.users.me( options );
+    const { results } = await fetchUserMe( options );
     return results[0];
   } catch ( _e ) {
     return null;

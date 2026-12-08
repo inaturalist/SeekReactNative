@@ -1,4 +1,3 @@
-import inatjs from "inaturalistjs";
 import React, { useEffect, useState } from "react";
 import {
   Alert,
@@ -6,6 +5,7 @@ import {
   View,
 } from "react-native";
 
+import { searchObservations } from "../../../api/observations";
 import i18n from "../../../i18n";
 import { textStyles, viewStyles } from "../../../styles/species/speciesStats";
 import { baseTextStyles } from "../../../styles/textStyles";
@@ -46,7 +46,7 @@ const SpeciesStats = ( { loading, stats, region, id, seenDate }: Props ) => {
         taxon_id: id,
       };
 
-      inatjs.observations.search( params ).then( ( { results }: { results: { taxon?: Record<string, boolean | undefined> }[] } ) => {
+      searchObservations( params ).then( ( { results } ) => {
         if ( results.length > 0 ) {
           const taxonStats = results[0].taxon;
           if ( taxonStats ) {

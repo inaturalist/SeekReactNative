@@ -1,7 +1,7 @@
 import { useNetInfo } from "@react-native-community/netinfo";
-import inatjs from "inaturalistjs";
 import { useEffect, useState } from "react";
 
+import { searchObservations } from "../../../api/observations";
 import i18n from "../../../i18n";
 import { capitalizeNames, shuffleList } from "../../../utility/helpers";
 import { localizeAttributions } from "../../../utility/photoHelpers";
@@ -10,18 +10,6 @@ interface ProjectPhoto {
   photoUrl: string;
   commonName: string | undefined;
   attribution: string;
-}
-
-interface ObservationTaxon {
-  preferred_common_name?: string;
-  iconic_taxon_name: string;
-  defaultPhoto?: {
-    medium_url: string;
-    attribution: string;
-    license_code: string;
-    // some original dimensions can be null
-    original_dimensions: { width: number; height: number } | null;
-  };
 }
 
 const useFetchPhotos = ( ): ProjectPhoto[] => {
@@ -44,8 +32,8 @@ const useFetchPhotos = ( ): ProjectPhoto[] => {
         locale: i18n.locale,
       };
 
-      inatjs.observations.search( params ).then( ( { results }: { results: { taxon: ObservationTaxon }[] } ) => {
-        const taxa = results.map( ( r ) => r.taxon );
+      searchObservations( params ).then( ( { results } ) => {
+        const taxa = results.flatMap( ( r ) => r.taxon ?? [] );
 
         const projectPhotos: ProjectPhoto[] = [];
 

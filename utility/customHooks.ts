@@ -1,12 +1,12 @@
 import NetInfo from "@react-native-community/netinfo";
 import type { NavigationProp, ParamListBase } from "@react-navigation/native";
-import inatjs from "inaturalistjs";
 import type { RefObject } from "react";
 import { useCallback, useEffect, useState } from "react";
 import type { AppStateStatus, ScrollView } from "react-native";
 import { AppState, Platform } from "react-native";
 import Realm from "realm";
 
+import { searchObservations } from "../api/observations";
 import i18n from "../i18n";
 import realmConfig from "../models";
 import LoginRealm from "../models/LoginRealm";
@@ -202,15 +202,15 @@ const useUploadedObservationCount = ( {
       if ( year ) {
         params.year = year;
       }
-      const response = await inatjs.observations.search( params );
+      const response = await searchObservations( params );
 
-      let count = response.total_results;
+      let count: number | undefined = response.total_results;
       if ( !year ) {
         count = await updateSavedLogin( count );
       }
 
       if ( isCurrent ) {
-        setObservationCount( count );
+        setObservationCount( count ?? null );
       }
     };
 

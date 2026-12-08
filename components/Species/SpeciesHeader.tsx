@@ -32,7 +32,7 @@ interface Props {
   }[];
   readonly taxon: {
     scientificName: string;
-    iconicTaxonId: number;
+    iconicTaxonId: number | null;
   } | null;
   readonly id: number;
   readonly selectedText: boolean;

@@ -1,7 +1,10 @@
-import inatjs, { FileUpload } from "inaturalistjs";
+import { FileUpload } from "inaturalistjs";
 import Realm from "realm";
 import * as createUUID from "uuid";
 
+import { createObservationPhoto } from "../api/observationPhotos";
+import { createObservation } from "../api/observations";
+import { fetchTaxon } from "../api/taxa";
 import type { EditedObservation } from "../components/PostToiNat/types";
 import i18n from "../i18n";
 import realmConfig from "../models/index";
@@ -81,7 +84,7 @@ const appendPhotoToObservation = async (
   const options = { api_token: token };
 
   try {
-    await inatjs.observation_photos.create( photoParams, options );
+    await createObservationPhoto( photoParams, options );
     return true;
   } catch ( e ) {
     const message = errorMessage( e );
@@ -145,8 +148,9 @@ const saveObservationId = async ( id: number, photo: UploadPhotoRealm ): Promise
 };
 
 const checkInactiveTaxonIds = async ( id: number | null ): Promise<number | null> => {
+  if ( id === null ) { return id; }
   try {
-    const { results } = await inatjs.taxa.fetch( id );
+    const { results } = await fetchTaxon( id );
     const isActive = results[0].is_active;
     const synonymousTaxonIds = results[0].current_synonymous_taxon_ids;
     const ancestorIds = results[0].ancestor_ids;
@@ -154,7 +158,7 @@ const checkInactiveTaxonIds = async ( id: number | null ): Promise<number | null
     if ( isActive ) { return id; }
 
     // if taxon replaced by 1 taxon, swap in the new taxon id
-    if ( synonymousTaxonIds.length === 1 ) {
+    if ( synonymousTaxonIds?.length === 1 ) {
       return synonymousTaxonIds[0];
     } else {
       // if no longer active or taxon replaced by 2 taxa, roll up to nearest common ancestor
@@ -204,7 +208,7 @@ const uploadObservation = async (
 
   try {
     if ( !observation.photo.id ) {
-      const response = await inatjs.observations.create( params, options );
+      const response = await createObservation( params, options );
       const { id } = response[0];
       logger.debug( `id: ${id}` );
 

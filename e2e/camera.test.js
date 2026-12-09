@@ -3,6 +3,8 @@ import { by, device, element, expect, waitFor } from "detox";
 const TIMEOUT = 15_000;
 // After the shutter tap the real example model runs on the photo, which takes ~16s on CI simulators
 const PREDICTION_TIMEOUT = 60_000;
+// The full flow takes ~100-125s on CI simulators, over Jest's default 120s from e2e/jest.config.js
+const TEST_TIMEOUT = 300_000;
 
 const openMenuItem = async ( item ) => {
   await element( by.label( "Open menu" ) ).tap();
@@ -118,5 +120,5 @@ describe( "Camera test", () => {
     // After the photo: a species badge is earned
     await openMenuItem( "achievements" );
     await waitFor( element( by.id( "species-badge-earned" ) ).atIndex( 0 ) ).toExist().withTimeout( TIMEOUT );
-  } );
+  }, TEST_TIMEOUT );
 } );

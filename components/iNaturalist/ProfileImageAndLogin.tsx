@@ -13,8 +13,9 @@ import { useUser } from "../Providers/UserLoginProvider";
 import StyledText from "../UIComponents/StyledText";
 
 interface Props {
-  count?: number;
-  reload: ( ) => void;
+  count?: number | null;
+  // only called from the stats screen's offline state, so Home omits it
+  reload?: ( ) => void;
 }
 
 const ProfileImageAndLogin = ( { count, reload }: Props ) => {
@@ -26,10 +27,10 @@ const ProfileImageAndLogin = ( { count, reload }: Props ) => {
   const home = "Home";
   const isHomeScreen = name === home;
 
-  const username = "@" + userProfile.login;
+  const username = "@" + ( userProfile?.login ?? "" );
 
   const handlePress = () => {
-    reload( );
+    reload?.( );
   };
 
   if ( !isHomeScreen && ( !isConnected || count === null ) ) {
@@ -56,11 +57,11 @@ const ProfileImageAndLogin = ( { count, reload }: Props ) => {
       <View>
         <Image
           source={
-            userProfile.icon ? { uri: userProfile.icon } : icons.noProfilePhoto
+            userProfile?.icon ? { uri: userProfile.icon } : icons.noProfilePhoto
           }
           style={imageStyles.profileIcon}
         />
-        {userProfile.icon && (
+        {userProfile?.icon && (
           <Image source={logos.iNatBadge} style={imageStyles.iNatBadge} />
         )}
       </View>
@@ -87,7 +88,7 @@ const ProfileImageAndLogin = ( { count, reload }: Props ) => {
           <StyledText
             style={[baseTextStyles.body, !isHomeScreen && textStyles.whiteText]}
           >
-            {i18n.t( "about_inat.x_observations_posted_to_inat", { count } )}
+            {i18n.t( "about_inat.x_observations_posted_to_inat", { count: count ?? undefined } )}
           </StyledText>
         )}
       </View>

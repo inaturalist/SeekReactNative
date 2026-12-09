@@ -38,8 +38,9 @@ jest.mock( "../../../utility/logManagementHelpers", () => ( {
 } ) );
 
 import ImageResizer from "@bam.tech/react-native-image-resizer";
+import Realm from "realm";
 
-import { resizeImage } from "../../../utility/photoHelpers";
+import { replacePhoto, resizeImage } from "../../../utility/photoHelpers";
 
 describe( "resizeImage", () => {
   beforeEach( () => {
@@ -74,5 +75,27 @@ describe( "resizeImage", () => {
     await resizeImage( uri, 2048 );
 
     expect( ImageResizer.createResizedImage.mock.calls[0][0] ).toBe( uri );
+  } );
+} );
+
+describe( "replacePhoto", () => {
+  it( "updates the location of the edited observation", async () => {
+    const observation = {
+      latitude: 1,
+      longitude: 2,
+      taxon: { defaultPhoto: { backupUri: null, mediumUrl: null, lastUpdated: null } },
+    };
+    const realm = {
+      write: ( callback ) => callback(),
+      objects: () => ( { filtered: () => [observation] } ),
+    };
+    Realm.open.mockResolvedValue( realm );
+
+    await replacePhoto( 1, { uri: "file:///new.jpg", latitude: 10, longitude: 20 } );
+    await new Promise( setImmediate );
+
+    expect( observation.latitude ).toBe( 10 );
+    expect( observation.longitude ).toBe( 20 );
+    expect( observation.taxon.defaultPhoto.mediumUrl ).toBe( "file:///new.jpg" );
   } );
 } );

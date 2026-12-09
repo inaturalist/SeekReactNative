@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import realmConfig from "../../models";
+import UserSettingsRealm from "../../models/UserSettingsRealm";
 
 const useFetchUserSettings = ( ) => {
   const [settings, setSettings] = useState<{
@@ -15,7 +16,7 @@ const useFetchUserSettings = ( ) => {
 
     const fetchUserSettings = async ( ) => {
       const realm = await Realm.open( realmConfig );
-      const userSettings = realm.objects( "UserSettingsRealm" );
+      const userSettings = realm.objects( UserSettingsRealm );
       if ( isCurrent ) {
         setSettings( userSettings[0] );
       }

@@ -1,4 +1,4 @@
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import React, {
   useCallback,
   useEffect,
@@ -65,15 +65,12 @@ function reducer( state: State, action: Action ) {
   }
 }
 
-const SpeciesDetail = ( ) => {
+const SpeciesDetailContent = ( { id }: { readonly id: number } ) => {
   const internet = useInternetStatus( );
-  const { id } = useSpeciesDetail( );
   const { isLandscape, width } = useAppOrientation( );
   const columnWidth = width / 3;
   const scrollView = useRef<ScrollView>( null );
   const navigation = useNavigation<DrawerStackScreenProps<"Species">["navigation"]>( );
-  // not actually using params at the moment
-  const { params } = useRoute<DrawerStackScreenProps<"Species">["route"]>( );
   const commonName = useCommonName( id );
   const taxonDetails = useTaxonDetails( id );
 
@@ -81,9 +78,8 @@ const SpeciesDetail = ( ) => {
   const loading = fetchedTaxonID !== id;
 
   const photos = taxonDetails ? taxonDetails.photos : [];
-  const taxon = taxonDetails && taxonDetails.taxon;
-  const details = taxonDetails && taxonDetails.details;
-  const scientificName = taxon && taxon.scientificName;
+  const taxon = taxonDetails ? taxonDetails.taxon : null;
+  const scientificName = taxon?.scientificName;
 
 
   const [state, dispatch] = useReducer( reducer, {
@@ -136,27 +132,23 @@ const SpeciesDetail = ( ) => {
     return unsubscribe;
   }, [navigation, resetScreen] );
 
-  const predictions = params ? params.image : null;
-
   const renderOnlineOrOfflineContent = ( ) => {
     if ( error ) {
       return (
         <OfflineSpeciesContainer
           checkForInternet={checkInternetConnection}
-          details={details}
+          details={taxonDetails?.details}
           id={id}
-          predictions={predictions}
         />
       );
     }
-    if ( taxon && Object.keys( taxon ).length > 0 && !error ) {
+    if ( taxonDetails ) {
       return (
         <OnlineSpeciesContainer
           loading={loading}
-          details={details}
-          scientificName={scientificName}
+          details={taxonDetails.details}
+          scientificName={taxonDetails.taxon.scientificName}
           id={id}
-          predictions={predictions}
         />
       );
     }
@@ -196,7 +188,7 @@ const SpeciesDetail = ( ) => {
         >
           <IconicTaxaName
             loading={loading}
-            iconicTaxonId={taxon && taxon.iconicTaxonId}
+            iconicTaxonId={taxon ? taxon.iconicTaxonId : null}
           />
           <SpeciesName
             loading={loading}
@@ -216,6 +208,12 @@ const SpeciesDetail = ( ) => {
   ) : (
     <ScrollNoHeader>{renderPortraitMode()}</ScrollNoHeader>
   );
+};
+
+const SpeciesDetail = ( ) => {
+  const { id } = useSpeciesDetail( );
+  // every link to this screen sets the id first
+  return id === null ? null : <SpeciesDetailContent id={id} />;
 };
 
 export default SpeciesDetail;

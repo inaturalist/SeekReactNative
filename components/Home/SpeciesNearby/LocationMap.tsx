@@ -30,6 +30,9 @@ const LocationMap = ( {
   returnToUserLocation,
   posting = false,
 }: Props ) => {
+  const { latitude, longitude } = region;
+  // latitude 0 has always counted as "no location yet"
+  const hasCoords = !!latitude && longitude !== null;
   const onUserLocationPressed = async ( ) => {
     const granted = await checkLocationPermissionGranted();
     if ( !granted ) {
@@ -53,11 +56,11 @@ const LocationMap = ( {
   };
   return (
     <View style={viewStyles.container}>
-      {region.latitude ? (
+      {hasCoords ? (
         <MapView
           onRegionChangeComplete={onRegionChange}
           provider={PROVIDER_DEFAULT}
-          region={region} // need region instead of initial region for return to user location
+          region={{ ...region, latitude, longitude }} // need region instead of initial region for return to user location
           style={viewStyles.map}
         />
       ) : (
@@ -70,7 +73,7 @@ const LocationMap = ( {
       <View pointerEvents="none" style={viewStyles.pinFixed}>
         {posting
           ? <Image source={postingIcons.crosshair} />
-          : region.latitude ? <Image source={icons.locationPin} style={imageStyles.markerPin} /> : null}
+          : hasCoords ? <Image source={icons.locationPin} style={imageStyles.markerPin} /> : null}
       </View>
       <TouchableOpacity
         accessibilityLabel={i18n.t( "accessibility.user_location" )}

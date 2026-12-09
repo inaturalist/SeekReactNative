@@ -32,7 +32,7 @@ const HomeScreen = ( ) => {
   const closeModal = ( ) => setModal( false );
   const closeCard = useCallback( ( ) => setShowUploadCard( false ), [] );
 
-  const updateSuccessfulUploads = num => setSuccessfulUploads( num );
+  const updateSuccessfulUploads = ( num: number ) => setSuccessfulUploads( num );
 
   useEffect( ( ) => {
     const checkForFirstLaunch = async ( ) => {

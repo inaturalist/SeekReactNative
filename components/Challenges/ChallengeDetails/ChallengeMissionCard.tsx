@@ -3,19 +3,18 @@ import { Image, View } from "react-native";
 
 import icons from "../../../assets/icons";
 import i18n from "../../../i18n";
+import type { ChallengePOJO } from "../../../models/ChallengeRealm";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/challenges/challengeMission";
 import { baseTextStyles } from "../../../styles/textStyles";
 import missionsDict from "../../../utility/dictionaries/missionsDict";
 import GreenText from "../../UIComponents/GreenText";
 import PercentCircle from "../../UIComponents/PercentCircle";
 import StyledText from "../../UIComponents/StyledText";
+import type { Mission } from "../hooks/challengeHooks";
 import { useFetchMissions } from "../hooks/challengeHooks";
 
 interface Props {
-  challenge: {
-    index: number;
-    percentComplete: number;
-  };
+  challenge: ChallengePOJO;
 }
 
 const ChallengeMissionCard = ( { challenge }: Props ) => {
@@ -24,7 +23,7 @@ const ChallengeMissionCard = ( { challenge }: Props ) => {
   const { index, percentComplete } = challenge;
   const missionDetails = Object.keys( missionsDict[index] ).map( mission => missionsDict[index][mission] );
 
-  const formatLongMissionText = ( item, missionIndex ) => {
+  const formatLongMissionText = ( item: Mission, missionIndex: number ) => {
     const text = i18n.t( item.mission );
     let missionNoSubBullets = null;
     let header = "";

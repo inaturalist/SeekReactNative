@@ -1,3 +1,4 @@
+import type { NavigationProp, ParamListBase } from "@react-navigation/native";
 import { CommonActions } from "@react-navigation/native";
 import { DeviceEventEmitter, Platform } from "react-native";
 import QuickActions from "react-native-quick-actions";
@@ -30,7 +31,7 @@ const checkForHotStarts = ( navToCamera: ( ) => void ): void => {
   } );
 };
 
-const checkForColdStarts = async ( navToCamera: ( ) => void, resetRouter: ( string ) => void ): Promise<void> => {
+const checkForColdStarts = async ( navToCamera: ( ) => void, resetRouter: ( name: "Drawer" ) => void ): Promise<void> => {
   // this addresses cold starts (i.e. before the app launches)
   try {
     // TODO: when starting the app with the Android Hermes Debugger in VS code the app always throws an exception here, check if that is something happening in production
@@ -46,11 +47,7 @@ const checkForColdStarts = async ( navToCamera: ( ) => void, resetRouter: ( stri
   }
 };
 
-interface Navigation {
-  dispatch: object;
-}
-
-const resetRouter = ( navigation: Navigation ): any => navigation.dispatch(
+const resetRouter = ( navigation: Pick<NavigationProp<ParamListBase>, "dispatch"> ): void => navigation.dispatch(
   CommonActions.reset( {
     index: 1,
     routes: [{ name: "Drawer" }],

@@ -9,6 +9,7 @@ import {
 import badges from "../../../assets/badges";
 import icons from "../../../assets/icons";
 import i18n from "../../../i18n";
+import type { ChallengePOJO } from "../../../models/ChallengeRealm";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/challenges/challengeProgress";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { startChallenge } from "../../../utility/challengeHelpers";
@@ -19,15 +20,7 @@ import PercentCircle from "../../UIComponents/PercentCircle";
 import StyledText from "../../UIComponents/StyledText";
 
 interface Props {
-  readonly challenge: {
-    name: string;
-    availableDate: Date;
-    percentComplete: number;
-    startedDate: Date;
-    index: number;
-    earnedIconName: string;
-    sponsorName: string;
-  };
+  readonly challenge: ChallengePOJO;
 }
 
 const ChallengeProgressCard = ( { challenge }: Props ) => {
@@ -46,7 +39,7 @@ const ChallengeProgressCard = ( { challenge }: Props ) => {
   let leftIcon;
 
   if ( startedDate && percentComplete === 100 ) {
-    leftIcon = badges[earnedIconName];
+    leftIcon = badges[earnedIconName ?? ""];
   } else {
     leftIcon = badges.badge_empty;
   }
@@ -92,7 +85,7 @@ const ChallengeProgressCard = ( { challenge }: Props ) => {
         <StyledText style={[baseTextStyles.regular, textStyles.messageText]}>
           {challenge.sponsorName}
           {" - "}
-          {formatMonthYear( availableDate )}
+          {availableDate && formatMonthYear( availableDate )}
         </StyledText>
       </View>
       <View style={viewStyles.startButton}>

@@ -14,7 +14,7 @@ import StyledText from "../../UIComponents/StyledText";
 interface Props {
   readonly openLocationPicker: ( ) => void;
   readonly disabled: boolean;
-  readonly location: string;
+  readonly location: string | null;
 }
 
 const LocationPickerButton = ( {

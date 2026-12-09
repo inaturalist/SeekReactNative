@@ -6,21 +6,18 @@ import { colors } from "../../styles/global";
 import { textStyles, viewStyles } from "../../styles/modals/flagModal";
 import { baseTextStyles } from "../../styles/textStyles";
 import { removeFromCollection } from "../../utility/observationHelpers";
+import type { MatchTaxon } from "../Providers/ObservationProvider";
 import { useObservation } from "../Providers/ObservationProvider";
 import Button from "../UIComponents/Buttons/Button";
 import ModalWithGradient from "../UIComponents/Modals/ModalWithGradient";
 import StyledText from "../UIComponents/StyledText";
 
 interface Props {
-  taxon: {
-    scientificName: string;
-    taxaId: number;
-    speciesSeenImage: string | null;
-  };
+  taxon: MatchTaxon | undefined;
   closeModal: ( misidentified: boolean ) => void;
-  seenDate: string | null;
+  seenDate: string | null | undefined;
   scientificNames: boolean;
-  commonName: string | null;
+  commonName: string | null | undefined;
 }
 
 const FlagModal = ( {
@@ -39,12 +36,10 @@ const FlagModal = ( {
   const showScientificName = !commonName || scientificNames;
 
   const handlePress = () => {
-    if ( seenDate ) {
-      closeModal( true );
-    } else {
+    if ( !seenDate && taxaId !== undefined ) {
       removeFromCollection( taxaId );
-      closeModal( true );
     }
+    closeModal( true );
   };
 
   return (

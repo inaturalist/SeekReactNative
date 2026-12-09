@@ -3,42 +3,18 @@ import { FlatList } from "react-native";
 
 import styles from "../../../styles/uiComponents/speciesNearby/speciesNearbyList";
 import EmptyList from "./EmptyList";
+import type { ImageCellTaxon } from "./SpeciesImageCell";
 import SpeciesImageCell from "./SpeciesImageCell";
+import type { ObservedTaxon } from "./SpeciesObservedCell";
 import SpeciesObservedCell from "./SpeciesObservedCell";
 
-interface Taxon {
-  taxon: {
-    id: number;
-    name: string;
-    iconicTaxonId: number;
-  };
-  id: number;
-  name: string;
-  iconic_taxon_id: number;
-  default_photo: {
-    medium_url: string;
-    license_code: string;
-  };
-  taxonPhotos: {
-    photo: {
-      medium_url: string;
-      license_code: string;
-    };
-  }[];
-  taxon_photos: {
-    photo: {
-      medium_url: string;
-      license_code: string;
-    };
-  }[];
-}
 interface Props {
-  taxa: Taxon[];
+  taxa: ( ImageCellTaxon | ObservedTaxon )[];
   observed?: boolean;
 }
 
 const SpeciesNearbyList = ( { taxa, observed }: Props ) => {
-  const getItemLayout = useCallback( ( data: any, index: number ) => (
+  const getItemLayout = useCallback( ( data: ArrayLike<ImageCellTaxon | ObservedTaxon> | null | undefined, index: number ) => (
     // skips measurement of dynamic content for faster loading
     {
       length: ( 28 + 108 ),
@@ -47,16 +23,19 @@ const SpeciesNearbyList = ( { taxa, observed }: Props ) => {
     }
   ), [] );
 
-  const extractKey = useCallback( ( taxon: Taxon, i: number ) => observed ? `observed-${i}` : `species-${taxon.id}`, [observed] );
+  const extractKey = useCallback( ( taxon: ImageCellTaxon | ObservedTaxon, i: number ) => (
+    observed || "taxon" in taxon ? `observed-${i}` : `species-${taxon.id}`
+  ), [observed] );
 
   const renderEmptyList = useCallback( () => <EmptyList />, [] );
 
-  const renderSpecies = useCallback( ( { item }: { item: Taxon } ) => {
-    if ( observed ) {
+  const renderSpecies = useCallback( ( { item }: { item: ImageCellTaxon | ObservedTaxon } ) => {
+    // observed items are the only ones with a nested taxon
+    if ( "taxon" in item ) {
       return <SpeciesObservedCell item={item} />;
     }
     return <SpeciesImageCell item={item} />;
-  }, [observed] );
+  }, [] );
 
   return (
     <FlatList

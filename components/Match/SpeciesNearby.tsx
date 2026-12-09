@@ -6,41 +6,41 @@ import { colors } from "../../styles/global";
 import { textStyles, viewStyles } from "../../styles/match/speciesNearby";
 import { baseTextStyles } from "../../styles/textStyles";
 import { fetchSpeciesNearby } from "../../utility/apiCalls";
+import type { NearbyTaxon } from "../Providers/SpeciesNearbyProvider";
 import LoadingWheel from "../UIComponents/LoadingWheel";
 import SpeciesNearbyList from "../UIComponents/SpeciesNearby/SpeciesNearbyList";
 import TapToLoad from "../UIComponents/SpeciesNearby/TapToLoad";
 import StyledText from "../UIComponents/StyledText";
 
 interface Props {
-  readonly ancestorId: number | null | undefined;
-  readonly image: {
-    latitude: number;
-    longitude: number;
-  };
+  readonly ancestorId: number | undefined;
+  readonly latitude: number;
+  readonly longitude: number;
 }
 
-const SpeciesNearbyMatch = ( { ancestorId, image }: Props ) => {
-  const [taxa, setTaxa] = useState( [] );
+const SpeciesNearbyMatch = ( { ancestorId, latitude, longitude }: Props ) => {
+  const [taxa, setTaxa] = useState<NearbyTaxon[]>( [] );
   const [loading, setLoading] = useState( false );
   const [loaded, setLoaded] = useState( false );
 
   useEffect( ( ) => {
     const params = {
-      lat: image.latitude,
-      lng: image.longitude,
+      lat: latitude,
+      lng: longitude,
       taxon_id: ancestorId,
     };
 
     const fetchTaxa = async ( ) => {
       const results = await fetchSpeciesNearby( params );
-      setTaxa( results );
+      // results is "unknown" when the fetch failed
+      setTaxa( Array.isArray( results ) ? results : [] );
       setLoaded( true );
     };
 
     if ( loading ) {
       fetchTaxa( );
     }
-  }, [loading, image, ancestorId] );
+  }, [loading, latitude, longitude, ancestorId] );
 
   const startLoading = ( ) => setLoading( true );
 

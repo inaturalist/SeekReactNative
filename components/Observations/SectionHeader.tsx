@@ -9,6 +9,7 @@ import Realm from "realm";
 import badges from "../../assets/badges";
 import icons from "../../assets/icons";
 import i18n from "../../i18n";
+import BadgeRealm from "../../models/BadgeRealm";
 import realmConfig from "../../models/index";
 import { colors } from "../../styles/global";
 import styles from "../../styles/observations/sectionHeader";
@@ -38,7 +39,7 @@ const SectionHeader = ( { id, dataLength, open, toggleSection }: Props ) => {
 
   const fetchBadgeCount = useCallback( () => {
     Realm.open( realmConfig ).then( ( realm ) => {
-      const count = realm.objects( "BadgeRealm" )
+      const count = realm.objects( BadgeRealm )
         .filtered( `iconicTaxonId == ${id} AND earned == true` ).length;
 
       setBadgeCount( count );

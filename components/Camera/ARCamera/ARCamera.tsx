@@ -92,7 +92,7 @@ type Action = { type: ACTION.RESET_PREDICTIONS }
   | { type: ACTION.SET_PREDICTIONS; predictions: Prediction[] }
   | { type: ACTION.RESET_STATE }
   | { type: ACTION.FILTER_TAXON; taxonId: string | null; negativeFilter: boolean }
-  | { type: ACTION.ERROR; error: string; errorEvent: string };
+  | { type: ACTION.ERROR; error: string; errorEvent?: string };
 
 export type SortedPrediction = Omit<Prediction, "score" | "vision_score" | "geo_score">
 
@@ -188,7 +188,7 @@ const ARCamera = ( ) => {
           allPredictions: [],
         };
       case ACTION.ERROR:
-        return { ...prevState, error: action.error, errorEvent: action.errorEvent };
+        return { ...prevState, error: action.error, errorEvent: action.errorEvent ?? null };
       default:
         throw new Error( );
     }
@@ -237,7 +237,7 @@ const ARCamera = ( ) => {
     setVisibleToast( takePhotoOptions.flashMode === "on" ? TOAST.FLASH_OFF : TOAST.FLASH_ON );
   };
 
-  const updateError = useCallback( ( err, errEvent?: string ) => {
+  const updateError = useCallback( ( err: string, errEvent?: string ) => {
     // don't update error on first camera load
     if ( err === null && error === null ) {
       return;
@@ -269,16 +269,14 @@ const ARCamera = ( ) => {
       context: "takePhoto rankLevel",
     } ).catch( ( logError ) => logger.error( "logToApi failed:", logError ) );
     logger.debug( "fetchImageLocationOrErrorCode resolved" );
-    image.errorCode = errorCode;
-    image.arCamera = true;
-    startObservationWithImage( image, () => {
+    startObservationWithImage( { ...image, errorCode, arCamera: true }, () => {
       navigation.navigate( "Drawer", {
         screen: "Match",
       } );
     } );
   }, [startObservationWithImage, navigation, login] );
 
-  const handleCameraRollSaveError = useCallback( async ( uri: string, predictions: SortedPrediction[], e ) => {
+  const handleCameraRollSaveError = useCallback( async ( uri: string, predictions: SortedPrediction[], e: unknown ) => {
     // react-native-cameraroll does not yet have granular detail about read vs. write permissions
     // but there's a pull request for it as of March 2021
 
@@ -323,7 +321,7 @@ const ARCamera = ( ) => {
 
     // not looking at kingdom or phylum as we are currently not displaying results for those ranks
     const wantedRanks = ["species", "genus", "family", "order", "class"];
-    let wantedPredictions = predictions.filter( p => wantedRanks.includes( p.rank ) );
+    let wantedPredictions = predictions.filter( p => p.rank !== undefined && wantedRanks.includes( p.rank ) );
     const unwantedTaxa = [1044608, 1044607, 973699, 152504, 1128037];
     wantedPredictions = wantedPredictions.filter( p => !unwantedTaxa.includes( p.taxon_id ) );
 
@@ -405,14 +403,15 @@ const ARCamera = ( ) => {
       }
       callback( photoWithPredictions );
     } catch( e ) {
+      const err = e instanceof Error ? e : undefined;
       logToApi( {
         level: LogLevels.ERROR,
         context: "ARCamera.tsx",
-        message: e.message,
-        errorType: e.constructor?.name,
-        backtrace: e.stack,
+        message: err?.message ?? String( e ),
+        errorType: err?.constructor.name,
+        backtrace: err?.stack,
       } );
-      handleCaptureError( { nativeEvent: { reason: e } } );
+      handleCaptureError( { nativeEvent: { reason: String( e ) } } );
 
     }
   }, [sortedPredictions, handleCaptureError, takePhotoOptions, location, photoOutput] );

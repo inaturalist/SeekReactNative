@@ -4,6 +4,7 @@ import { Image, View } from "react-native";
 
 import logos from "../../../assets/logos";
 import i18n from "../../../i18n";
+import type { ChallengePOJO } from "../../../models/ChallengeRealm";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/challenges/challengeDetails";
 import { baseTextStyles } from "../../../styles/textStyles";
 import type { DrawerStackScreenProps } from "../../Navigation/types";
@@ -14,16 +15,7 @@ import SpeciesNearbyChallenge from "./SpeciesNearbyChallenge";
 import SpeciesObserved from "./SpeciesObserved";
 
 interface Props {
-  challenge: {
-    index: number;
-    percentComplete: number;
-    startedDate: Date;
-    description: string;
-    photographer?: string;
-    action: string;
-    logo: string;
-    secondLogo: string;
-  };
+  challenge: ChallengePOJO;
 }
 
 const ChallengeDetailsContainer = ( { challenge }: Props ) => {

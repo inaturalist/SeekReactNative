@@ -51,6 +51,8 @@ const addCameraFilesAndroid = () => {
 };
 
 const checkForModelFileIOS = () => {
+  // only undefined on Android, which never calls this
+  if ( !MainBundlePath ) { return; }
   readDir( MainBundlePath ).then( ( results ) => {
     const model = modelFiles.IOSMODEL;
     const hasModel = results.find( ( r ) => r.name === model );

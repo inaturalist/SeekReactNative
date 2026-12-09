@@ -17,7 +17,7 @@ interface Props {
   readonly about: string | null;
   readonly wikiUrl: string | null;
   readonly id: number;
-  readonly scientificName: string | null;
+  readonly scientificName: string;
 }
 
 const About = ( {

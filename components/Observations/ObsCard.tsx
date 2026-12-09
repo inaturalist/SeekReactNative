@@ -10,6 +10,8 @@ import Animated, {
 } from "react-native-reanimated";
 
 import icons from "../../assets/icons";
+import type { ObservationPOJO } from "../../models/ObservationRealm";
+import type { TaxonPOJO } from "../../models/TaxonRealm";
 import styles from "../../styles/observations/obsCard";
 import { useUserPhoto } from "../../utility/customHooks/useUserPhoto";
 import { setRoute, StoredRoutes } from "../../utility/helpers";
@@ -17,23 +19,9 @@ import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useSpeciesDetail } from "../Providers/SpeciesDetailProvider";
 import SpeciesCard from "../UIComponents/SpeciesCard";
 
-interface Taxon {
-  id: number;
-  iconicTaxonId?: number | undefined;
-  preferredCommonName?: string | undefined;
-  name: string;
-  defaultPhoto?: {
-    backupUri?: string;
-    mediumUrl?: string;
-    lastUpdated?: Date;
-  };
-}
 interface Props {
-  readonly item: {
-    taxon: Taxon;
-    photo: string;
-  };
-  readonly openModal: ( photo: { uri: string }, taxon: Taxon ) => void;
+  readonly item: ObservationPOJO;
+  readonly openModal: ( photo: { uri: string } | null, taxon: TaxonPOJO ) => void;
   readonly updateItemScrolledId: ( id: number | null ) => void;
   readonly itemScrolledId: number | null;
   readonly toAnimate: boolean;
@@ -59,7 +47,7 @@ const ObservationCard = ( {
   } ) );
 
   const { taxon } = item;
-  const { id } = taxon;
+  const id = taxon?.id;
 
   const photo = useUserPhoto( item );
 
@@ -67,7 +55,7 @@ const ObservationCard = ( {
     const scrollLeft = ( ) => {
       if ( scrollView.current ) {
         scrollView.current.scrollTo( {
-          x: 0, y: 0, duration: 300,
+          x: 0, y: 0,
         } );
       }
     };
@@ -77,16 +65,6 @@ const ObservationCard = ( {
       scrollLeft();
     }
   }, [updateItemScrolledId, id, itemScrolledId] );
-
-  const handleDeletePress = ( ) => openModal( photo, taxon );
-
-  const handleSpeciesCardPress = ( ) => {
-    setId( id );
-    setRoute( StoredRoutes.Observations );
-    navigate( "Species" );
-  };
-
-  const handleHorizontalScroll = ( ) => updateItemScrolledId( id );
 
   const animate = useCallback( ( ) => {
     translateX.set(
@@ -104,6 +82,21 @@ const ObservationCard = ( {
     }
   },[toAnimate, animate, hasAnimated, setHasAnimated] );
 
+  // the list only holds observations grouped by their taxon's iconic taxon
+  if ( !taxon ) {
+    return null;
+  }
+
+  const handleDeletePress = ( ) => openModal( photo, taxon );
+
+  const handleSpeciesCardPress = ( ) => {
+    setId( taxon.id );
+    setRoute( StoredRoutes.Observations );
+    navigate( "Species" );
+  };
+
+  const handleHorizontalScroll = ( ) => updateItemScrolledId( taxon.id );
+
   return (
     <ScrollView
       ref={scrollView}
@@ -116,7 +109,7 @@ const ObservationCard = ( {
         <SpeciesCard
           taxon={taxon}
           handlePress={handleSpeciesCardPress}
-          photo={photo}
+          photo={photo ?? undefined}
         />
         <Pressable
           onPress={handleDeletePress}

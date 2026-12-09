@@ -11,6 +11,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
+import type BadgeRealm from "../../models/BadgeRealm";
+import type ChallengeRealm from "../../models/ChallengeRealm";
 import { viewStyles } from "../../styles/toasts/badgeToast";
 import BadgeToast from "./BadgeToast";
 import ChallengeToast from "./ChallengeToast";
@@ -18,18 +20,8 @@ import ChallengeToast from "./ChallengeToast";
 const { height } = Dimensions.get( "window" );
 
 interface Props {
-  badge?: {
-    earnedDate: Date;
-    intlName: string;
-    infoText: string;
-    earnedIconName: string;
-  };
-  challenge?: {
-    startedDate: Date;
-    percentComplete: number;
-    index: number;
-    name: string;
-  };
+  badge?: BadgeRealm | null;
+  challenge?: ChallengeRealm | null;
 }
 
 const ENTRANCE_SPEED = 700;
@@ -57,7 +49,7 @@ const Toasts = ( {
       return;
     }
     const challengeIdentifier =
-      challenge.startedDate.toString() + challenge.percentComplete.toString();
+      ( challenge.startedDate?.toString() ?? "" ) + challenge.percentComplete.toString();
     if ( challengesShown.has( challengeIdentifier ) ) {
       return;
     }
@@ -79,7 +71,7 @@ const Toasts = ( {
     if ( !badge ) {
       return;
     }
-    if ( badgesShown.has( badge.earnedDate.toString() ) ) {
+    if ( badgesShown.has( badge.earnedDate?.toString() ?? "" ) ) {
       return;
     }
 
@@ -95,7 +87,7 @@ const Toasts = ( {
         ),
       ),
     );
-    setBadgesShown( new Set( badgesShown ).add( badge?.earnedDate.toString() ) );
+    setBadgesShown( new Set( badgesShown ).add( badge?.earnedDate?.toString() ?? "" ) );
     if ( challenge ) {
       setTimeout( () => {
         showChallengeToast();

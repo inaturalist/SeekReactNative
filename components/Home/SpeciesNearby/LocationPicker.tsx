@@ -122,7 +122,7 @@ const LocationPicker = ( {
         <View style={[viewStyles.row, viewStyles.inputRow]}>
           <Image source={posting.location} tintColor={colors.white} style={imageStyles.white} />
           <TextInput
-            accessibilityLabel={inputLocation}
+            accessibilityLabel={inputLocation ?? undefined}
             accessible
             autoCapitalize="words"
             onChangeText={changeText}

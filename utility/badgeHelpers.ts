@@ -1,7 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Realm from "realm";
 
+import BadgeRealm from "../models/BadgeRealm";
 import realmConfig from "../models/index";
+import TaxonRealm from "../models/TaxonRealm";
 import badgesDict from "./dictionaries/badgesDict";
 
 export interface Badge {
@@ -12,8 +14,8 @@ export interface Badge {
 }
 
 interface NewBadgeResult {
-  latestBadge: Badge | null;
-  latestLevel: Badge | null;
+  latestBadge: BadgeRealm | null;
+  latestLevel: BadgeRealm | null;
 }
 
 const createNewBadge = ( realm: Realm, badge: Badge ): void => {
@@ -40,10 +42,10 @@ const recalculateBadges = async ( ): Promise<void> => {
   const realm = await Realm.open( realmConfig );
 
   try {
-    const collectedTaxa = realm.objects( "TaxonRealm" );
+    const collectedTaxa = realm.objects( TaxonRealm );
     // it's better to loop through entire badge realm here;
     // looping through unearned badges only causes the loop not to complete when some badges are set to earned
-    const badges = realm.objects( "BadgeRealm" );
+    const badges = realm.objects( BadgeRealm );
 
     badges.forEach( ( badge: Badge ) => {
       // this fixes a bug where earned was being set to false for all badges in setupBadges code
@@ -71,8 +73,8 @@ const recalculateBadges = async ( ): Promise<void> => {
 const deleteBadges = (): void => {
   Realm.open( realmConfig )
     .then( ( realm: Realm ) => {
-      const collectedTaxa = realm.objects( "TaxonRealm" );
-      const earnedBadges = realm.objects( "BadgeRealm" ).filtered( "earned == true" );
+      const collectedTaxa = realm.objects( TaxonRealm );
+      const earnedBadges = realm.objects( BadgeRealm ).filtered( "earned == true" );
 
       earnedBadges.forEach( ( badge: Badge ) => {
         if ( !badge || badge.count === 0 ) { // check for !badge so realm doesn't catch error
@@ -102,7 +104,7 @@ const setupBadges = ( ): void => {
         const badges = badgesDict[badgeType];
 
         try {
-          realm.create( "BadgeRealm", {
+          realm.create( BadgeRealm, {
             name: badges.name,
             intlName: badges.intlName,
             iconicTaxonName: badges.iconicTaxonName || null,
@@ -131,7 +133,7 @@ const setBadgesEarned = ( badges: string ): void => {
 const checkNumberOfBadgesEarned = (): void => {
   Realm.open( realmConfig )
     .then( ( realm: Realm ) => {
-      const earnedBadges = realm.objects( "BadgeRealm" ).filtered( "earned == true AND iconicTaxonName != null" ).length;
+      const earnedBadges = realm.objects( BadgeRealm ).filtered( "earned == true AND iconicTaxonName != null" ).length;
       setBadgesEarned( earnedBadges.toString() );
       recalculateBadges();
     } ).catch( ( e ) => {
@@ -139,12 +141,13 @@ const checkNumberOfBadgesEarned = (): void => {
     } );
 };
 
-const getBadgesEarned = async (): Promise<string | null> => {
+// undefined when the count could not be read, so no new badge is shown
+const getBadgesEarned = async (): Promise<string | null | undefined> => {
   try {
     const earned = await AsyncStorage.getItem( "badgesEarned" );
     return earned;
-  } catch ( error ) {
-    return ( error );
+  } catch ( _error ) {
+    return undefined;
   }
 };
 
@@ -154,18 +157,18 @@ const checkForNewBadges = async (): Promise<NewBadgeResult> => {
   return (
     new Promise( ( resolve ) => {
       Realm.open( realmConfig ).then( ( realm: Realm ) => {
-        let latestBadge: Badge;
-        let latestLevel: Badge;
+        let latestBadge: BadgeRealm | undefined;
+        let latestLevel: BadgeRealm | undefined;
 
-        const earnedBadges = realm.objects( "BadgeRealm" ).filtered( "earned == true AND iconicTaxonName != null" );
+        const earnedBadges = realm.objects( BadgeRealm ).filtered( "earned == true AND iconicTaxonName != null" );
         const badges = earnedBadges.sorted( "earnedDate", true );
 
-        const speciesCount = realm.objects( "TaxonRealm" ).length;
-        const newestLevels = realm.objects( "BadgeRealm" )
+        const speciesCount = realm.objects( TaxonRealm ).length;
+        const newestLevels = realm.objects( BadgeRealm )
           .filtered( "earned == true AND iconicTaxonName == null" )
           .sorted( "count", true );
 
-        if ( badgesEarned < earnedBadges.length ) {
+        if ( Number( badgesEarned ) < earnedBadges.length ) {
           [latestBadge] = badges;
         }
 
@@ -187,7 +190,7 @@ const checkForNewBadges = async (): Promise<NewBadgeResult> => {
   );
 };
 
-const createBadgeSetList = ( badges: Badge[] ): number[] => {
+const createBadgeSetList = ( badges: readonly unknown[] ): number[] => {
   const numOfSets = Math.ceil( badges.length / 5 );
 
   const sets: number[] = [];

@@ -1,7 +1,14 @@
 import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
-class UploadPhotoRealm extends Realm.Object {
+class UploadPhotoRealm extends Realm.Object<UploadPhotoRealm> {
+  declare id: number | null;
+  declare uri: string;
+  declare uploadSucceeded: boolean;
+  declare uuid: string | null;
+  declare notificationShown: boolean;
+  declare uploadFailed: boolean;
+
   static schema: ObjectSchema = {
     name: "UploadPhotoRealm",
     properties: {

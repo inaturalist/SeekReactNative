@@ -1,7 +1,7 @@
 import i18n from "../i18n";
 import { colors } from "../styles/global";
 
-const renderHeaderText = ( screenType: string, rank: number ): string => {
+const renderHeaderText = ( screenType: string, rank: number | undefined ): string => {
   let headerText : string;
 
   if ( screenType === "resighted" ) {
@@ -9,7 +9,10 @@ const renderHeaderText = ( screenType: string, rank: number ): string => {
   } else if ( screenType === "newSpecies" ) {
     headerText = "results.observed_species";
   } else if ( screenType === "commonAncestor" ) {
-    if ( rank === 20 ) {
+    // unreachable: setScreenType only returns commonAncestor when rank is set
+    if ( rank === undefined ) {
+      headerText = "results.believe";
+    } else if ( rank === 20 ) {
       headerText = "results.genus";
     } else if ( rank <= 30 ) {
       headerText = "results.family";
@@ -26,7 +29,7 @@ const renderHeaderText = ( screenType: string, rank: number ): string => {
   return i18n.t( headerText ).toLocaleUpperCase();
 };
 
-const renderText = ( screenType: string, seenDate: string | null | undefined, image: { latitude: number } ): string => {
+const renderText = ( screenType: string, seenDate: string | null | undefined, image: { latitude?: number | null } ): string => {
   let text: string;
 
   if ( screenType === "resighted" ) {
@@ -60,7 +63,7 @@ const setGradients = ( screenType: string ): { gradientDark: string; gradientLig
   return { gradientDark, gradientLight };
 };
 
-const setScreenType = ( taxon: { taxaId: number; rank: number }, seenDate: string | null | undefined ): string => {
+const setScreenType = ( taxon: { taxaId: number; rank?: number } | undefined, seenDate: string | null | undefined ): string => {
   if ( !taxon ) { return "unidentified"; }
 
   const { taxaId, rank } = taxon;

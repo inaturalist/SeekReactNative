@@ -12,11 +12,11 @@ const handleLog = ( event: LogMessage ): void => {
   }
 };
 
-const showCameraSaveFailureAlert = async ( e: any, uri: string ): Promise<void> => {
+const showCameraSaveFailureAlert = async ( e: unknown, uri: string ): Promise<void> => {
   const size = await checkPhotoSize( uri );
   Alert.alert(
     i18n.t( "social.error_title" ),
-    `${i18n.t( "camera.error_save" )} ${e}. \nPhoto size is: ${size}`
+    `${i18n.t( "camera.error_save" )} ${String( e )}. \nPhoto size is: ${size}`
   );
 };
 

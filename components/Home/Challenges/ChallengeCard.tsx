@@ -4,6 +4,7 @@ import { ImageBackground, TouchableOpacity, View } from "react-native";
 
 import backgrounds from "../../../assets/backgrounds";
 import i18n from "../../../i18n";
+import type { ChallengePOJO } from "../../../models/ChallengeRealm";
 import { colors } from "../../../styles/global";
 import { textStyles, viewStyles } from "../../../styles/home/challenges";
 import { baseTextStyles } from "../../../styles/textStyles";
@@ -24,25 +25,25 @@ const ChallengeCard = ( ) => {
 
   const navToChallenges = ( ) => navigate( "Challenges" );
 
-  const renderLatestChallenge = ( ) => {
+  const renderLatestChallenge = ( latestChallenge: ChallengePOJO ) => {
     const navToChallengeDetails = ( ) => {
-      setIndex( challenge.index );
+      setIndex( latestChallenge.index );
       navigate( "ChallengeDetails" );
     };
 
-    const buttonText = challenge.startedDate
+    const buttonText = latestChallenge.startedDate
     ? "challenges_card.continue_challenge"
     : "challenges_card.take_challenge";
 
     return (
       <ImageBackground
-        source={backgrounds[challenge.backgroundName]}
+        source={backgrounds[latestChallenge.backgroundName ?? ""]}
         style={viewStyles.challengeContainer}
       >
         <View style={viewStyles.marginTop} />
-        <ChallengeTitle challenge={challenge} />
+        <ChallengeTitle challenge={latestChallenge} />
         <View style={viewStyles.marginSmall} />
-        <ChallengeBadgeRow challenge={challenge} />
+        <ChallengeBadgeRow challenge={latestChallenge} />
         <View style={viewStyles.marginMedium} />
         <GreenButton
           color={colors.seekGreen}
@@ -64,7 +65,7 @@ const ChallengeCard = ( ) => {
       <TouchableOpacity onPress={navToChallenges} style={viewStyles.header}>
         <GreenText text="challenges_card.header" />
       </TouchableOpacity>
-      {challenge ? renderLatestChallenge( ) : <NoChallenges />}
+      {challenge ? renderLatestChallenge( challenge ) : <NoChallenges />}
     </View>
   );
 };

@@ -103,7 +103,7 @@ const taxonIds: Record<string, number | null> = {
   all: null,
 };
 
-const taxonDictForMissions: TaxaIds = {
+const taxonDictForMissions: Record<string, number> = {
   Acanthaceae: 50151,
   Accipitriformes: 71261,
   Acridotheres: 14868,
@@ -230,7 +230,6 @@ const taxonDictForMissions: TaxaIds = {
   Typhaceae: 48694,
   Ulmaceae: 53548,
   Vertebrata: 355675,
-  all: null,
   amphibians: 20978,
   arachnids: 47119,
   birds: 3,

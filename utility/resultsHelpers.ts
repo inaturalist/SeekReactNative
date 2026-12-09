@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 
-import type { SortedPrediction } from "../components/Camera/ARCamera/ARCamera";
+import type { ObservationImage } from "../components/Providers/ObservationProvider";
 import { log } from "../react-native-logs.config";
 import { checkLocationPermissions } from "./androidHelpers.android";
 import type { Coords, TruncatedCoords } from "./locationHelpers";
@@ -36,18 +36,7 @@ const setPreciseImageCoords = (
   return image;
 };
 
-interface Image {
-  time: number;
-  uri: string;
-  predictions: SortedPrediction[];
-  latitude?: number;
-  longitude?: number;
-  preciseCoords?: {
-    latitude: number | null;
-    longitude: number | null;
-    accuracy: number | null;
-  };
-}
+type Image = Omit<ObservationImage, "errorCode">;
 
 // this is only being called from AR camera
 const fetchImageLocationOrErrorCode = async ( image: Image, login: string | null ): Promise<{ image: Image; errorCode: number }> => {
@@ -64,10 +53,12 @@ const fetchImageLocationOrErrorCode = async ( image: Image, login: string | null
         return { image: setPreciseImageCoords( preciseCoords, image ), errorCode: 0 };
       }
     } catch ( code ) {
+      // geolocation rejects with its numeric error code; anything else gets the timeout (3) message
+      const errorCode = typeof code === "number" ? code : 3;
       if ( !login ) {
         return {
           image,
-          errorCode: code,
+          errorCode,
         };
       } else {
         return {
@@ -79,7 +70,7 @@ const fetchImageLocationOrErrorCode = async ( image: Image, login: string | null
               accuracy: null,
             },
           },
-          errorCode: code,
+          errorCode,
         };
       }
     }

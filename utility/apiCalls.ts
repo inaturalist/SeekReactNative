@@ -1,3 +1,4 @@
+import type { NearbyTaxon } from "../components/Providers/SpeciesNearbyProvider";
 import i18n from "../i18n";
 import EnvConfig from "./envConfig";
 import { createJwtToken } from "./helpers";
@@ -10,16 +11,19 @@ interface ApiParams {
   observed_on: Date;
   seek_exceptions: boolean;
   locale: string;
-  taxon_id: number | undefined;
+  taxon_id: number | string | undefined;
+  without_taxon_id?: string;
 }
 
 interface Params {
   lat: number;
   lng: number;
-  taxon_id: number | undefined;
+  // a single id, or a comma-separated list of ids
+  taxon_id: number | string | undefined;
+  without_taxon_id?: string;
 }
 
-const fetchSpeciesNearby = async ( params: Params ): Promise<string | any[]> => {
+const fetchSpeciesNearby = async ( params: Params ): Promise<string | NearbyTaxon[]> => {
   const staticParams = {
     per_page: 20,
     observed_on: new Date( ),
@@ -40,13 +44,15 @@ const fetchSpeciesNearby = async ( params: Params ): Promise<string | any[]> => 
 
   try {
     const response = await fetch( url, options );
-    const { results }: { results: { taxon: any }[] } = await response.json( );
+    const { results }: { results: { taxon: NearbyTaxon }[] } = await response.json( );
     const newTaxa = results.map( r => r.taxon );
     return newTaxa;
   } catch ( _e ) {
     return "unknown";
   }
 };
+
+export type { Params as SpeciesNearbyParams };
 
 export enum LogLevels {
   INFO = "info",
@@ -61,7 +67,7 @@ interface Log {
   errorType?: string;
   backtrace?: string;
 }
-const logToApi = async ( { level, message, context, errorType, backtrace }: Log ): Promise<any> => {
+const logToApi = async ( { level, message, context, errorType, backtrace }: Log ): Promise<Response | string> => {
   const site = `${EnvConfig.apiHost}/v2/log`;
 
   const formData = {

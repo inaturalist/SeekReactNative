@@ -6,29 +6,21 @@ import styles from "../../../styles/challenges/challenges";
 import NoChallenges from "../../Home/Challenges/NoChallenges";
 import GreenText from "../../UIComponents/GreenText";
 import ViewWithHeader from "../../UIComponents/Screens/ViewWithHeader";
+import type { ChallengeListItem } from "../hooks/challengeHooks";
 import { useFetchChallenges } from "../hooks/challengeHooks";
 import ChallengeProgressCard from "./ChallengeProgressCard";
 import EmptyChallengesCard from "./EmptyChallengesCard";
 
-interface Item {
-  type: string;
-  header: string;
-  empty: string;
-  name: string;
-  availableDate: Date;
-  percentComplete: number;
-  startedDate: Date;
-  index: number;
-  earnedIconName: string;
-  sponsorName: string;
-}
-
 const ChallengeScreen = ( ) => {
-  const list: Item[] = useFetchChallenges( );
+  const list = useFetchChallenges( );
 
-  const extractKey = ( item: Item, index: number ) => item + index;
+  // every item stringifies to "[object Object]", so the index alone keeps keys unique
+  const extractKey = ( item: ChallengeListItem, index: number ) => `${String( item )}${index}`;
 
-  const renderItem = useCallback( ( { item }: { item: Item } ) => {
+  const renderItem = useCallback( ( { item }: { item: ChallengeListItem } ) => {
+    if ( !( "type" in item ) ) {
+      return <ChallengeProgressCard challenge={item} />;
+    }
     if ( item.type === "header" ) {
       // Render header
       return (
@@ -41,16 +33,12 @@ const ChallengeScreen = ( ) => {
       // Render empty card
       return <EmptyChallengesCard type={item.empty} />;
     }
-    if ( item.type === "noChallenges" ) {
-      // Render no challenges text
-      return (
-        <View style={styles.noChallenges}>
-          <NoChallenges />
-        </View>
-      );
-    }
-    // Render item
-    return <ChallengeProgressCard challenge={item} />;
+    // Render no challenges text
+    return (
+      <View style={styles.noChallenges}>
+        <NoChallenges />
+      </View>
+    );
   }, [] );
 
   return (
@@ -62,7 +50,7 @@ const ChallengeScreen = ( ) => {
         keyExtractor={extractKey}
         renderItem={renderItem}
         getItemType={( item ) => {
-          if ( item.hasOwnProperty( "type" ) ) {
+          if ( "type" in item ) {
             return item.type;
           }
           return "challenge";

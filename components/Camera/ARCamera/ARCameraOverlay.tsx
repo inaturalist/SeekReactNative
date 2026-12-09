@@ -71,7 +71,7 @@ const ARCameraOverlay = ( {
   const { bottom } = useSafeAreaInsets( );
   const actualBottom = Platform.OS === "android" ? bottom : 0;
   const { navigate } = useNavigation<RootStackScreenProps<"Camera">["navigation"]>( );
-  const rankToRender = prediction?.rank || null;
+  const rankToRender = prediction?.rank;
   const helpText = setCameraHelpText( rankToRender );
   const userSettings = useFetchUserSettings( );
   const autoCapture = userSettings?.autoCapture;

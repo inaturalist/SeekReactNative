@@ -102,7 +102,7 @@ jest.mock( "realm", () => {
       new Promise( ( resolve ) => {
         resolve( {
           objects: jest.fn( ( table ) => {
-            switch ( table ) {
+            switch ( typeof table === "string" ? table : table.schema.name ) {
               case "BadgeRealm":
                 return {
                   filtered: jest.fn( () => {

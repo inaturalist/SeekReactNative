@@ -12,6 +12,7 @@ import icons from "../../assets/icons";
 import { textStyles, viewStyles } from "../../styles/fullWebView/fullWebView";
 import { baseTextStyles } from "../../styles/textStyles";
 import { fetchAccessToken, removeAccessToken } from "../../utility/loginHelpers";
+import type { TokenError } from "../../utility/tokenHelpers";
 import { fetchJSONWebToken } from "../../utility/tokenHelpers";
 import createUserAgent from "../../utility/userAgent";
 import type { RootStackScreenProps } from "../Navigation/types";
@@ -30,15 +31,7 @@ const FullWebView = ( { navigation, headerText, uri, loggedIn }: Props ) => {
   const navBack = () => navigation.goBack();
   const { updateLogin } = useUser( );
 
-  const [token, setToken] = React.useState<
-    string | {
-      error: {
-        type: "downtime" | "timeout" | "login";
-        errorText?: string;
-        numOfHours?: number;
-      };
-    } | undefined
-  >();
+  const [token, setToken] = React.useState<string | TokenError | undefined>();
 
   React.useEffect( ( ) => {
     let current = true;

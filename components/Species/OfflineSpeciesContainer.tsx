@@ -7,30 +7,19 @@ import { baseTextStyles } from "../../styles/textStyles";
 import { useSeenTaxa } from "../../utility/customHooks/useSeenTaxa";
 import Padding from "../UIComponents/Padding";
 import StyledText from "../UIComponents/StyledText";
+import type { TaxonDetails } from "./hooks/speciesDetailHooks";
 import SpeciesError from "./SpeciesError";
 import SpeciesTaxonomy from "./SpeciesTaxonomy";
 
 interface Props {
-  readonly details: {
-    ancestors: {
-      rank: string;
-      name: string;
-      preferred_common_name: string | void | null;
-    }[];
-  };
+  readonly details?: TaxonDetails["details"];
   readonly id: number;
-  readonly predictions: {
-    taxon_id: number;
-    rank: number;
-    name: string;
-  }[];
   readonly checkForInternet: () => void;
 }
 
 const OfflineSpeciesContainer = ( {
   id,
   details,
-  predictions,
   checkForInternet,
 }: Props ) => {
   const ancestors = details && details.ancestors;
@@ -46,8 +35,7 @@ const OfflineSpeciesContainer = ( {
 
   const renderOfflineSpeciesCards = ( ) => (
     <>
-      {( ancestors || predictions ) && <SpeciesTaxonomy ancestors={ancestors} predictions={predictions} id={id} />}
-      {( predictions && predictions.length > 0 ) && <Padding />}
+      {ancestors && <SpeciesTaxonomy ancestors={ancestors} id={id} />}
     </>
   );
 

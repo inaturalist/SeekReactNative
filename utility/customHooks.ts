@@ -1,31 +1,23 @@
 import NetInfo from "@react-native-community/netinfo";
-import inatjs from "inaturalistjs";
+import type { NavigationProp, ParamListBase } from "@react-navigation/native";
+import type { RefObject } from "react";
 import { useCallback, useEffect, useState } from "react";
-import type { AppStateStatus} from "react-native";
+import type { AppStateStatus, ScrollView } from "react-native";
 import { AppState, Platform } from "react-native";
 import Realm from "realm";
 
+import { searchObservations } from "../api/observations";
 import i18n from "../i18n";
 import realmConfig from "../models";
+import LoginRealm from "../models/LoginRealm";
+import TaxonRealm from "../models/TaxonRealm";
 import { checkLocationPermissions } from "./androidHelpers.android";
 import type { TruncatedCoords } from "./locationHelpers";
 import { fetchLocationName, fetchTruncatedUserLocation } from "./locationHelpers";
 
 const useScrollToTop = (
-  scrollView: {
-    current: {
-      scrollTo: ( {
-        x,
-        y,
-        animated,
-      }: {
-        x: number;
-        y: number;
-        animated: boolean;
-      } ) => void;
-    };
-  },
-  navigation: any,
+  scrollView: RefObject<ScrollView | null>,
+  navigation: NavigationProp<ParamListBase>,
   route?: string
 ) => {
   const scrollToTop = useCallback( () => {
@@ -176,16 +168,16 @@ const useUploadedObservationCount = ( {
   triggerReload,
 }: {
   login: string | null;
-  username: string;
-  year: number | null;
-  triggerReload: boolean;
+  username: string | null | undefined;
+  year?: number;
+  triggerReload?: boolean;
 } ): number | null => {
   const [observationCount, setObservationCount] = useState<number | null>( null );
 
   const updateSavedLogin = async ( newCount: number ) => {
     try {
       const realm = await Realm.open( realmConfig );
-      const savedLogin = realm.objects( "LoginRealm" );
+      const savedLogin = realm.objects( LoginRealm );
 
       if ( savedLogin[0].observationCount !== newCount ) {
         realm.write( () => {
@@ -201,29 +193,29 @@ const useUploadedObservationCount = ( {
   useEffect( () => {
     let isCurrent = true;
 
-    const fetchObservationsMadeViaSeek = async () => {
+    const fetchObservationsMadeViaSeek = async ( userId: string ) => {
       // TODO: rewrite to not use API request but local data only, otherwise data from other phones (but same login) would also show here
-      let params = {
+      const params: { oauth_application_id: number; user_id: string; year?: number } = {
         oauth_application_id: 333,
-        user_id: username,
+        user_id: userId,
       };
       if ( year ) {
-        params = {...params, year};
+        params.year = year;
       }
-      const response = await inatjs.observations.search( params );
+      const response = await searchObservations( params );
 
-      let count = response.total_results;
+      let count: number | undefined = response.total_results;
       if ( !year ) {
         count = await updateSavedLogin( count );
       }
 
       if ( isCurrent ) {
-        setObservationCount( count );
+        setObservationCount( count ?? null );
       }
     };
 
-    if ( login ) {
-      fetchObservationsMadeViaSeek();
+    if ( login && username ) {
+      fetchObservationsMadeViaSeek( username );
     }
 
     return () => {
@@ -241,7 +233,7 @@ const useSpeciesCount = (): number | null => {
     const fetchSpeciesCount = async () => {
       try {
         const realm = await Realm.open( realmConfig );
-        const count = realm.objects( "TaxonRealm" ).length;
+        const count = realm.objects( TaxonRealm ).length;
         setSpeciesCount( count );
       } catch ( e ) {
         console.log( e, "couldn't open realm for fetching species count" );

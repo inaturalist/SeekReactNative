@@ -66,7 +66,7 @@ export type RootStackParamList = {
   CommunityGuidelines: undefined;
   // region can be the obs region or the user location, depending on nav
   RangeMap: { region: Region; id: number; seenDate: string | null };
-  Wikipedia: { wikiUrl: string | null; scientificName: string | null };
+  Wikipedia: { wikiUrl: string | null; scientificName: string };
   CameraHelp: undefined;
   Donation: { utmCampaign?: string } | undefined;
   PostingHelp: undefined;

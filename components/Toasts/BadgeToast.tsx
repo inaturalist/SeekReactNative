@@ -16,8 +16,8 @@ import StyledText from "../UIComponents/StyledText";
 interface Props {
   readonly badge: {
     intlName: string;
-    infoText: string;
-    earnedIconName: string;
+    infoText: string | null;
+    earnedIconName: string | null;
   };
 }
 
@@ -36,11 +36,11 @@ const BadgeToast = ( { badge }: Props ) => {
         <StyledText allowFontScaling={false} style={[baseTextStyles.body, textStyles.description]}>
           {i18n.t( "badges.you_found" )}
           {" "}
-          {i18n.t( badge.infoText )}
+          {i18n.t( badge.infoText ?? "" )}
         </StyledText>
         <StyledText allowFontScaling={false} style={[baseTextStyles.toastLink, textStyles.view]}>{i18n.t( "banner.view" )}</StyledText>
       </View>
-      <Image source={badges[badge.earnedIconName]} style={imageStyles.image} />
+      <Image source={badges[badge.earnedIconName ?? ""]} style={imageStyles.image} />
     </TouchableOpacity>
   );
 };

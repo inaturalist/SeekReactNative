@@ -13,11 +13,7 @@ const INatStatsPhotos = ( ) => {
   const netInfo = useNetInfo();
   const { isConnected } = netInfo;
 
-  const photos: {
-    photoUrl?: string;
-    commonName: string;
-    attribution: string;
-  }[] = useFetchPhotos( );
+  const photos = useFetchPhotos( );
 
   const renderPhotos = ( ) => photos.map( ( photo, index ) => (
     <View key={index} style={viewStyles.center}>

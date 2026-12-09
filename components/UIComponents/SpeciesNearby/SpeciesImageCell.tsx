@@ -14,16 +14,18 @@ import type { DrawerParamList, DrawerStackScreenProps } from "../../Navigation/t
 import { useSpeciesDetail } from "../../Providers/SpeciesDetailProvider";
 import StyledText from "../StyledText";
 
+export interface ImageCellTaxon {
+  id: number;
+  name: string;
+  iconic_taxon_id: number | null;
+  default_photo: {
+    medium_url: string;
+    license_code: string | null;
+  } | null;
+}
+
 interface Props {
-  readonly item: {
-    id: number;
-    name: string;
-    iconic_taxon_id: number;
-    default_photo: {
-      medium_url: string;
-      license_code: string | null;
-    };
-  };
+  readonly item: ImageCellTaxon;
 }
 
 const SpeciesImageCell = ( { item }: Props ) => {
@@ -41,7 +43,7 @@ const SpeciesImageCell = ( { item }: Props ) => {
     if ( !photo ) {
       return null;
     }
-    let source = iconicTaxa[item.iconic_taxon_id];
+    let source = item.iconic_taxon_id !== null ? iconicTaxa[item.iconic_taxon_id] : undefined;
 
     if ( photo.medium_url ) {
       source = { uri: photo.medium_url };

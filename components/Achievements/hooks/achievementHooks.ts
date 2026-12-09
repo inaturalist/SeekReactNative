@@ -3,11 +3,14 @@ import { useEffect, useState } from "react";
 import Realm from "realm";
 
 import realmConfig from "../../../models";
+import BadgeRealm from "../../../models/BadgeRealm";
+import type { ChallengePOJO } from "../../../models/ChallengeRealm";
+import ChallengeRealm, { challengeToPOJO } from "../../../models/ChallengeRealm";
 import { taxonIds } from "../../../utility/dictionaries/taxonomyDicts";
 
 interface AchievementState {
-  speciesBadges: any[];
-  level: any;
+  speciesBadges: BadgeRealm[];
+  level: BadgeRealm | null;
   nextLevelCount: number;
   badgesEarned: number | null;
 }
@@ -24,11 +27,11 @@ const useFetchAchievements = ( ): AchievementState => {
     const fetchAchievements = async ( ) => {
       try {
         const realm = await Realm.open( realmConfig );
-        const badges = realm.objects( "BadgeRealm" );
+        const badges = realm.objects( BadgeRealm );
         const badgesEarned = badges.filtered( "iconicTaxonName != null AND earned == true" ).length;
         const iconicTaxonIds = Object.keys( taxonIds ).map( id => taxonIds[id] );
 
-        const speciesBadges = [];
+        const speciesBadges: BadgeRealm[] = [];
 
         iconicTaxonIds.forEach( ( id ) => {
           if ( id === null ) { return; }
@@ -58,19 +61,23 @@ const useFetchAchievements = ( ): AchievementState => {
   return state;
 };
 
-interface ChallengeBadge {
+// a month whose challenge is not released yet, shown as an empty badge
+interface PlaceholderBadge {
   name: string;
   availableDate: Date;
   index: number;
 }
 
+type ChallengeBadge = ChallengePOJO | PlaceholderBadge;
+
 const useFetchChallenges = ( ): ChallengeBadge[] => {
   const [challengeBadges, setChallengeBadges] = useState<ChallengeBadge[]>( [] );
 
   useEffect( ( ) => {
-    const createBadge = ( latestBadge: ChallengeBadge, numOfMonths: number ): ChallengeBadge => ( {
+    const createBadge = ( latestBadge: ChallengeBadge, numOfMonths: number ): PlaceholderBadge => ( {
       name: "",
-      availableDate: addMonths( latestBadge.availableDate, numOfMonths ),
+      // every stored challenge has an availableDate; the schema just allows null
+      availableDate: addMonths( latestBadge.availableDate ?? new Date( ), numOfMonths ),
       index: latestBadge.index + numOfMonths,
     } );
 
@@ -88,7 +95,7 @@ const useFetchChallenges = ( ): ChallengeBadge[] => {
       let nextBadge = createBadge( latestBadge, 1 );
 
       // next challenge after June 2021 will be released Aug 2021
-      if ( isEqual( new Date( 2021, 5, 1 ), new Date( latestBadge.availableDate ) ) ) {
+      if ( latestBadge.availableDate && isEqual( new Date( 2021, 5, 1 ), latestBadge.availableDate ) ) {
         nextBadge = createBadge( latestBadge, 2 );
       }
 
@@ -108,8 +115,8 @@ const useFetchChallenges = ( ): ChallengeBadge[] => {
     const fetchChallenges = async ( ) => {
       try {
         const realm = await Realm.open( realmConfig );
-        const challenges = realm.objects( "ChallengeRealm" ).sorted( "availableDate", false );
-        const badges = challenges.map( ( challenge ) => challenge );
+        const challenges = realm.objects( ChallengeRealm ).sorted( "availableDate", false );
+        const badges: ChallengeBadge[] = challenges.map( challengeToPOJO );
         const badgesWithPlaceholders = createPlaceholderBadges( badges );
         setChallengeBadges( badgesWithPlaceholders );
       } catch ( e ) {
@@ -122,6 +129,7 @@ const useFetchChallenges = ( ): ChallengeBadge[] => {
   return challengeBadges;
 };
 
+export type { ChallengeBadge };
 export {
   useFetchAchievements,
   useFetchChallenges,

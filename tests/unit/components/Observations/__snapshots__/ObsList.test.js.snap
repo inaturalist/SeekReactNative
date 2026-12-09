@@ -18,7 +18,6 @@ exports[`ObsList should render correctly 1`] = `
   <RCTScrollView
     collapsable={false}
     getItemType={[Function]}
-    initialNumToRender={5}
     keyExtractor={[Function]}
     keyboardDismissMode="on-drag"
     maintainVisibleContentPosition={
@@ -29,7 +28,6 @@ exports[`ObsList should render correctly 1`] = `
     onScroll={[Function]}
     removeClippedSubviews={false}
     scrollEventThrottle={1}
-    stickySectionHeadersEnabled={false}
     testID="observations-list"
   >
     <View>

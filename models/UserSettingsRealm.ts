@@ -1,10 +1,10 @@
 import Realm from "realm";
 
 class UserSettingsRealm extends Realm.Object<UserSettingsRealm> {
-  autoCapture!: boolean;
-  localSeasonality!: boolean;
-  scientificNames!: boolean;
-  appVersion!: string;
+  declare autoCapture: boolean;
+  declare localSeasonality: boolean;
+  declare scientificNames: boolean;
+  declare appVersion: string;
 
   static schema: Realm.ObjectSchema = {
     name: "UserSettingsRealm",

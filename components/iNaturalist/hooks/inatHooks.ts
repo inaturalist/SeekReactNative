@@ -1,14 +1,14 @@
 import { useNetInfo } from "@react-native-community/netinfo";
-import inatjs from "inaturalistjs";
 import { useEffect, useState } from "react";
 
+import { searchObservations } from "../../../api/observations";
 import i18n from "../../../i18n";
 import { capitalizeNames, shuffleList } from "../../../utility/helpers";
 import { localizeAttributions } from "../../../utility/photoHelpers";
 
 interface ProjectPhoto {
   photoUrl: string;
-  commonName: string | null;
+  commonName: string | undefined;
   attribution: string;
 }
 
@@ -32,8 +32,8 @@ const useFetchPhotos = ( ): ProjectPhoto[] => {
         locale: i18n.locale,
       };
 
-      inatjs.observations.search( params ).then( ( { results } ) => {
-        const taxa = results.map( ( r ) => r.taxon );
+      searchObservations( params ).then( ( { results } ) => {
+        const taxa = results.flatMap( ( r ) => r.taxon ?? [] );
 
         const projectPhotos: ProjectPhoto[] = [];
 
@@ -66,7 +66,7 @@ const useFetchPhotos = ( ): ProjectPhoto[] => {
         if ( isCurrent ) {
           setPhotos( randomEightPhotos );
         }
-      } ).catch( ( e ) => console.log( e, "couldn't fetch project photos" ) );
+      } ).catch( ( e: unknown ) => console.log( e, "couldn't fetch project photos" ) );
     };
 
     fetchProjectPhotos( );

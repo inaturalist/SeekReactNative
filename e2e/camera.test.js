@@ -24,7 +24,18 @@ describe( "Camera test", () => {
     await continueButton.tap();
     const speciesNearby = element( by.text( "SPECIES NEARBY" ) );
     await waitFor( speciesNearby ).toBeVisible().withTimeout( TIMEOUT );
-    // Navigate to the camera screen
+    // Start the latest challenge (December 2024, "observe 10 species" of any taxon,
+    // so it includes whatever taxon the example model matches)
+    await element( by.label( "Open menu" ) ).tap();
+    const challengesMenuItem = element( by.label( "CHALLENGES" ).withAncestor( by.id( "side-menu" ) ) );
+    await waitFor( challengesMenuItem ).toBeVisible().withTimeout( TIMEOUT );
+    await challengesMenuItem.tap();
+    const startChallenge = element(
+      by.label( "Start nowseek_2024_challenges.december_2024_challenge_name_solstice" ),
+    );
+    await waitFor( startChallenge ).toBeVisible().withTimeout( TIMEOUT );
+    await startChallenge.tap();
+    // Navigate to the camera screen (from the challenge details screen)
     const cameraButton = await element( by.id( "openCameraButton" ) );
     await waitFor( cameraButton ).toBeVisible().withTimeout( TIMEOUT );
     await cameraButton.tap();
@@ -44,6 +55,12 @@ describe( "Camera test", () => {
     await waitFor( taxaText ).toBeVisible().withTimeout( TIMEOUT );
     const newObs = element( by.text( "YOU OBSERVED A NEW SPECIES!" ) );
     await waitFor( newObs ).toBeVisible().withTimeout( TIMEOUT );
+    // First species of its iconic taxon earns a badge, toast is shown first
+    const badgeToast = element( by.text( "View badge" ) );
+    await waitFor( badgeToast ).toBeVisible().withTimeout( TIMEOUT );
+    // Then the challenge progress toast
+    const challengeToast = element( by.text( "You found another species!" ) );
+    await waitFor( challengeToast ).toBeVisible().withTimeout( TIMEOUT );
     // Head back to camera
     const backToCamera = element( by.id( "backToCamera" ) );
     await waitFor( backToCamera ).toBeVisible().withTimeout( TIMEOUT );
@@ -58,5 +75,11 @@ describe( "Camera test", () => {
     await replacePhoto.tap();
     const resighted = element( by.text( "YOU RESIGHTED A SPECIES!" ) );
     await waitFor( resighted ).toBeVisible().withTimeout( TIMEOUT );
+    // Go to species details and check details were loaded from the API
+    const viewSpecies = element( by.text( "VIEW SPECIES" ) );
+    await waitFor( viewSpecies ).toBeVisible().withTimeout( TIMEOUT );
+    await viewSpecies.tap();
+    const aboutFromApi = element( by.id( "aboutWikipediaSource" ) );
+    await waitFor( aboutFromApi ).toExist().withTimeout( TIMEOUT );
   } );
 } );

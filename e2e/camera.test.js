@@ -1,6 +1,8 @@
 import { by, device, element, expect, waitFor } from "detox";
 
 const TIMEOUT = 15_000;
+// After the shutter tap the real example model runs on the photo, which takes ~16s on CI simulators
+const PREDICTION_TIMEOUT = 60_000;
 
 const openMenuItem = async ( item ) => {
   await element( by.label( "Open menu" ) ).tap();
@@ -68,7 +70,7 @@ describe( "Camera test", () => {
     await takePhotoButton.tap();
     // Check for taxa text on the screen
     const taxaText = element( by.id( "taxonText" ) );
-    await waitFor( taxaText ).toBeVisible().withTimeout( TIMEOUT );
+    await waitFor( taxaText ).toBeVisible().withTimeout( PREDICTION_TIMEOUT );
     const newObs = element( by.text( "YOU OBSERVED A NEW SPECIES!" ) );
     await waitFor( newObs ).toBeVisible().withTimeout( TIMEOUT );
     // Toasts only render once a badge was earned / the challenge progressed.
@@ -89,7 +91,7 @@ describe( "Camera test", () => {
     await takePhotoButton2.tap();
     // Check for taxa text on the screen
     const replacePhoto = element( by.id( "replacePhoto" ) );
-    await waitFor( replacePhoto ).toBeVisible().withTimeout( TIMEOUT );
+    await waitFor( replacePhoto ).toBeVisible().withTimeout( PREDICTION_TIMEOUT );
     await replacePhoto.tap();
     const resighted = element( by.text( "YOU RESIGHTED A SPECIES!" ) );
     await waitFor( resighted ).toBeVisible().withTimeout( TIMEOUT );

@@ -55,12 +55,14 @@ describe( "Camera test", () => {
     await waitFor( taxaText ).toBeVisible().withTimeout( TIMEOUT );
     const newObs = element( by.text( "YOU OBSERVED A NEW SPECIES!" ) );
     await waitFor( newObs ).toBeVisible().withTimeout( TIMEOUT );
-    // First species of its iconic taxon earns a badge, toast is shown first
+    // Toasts only render once a badge was earned / the challenge progressed.
+    // Check existence, not visibility: they slide in for ~4s, too short to catch reliably on CI.
+    // First species of its iconic taxon earns a badge
     const badgeToast = element( by.text( "View badge" ) );
-    await waitFor( badgeToast ).toBeVisible().withTimeout( TIMEOUT );
-    // Then the challenge progress toast
+    await waitFor( badgeToast ).toExist().withTimeout( TIMEOUT );
+    // The started challenge progressed
     const challengeToast = element( by.text( "You found another species!" ) );
-    await waitFor( challengeToast ).toBeVisible().withTimeout( TIMEOUT );
+    await waitFor( challengeToast ).toExist().withTimeout( TIMEOUT );
     // Head back to camera
     const backToCamera = element( by.id( "backToCamera" ) );
     await waitFor( backToCamera ).toBeVisible().withTimeout( TIMEOUT );

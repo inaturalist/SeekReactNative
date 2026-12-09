@@ -288,6 +288,7 @@ exports[`ChallengeScreen should render correctly 1`] = `
                   "paddingVertical": 12,
                 }
               }
+              testID="challenge-card-seek_2023_challenges.october_2023_challenge_name_migration"
             >
               <Image
                 source={
@@ -576,6 +577,7 @@ exports[`ChallengeScreen should render correctly 1`] = `
                   "paddingVertical": 12,
                 }
               }
+              testID="challenge-card-seek_2023_challenges.september_2023_challenge_name_equinox"
             >
               <Image
                 source={
@@ -920,6 +922,7 @@ exports[`ChallengeScreen should render correctly 1`] = `
                   "paddingVertical": 12,
                 }
               }
+              testID="challenge-card-seek_2023_challenges.december_2023_challenge_name_ecology"
             >
               <Image
                 source={
@@ -1084,6 +1087,7 @@ exports[`ChallengeScreen should render correctly 1`] = `
                   "paddingVertical": 12,
                 }
               }
+              testID="challenge-card-seek_2023_challenges.august_2023_challenge_name_insect"
             >
               <Image
                 source={
@@ -1304,6 +1308,7 @@ exports[`ChallengeScreen should render correctly 1`] = `
                   "paddingVertical": 12,
                 }
               }
+              testID="challenge-card-challenges.hotspots"
             >
               <Image
                 source={
@@ -1449,6 +1454,7 @@ exports[`ChallengeScreen should render correctly 1`] = `
                   "paddingVertical": 12,
                 }
               }
+              testID="challenge-card-challenges.flow"
             >
               <Image
                 source={

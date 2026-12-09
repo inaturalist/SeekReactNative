@@ -1,6 +1,13 @@
-import { by, device, element, waitFor } from "detox";
+import { by, device, element, expect, waitFor } from "detox";
 
 const TIMEOUT = 15_000;
+
+const openMenuItem = async ( item ) => {
+  await element( by.label( "Open menu" ) ).tap();
+  const menuItem = element( by.id( `side-menu-${item}` ) );
+  await waitFor( menuItem ).toBeVisible().withTimeout( TIMEOUT );
+  await menuItem.tap();
+};
 
 describe( "Camera test", () => {
   beforeAll( async () => {
@@ -24,19 +31,28 @@ describe( "Camera test", () => {
     await continueButton.tap();
     const speciesNearby = element( by.text( "SPECIES NEARBY" ) );
     await waitFor( speciesNearby ).toBeVisible().withTimeout( TIMEOUT );
-    // Start the latest challenge (December 2024, "observe 10 species" of any taxon,
-    // so it includes whatever taxon the example model matches)
-    await element( by.label( "Open menu" ) ).tap();
-    const challengesMenuItem = element( by.id( "side-menu-challenges" ) );
-    await waitFor( challengesMenuItem ).toBeVisible().withTimeout( TIMEOUT );
-    await challengesMenuItem.tap();
-    const startChallenge = element(
-      by.label( "Start nowseek_2024_challenges.december_2024_challenge_name_solstice" ),
-    );
+    // The latest challenge (December 2024) is "observe 10 species" of any taxon,
+    // so it includes whatever taxon the example model matches
+    const challengeName = "seek_2024_challenges.december_2024_challenge_name_solstice";
+    // Before the first photo: challenge not started yet
+    await openMenuItem( "challenges" );
+    const startNow = element( by.label( `Start now${challengeName}` ) );
+    await waitFor( startNow ).toBeVisible().withTimeout( TIMEOUT );
+    await element( by.id( `challenge-card-${challengeName}` ) ).tap();
+    const startChallenge = element( by.text( "START THE CHALLENGE" ) );
     await waitFor( startChallenge ).toBeVisible().withTimeout( TIMEOUT );
     await startChallenge.tap();
-    // Navigate to the camera screen (from the challenge details screen)
-    const cameraButton = await element( by.id( "openCameraButton" ) );
+    await waitFor( element( by.text( "0 observed so far" ) ) ).toExist().withTimeout( TIMEOUT );
+    // Before the first photo: no observations
+    await openMenuItem( "observations" );
+    await waitFor( element( by.text( "YOU DON’T HAVE ANY OBSERVATIONS YET!" ) ) ).toBeVisible().withTimeout( TIMEOUT );
+    await expect( element( by.id( "observation-card" ) ) ).not.toExist();
+    // Before the first photo: no species badge earned
+    await openMenuItem( "achievements" );
+    await waitFor( element( by.id( "species-badge-empty" ) ).atIndex( 0 ) ).toExist().withTimeout( TIMEOUT );
+    await expect( element( by.id( "species-badge-earned" ) ) ).not.toExist();
+    // Navigate to the camera screen
+    const cameraButton = element( by.id( "openCameraButton" ) );
     await waitFor( cameraButton ).toBeVisible().withTimeout( TIMEOUT );
     await cameraButton.tap();
     // Close warning modal
@@ -83,5 +99,22 @@ describe( "Camera test", () => {
     await viewSpecies.tap();
     const aboutFromApi = element( by.id( "aboutWikipediaSource" ) );
     await waitFor( aboutFromApi ).toExist().withTimeout( TIMEOUT );
+    // Back to the match screen
+    await element( by.label( "Go back to previous screen" ) ).tap();
+    await waitFor( resighted ).toBeVisible().withTimeout( TIMEOUT );
+    // After the photo: challenge started and shows progress
+    await openMenuItem( "challenges" );
+    const challengeCard = element( by.id( `challenge-card-${challengeName}` ) );
+    await waitFor( challengeCard ).toBeVisible().withTimeout( TIMEOUT );
+    await expect( startNow ).not.toExist();
+    await challengeCard.tap();
+    await waitFor( element( by.text( "1 observed so far" ) ) ).toExist().withTimeout( TIMEOUT );
+    // After the photo: the observation is listed
+    await openMenuItem( "observations" );
+    await waitFor( element( by.id( "observation-card" ) ).atIndex( 0 ) ).toExist().withTimeout( TIMEOUT );
+    await expect( element( by.text( "YOU DON’T HAVE ANY OBSERVATIONS YET!" ) ) ).not.toExist();
+    // After the photo: a species badge is earned
+    await openMenuItem( "achievements" );
+    await waitFor( element( by.id( "species-badge-earned" ) ).atIndex( 0 ) ).toExist().withTimeout( TIMEOUT );
   } );
 } );

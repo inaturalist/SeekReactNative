@@ -26,6 +26,8 @@ describe( "Camera test", () => {
     await waitFor( speciesNearby ).toBeVisible().withTimeout( TIMEOUT );
     // Start the latest challenge (December 2024, "observe 10 species" of any taxon,
     // so it includes whatever taxon the example model matches)
+    // The dismissed onboarding modal lingers in the view hierarchy and covers the side menu items
+    await waitFor( getStarted ).not.toExist().withTimeout( TIMEOUT );
     await element( by.label( "Open menu" ) ).tap();
     const challengesMenuItem = element( by.label( "CHALLENGES" ).withAncestor( by.id( "side-menu" ) ) );
     await waitFor( challengesMenuItem ).toBeVisible().withTimeout( TIMEOUT );

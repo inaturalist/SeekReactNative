@@ -4,6 +4,7 @@ import { Alert, View } from "react-native";
 
 import i18n from "../../i18n";
 import styles from "../../styles/posting/postToiNat";
+import assertNever from "../../utility/assertNever";
 import { useLocationName } from "../../utility/customHooks";
 import { formatGMTTimeWithTimeZone, isAndroidDateInFuture, setISOTime } from "../../utility/dateHelpers";
 import { savePostingSuccess } from "../../utility/loginHelpers";
@@ -76,7 +77,7 @@ const PostForm = ( { image }: { image: ObservationImage } ) => {
       case "UPDATE_DISPLAY_DATE":
         return { ...prevState, displayDate: action.displayDate };
       default:
-        throw new Error( );
+        return assertNever( action );
     }
   }, {
     editedObservation: {

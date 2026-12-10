@@ -27,6 +27,7 @@ import {
   checkSavePermissions,
 } from "../../../utility/androidHelpers.android";
 import { LogLevels, logToApi } from "../../../utility/apiCalls";
+import assertNever from "../../../utility/assertNever";
 import {
   handleLog,
   showCameraSaveFailureAlert,
@@ -190,7 +191,7 @@ const ARCamera = ( ) => {
       case ACTION.ERROR:
         return { ...prevState, error: action.error, errorEvent: action.errorEvent ?? null };
       default:
-        throw new Error( );
+        return assertNever( action );
     }
   }, initialState );
 

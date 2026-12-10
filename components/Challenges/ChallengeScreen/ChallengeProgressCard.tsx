@@ -74,6 +74,7 @@ const ChallengeProgressCard = ( { challenge }: Props ) => {
 
   return (
     <TouchableOpacity
+      accessibilityRole="button"
       onPress={navToChallengeDetails}
       style={[viewStyles.card, viewStyles.row]}
     >

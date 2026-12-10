@@ -80,6 +80,7 @@ exports[`ObsList should render correctly 1`] = `
             }
           />
           <TextInput
+            accessible={true}
             defaultValue=""
             onChangeText={[Function]}
             placeholder="Search observations"
@@ -148,6 +149,7 @@ exports[`ObsList should render correctly 1`] = `
           }
         >
           <View
+            accessibilityRole="button"
             accessibilityState={
               {
                 "busy": undefined,
@@ -327,6 +329,7 @@ exports[`ObsList should render correctly 1`] = `
                 }
               >
                 <View
+                  accessibilityRole="button"
                   accessibilityState={
                     {
                       "busy": undefined,
@@ -476,6 +479,8 @@ exports[`ObsList should render correctly 1`] = `
                   </View>
                 </View>
                 <View
+                  accessibilityLabel="Delete species"
+                  accessibilityRole="button"
                   accessibilityState={
                     {
                       "busy": undefined,
@@ -574,6 +579,7 @@ exports[`ObsList should render correctly 1`] = `
                 }
               >
                 <View
+                  accessibilityRole="button"
                   accessibilityState={
                     {
                       "busy": undefined,
@@ -723,6 +729,8 @@ exports[`ObsList should render correctly 1`] = `
                   </View>
                 </View>
                 <View
+                  accessibilityLabel="Delete species"
+                  accessibilityRole="button"
                   accessibilityState={
                     {
                       "busy": undefined,
@@ -821,6 +829,7 @@ exports[`ObsList should render correctly 1`] = `
                 }
               >
                 <View
+                  accessibilityRole="button"
                   accessibilityState={
                     {
                       "busy": undefined,
@@ -970,6 +979,8 @@ exports[`ObsList should render correctly 1`] = `
                   </View>
                 </View>
                 <View
+                  accessibilityLabel="Delete species"
+                  accessibilityRole="button"
                   accessibilityState={
                     {
                       "busy": undefined,
@@ -1071,6 +1082,7 @@ exports[`ObsList should render correctly 1`] = `
           }
         >
           <View
+            accessibilityRole="button"
             accessibilityState={
               {
                 "busy": undefined,
@@ -1264,6 +1276,7 @@ exports[`ObsList should render correctly 1`] = `
           }
         >
           <View
+            accessibilityRole="button"
             accessibilityState={
               {
                 "busy": undefined,
@@ -1457,6 +1470,7 @@ exports[`ObsList should render correctly 1`] = `
           }
         >
           <View
+            accessibilityRole="button"
             accessibilityState={
               {
                 "busy": undefined,

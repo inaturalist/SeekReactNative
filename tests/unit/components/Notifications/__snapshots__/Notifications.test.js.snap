@@ -196,6 +196,7 @@ exports[`NotificationsScreen should render correctly 1`] = `
             }
           >
             <View
+              accessibilityRole="button"
               accessibilityState={
                 {
                   "busy": undefined,
@@ -340,6 +341,7 @@ exports[`NotificationsScreen should render correctly 1`] = `
             }
           >
             <View
+              accessibilityRole="button"
               accessibilityState={
                 {
                   "busy": undefined,

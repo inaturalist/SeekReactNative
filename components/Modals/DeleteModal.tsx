@@ -57,6 +57,8 @@ const DeleteModal = ( {
             {i18n.t( "delete.header" ).toLocaleUpperCase()}
           </StyledText>
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={i18n.t( "accessibility.close" )}
             onPress={closeModal}
             style={viewStyles.flagBackButton}
           >

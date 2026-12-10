@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import {
   Dimensions,
   View,
@@ -41,8 +41,9 @@ const Toasts = ( {
     transform: [{ translateY: animatedChallenge.value }],
   } ) );
 
-  const [badgesShown, setBadgesShown] = useState<Set<string>>( new Set() )
-  const [challengesShown, setChallengesShown] = useState<Set<string>>( new Set() )
+  // only guard against showing a toast twice, never rendered
+  const badgesShown = useRef( new Set<string>() );
+  const challengesShown = useRef( new Set<string>() );
 
   const showChallengeToast = useCallback( () => {
     if ( !challenge ) {
@@ -50,7 +51,7 @@ const Toasts = ( {
     }
     const challengeIdentifier =
       ( challenge.startedDate?.toString() ?? "" ) + challenge.percentComplete.toString();
-    if ( challengesShown.has( challengeIdentifier ) ) {
+    if ( challengesShown.current.has( challengeIdentifier ) ) {
       return;
     }
 
@@ -64,14 +65,14 @@ const Toasts = ( {
       ),
     );
 
-    setChallengesShown( new Set( challengesShown ).add( challengeIdentifier ) );
-  }, [challenge, challengesShown, animatedChallenge] );
+    challengesShown.current.add( challengeIdentifier );
+  }, [challenge, animatedChallenge] );
 
   const showBadgeToast = useCallback( () => {
     if ( !badge ) {
       return;
     }
-    if ( badgesShown.has( badge.earnedDate?.toString() ?? "" ) ) {
+    if ( badgesShown.current.has( badge.earnedDate?.toString() ?? "" ) ) {
       return;
     }
 
@@ -87,13 +88,13 @@ const Toasts = ( {
         ),
       ),
     );
-    setBadgesShown( new Set( badgesShown ).add( badge?.earnedDate?.toString() ?? "" ) );
+    badgesShown.current.add( badge?.earnedDate?.toString() ?? "" );
     if ( challenge ) {
       setTimeout( () => {
         showChallengeToast();
       }, ENTRANCE_SPEED + EXIT_SPEED + DISPLAY_TIME + 200 );
     }
-  }, [badge, challenge, badgesShown, animatedBadge, showChallengeToast] );
+  }, [badge, challenge, animatedBadge, showChallengeToast] );
 
   // First, if we have a badge to show, we show it.
   useEffect( ( ) => {

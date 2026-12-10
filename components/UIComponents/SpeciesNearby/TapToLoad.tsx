@@ -13,6 +13,7 @@ interface Props {
 
 const TapToLoad = ( { handlePress, backgroundColor }: Props ) => (
   <Pressable
+    accessibilityRole="button"
     onPress={handlePress}
     style={[
       viewStyles.center,

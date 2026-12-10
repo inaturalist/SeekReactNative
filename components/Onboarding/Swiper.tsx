@@ -13,20 +13,21 @@ const gradientColors: Record<number, string[]> = {
   "2": ["#3ab6bb", "#184b56"],
 };
 
+const viewabilityConfig = {
+  waitForInteraction: true,
+  viewAreaCoveragePercentThreshold: 95,
+};
+
 const Swiper = ( { children }: { children: React.ReactNode[] } ) => {
   const flatList = useRef( null );
-  const viewConfigRef = useRef( {
-    waitForInteraction: true,
-    viewAreaCoveragePercentThreshold: 95,
-  } );
   const [scrollIndex, setScrollIndex] = useState( 0 );
 
-  const onViewRef = useRef( ( { changed }: { changed: ViewToken[] } ) => {
+  const onViewableItemsChanged = useCallback( ( { changed }: { changed: ViewToken[] } ) => {
     const { index } = changed[0];
     if ( typeof index === "number" ) {
       setScrollIndex( index );
     }
-  } );
+  }, [] );
 
   const renderPage = useCallback( ( { item, index }: ListRenderItemInfo<React.ReactNode> ) => (
     <View key={`page-${index.toString()}`} style={viewStyles.contentContainer}>
@@ -38,8 +39,8 @@ const Swiper = ( { children }: { children: React.ReactNode[] } ) => {
     <FlatList
       ref={flatList}
       bounces={false}
-      viewabilityConfig={viewConfigRef.current}
-      onViewableItemsChanged={onViewRef.current}
+      viewabilityConfig={viewabilityConfig}
+      onViewableItemsChanged={onViewableItemsChanged}
       data={pages}
       renderItem={renderPage}
       horizontal

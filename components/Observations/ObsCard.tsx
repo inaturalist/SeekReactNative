@@ -10,6 +10,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import icons from "../../assets/icons";
+import i18n from "../../i18n";
 import type { ObservationPOJO } from "../../models/ObservationRealm";
 import type { TaxonPOJO } from "../../models/TaxonRealm";
 import styles from "../../styles/observations/obsCard";
@@ -112,6 +113,8 @@ const ObservationCard = ( {
           photo={photo ?? undefined}
         />
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={i18n.t( "accessibility.delete_species" )}
           onPress={handleDeletePress}
           style={styles.deleteButton}
         >

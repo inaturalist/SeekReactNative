@@ -173,14 +173,14 @@ const ARCamera = ( ) => {
       case ACTION.SET_PREDICTIONS:
         return { ...prevState, allPredictions: action.predictions };
       case ACTION.RESET_STATE:
-        pictureTaken.value = false;
+        pictureTaken.set( false );
         return {
           ...prevState,
           error: null,
           allPredictions: [],
         };
       case ACTION.FILTER_TAXON:
-        pictureTaken.value = false;
+        pictureTaken.set( false );
         return {
           ...prevState,
           negativeFilter: action.negativeFilter,
@@ -418,7 +418,7 @@ const ARCamera = ( ) => {
   }, [sortedPredictions, handleCaptureError, takePhotoOptions, location, photoOutput] );
 
   const takePicture = useCallback( async () => {
-    pictureTaken.value = true;
+    pictureTaken.set( true );
 
     if ( Platform.OS === "ios" ) {
       await visionCameraTakePhoto( ( photo: HandledPhoto ) => savePhoto( photo ) );

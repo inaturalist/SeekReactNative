@@ -1,10 +1,10 @@
 import { DocumentDirectoryPath, exists, readFile } from "@dr.pogodin/react-native-fs";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 
 import { dirPictures } from "../dirStorage";
 
-const useUserPhoto = ( item: {
+interface Item {
   taxon: {
     defaultPhoto?: {
       backupUri?: string | null;
@@ -13,79 +13,81 @@ const useUserPhoto = ( item: {
     } | null;
   } | null;
   uuidString?: string | null;
- } | null ): { uri: string } | null => {
-   const [photo, setPhoto] = useState<{ uri: string } | null>( null );
+}
 
-   const checkForSeekV2Photos = useCallback( ( isCurrent: boolean ) => {
-     if ( !item ) {
-       return;
-     }
-     const defaultPhoto = item.taxon?.defaultPhoto;
-     if ( !defaultPhoto ) {
-       return;
-     }
+interface Photo {
+  uri: string;
+}
 
-     const { backupUri, mediumUrl } = defaultPhoto;
-     if ( backupUri ) {
-       if ( Platform.OS === "ios" ) {
-         const uri = backupUri.split( "Pictures/" );
-         const backupFilepath = `${dirPictures}/${uri[1]}`;
-         if ( isCurrent ) {
-           setPhoto( { uri: backupFilepath } );
-         }
-       } else {
-         readFile( backupUri, { encoding: "base64" } ).then( ( encodedData ) => {
-           if ( isCurrent ) {
-             setPhoto( { uri: `data:image/jpeg;base64,${encodedData}` } );
-           }
-         } ).catch( ( e ) => console.log( "Error reading backupUri file in hooks:", e ) );
-       }
-     } else if ( mediumUrl ) {
-       if ( isCurrent ) {
-         setPhoto( { uri: mediumUrl } );
-       }
-     }
-   }, [item] );
+const loadSeekV2Photo = async ( item: Item ): Promise<Photo | null> => {
+  const defaultPhoto = item.taxon?.defaultPhoto;
+  if ( !defaultPhoto ) {
+    return null;
+  }
 
-   const checkV1 = useCallback( async ( uuidString: string | null | undefined, isCurrent: boolean ) => {
-     const seekv1Photos = `${DocumentDirectoryPath}/large`;
-     const photoPath = `${seekv1Photos}/${uuidString}`;
+  const { backupUri, mediumUrl } = defaultPhoto;
+  if ( backupUri ) {
+    if ( Platform.OS === "ios" ) {
+      const uri = backupUri.split( "Pictures/" );
+      return { uri: `${dirPictures}/${uri[1]}` };
+    }
+    try {
+      const encodedData = await readFile( backupUri, { encoding: "base64" } );
+      return { uri: `data:image/jpeg;base64,${encodedData}` };
+    } catch ( e ) {
+      console.log( "Error reading backupUri file in hooks:", e );
+      return null;
+    }
+  }
+  return mediumUrl ? { uri: mediumUrl } : null;
+};
 
-     try {
-       const isv1Photo = await exists( photoPath );
+const loadV1Photo = async ( item: Item ): Promise<Photo | null> => {
+  const seekv1Photos = `${DocumentDirectoryPath}/large`;
+  const photoPath = `${seekv1Photos}/${item.uuidString}`;
 
-       if ( isv1Photo ) {
-         readFile( photoPath, { encoding: "base64" } ).then( ( encodedData ) => {
-           if ( isCurrent ) {
-             setPhoto( { uri: `data:image/jpeg;base64,${encodedData}` } );
-           }
-         } ).catch( () => checkForSeekV2Photos( isCurrent ) );
-       } else {
-         // this is the one being fetched in test device
-         checkForSeekV2Photos( isCurrent );
-       }
-     } catch ( e ) {
-       console.log( e, "error checking for v1 photo existence" );
-     }
-   }, [checkForSeekV2Photos] );
+  let isv1Photo;
+  try {
+    isv1Photo = await exists( photoPath );
+  } catch ( e ) {
+    console.log( e, "error checking for v1 photo existence" );
+    return null;
+  }
 
-   useEffect( () => {
-     let isCurrent = true;
-     if ( item !== null ) {
-       if ( Platform.OS === "ios" ) {
-         checkV1( item.uuidString, isCurrent );
-       } else {
-         checkForSeekV2Photos( isCurrent );
-       }
-     } else {
-       setPhoto( null );
-     }
-     return () => {
-       isCurrent = false;
-     };
-   }, [checkForSeekV2Photos, checkV1, item] );
+  if ( !isv1Photo ) {
+    // this is the one being fetched in test device
+    return loadSeekV2Photo( item );
+  }
+  try {
+    const encodedData = await readFile( photoPath, { encoding: "base64" } );
+    return { uri: `data:image/jpeg;base64,${encodedData}` };
+  } catch {
+    return loadSeekV2Photo( item );
+  }
+};
 
-   return photo;
- };
+const useUserPhoto = ( item: Item | null ): Photo | null => {
+  const [photo, setPhoto] = useState<Photo | null>( null );
+
+  // reset while rendering when there is no item
+  if ( item === null && photo !== null ) {
+    setPhoto( null );
+  }
+
+  useEffect( () => {
+    if ( item === null ) {
+      return;
+    }
+    const load = Platform.OS === "ios" ? loadV1Photo : loadSeekV2Photo;
+    // a photo that loads after the item changed is still set, as before
+    load( item ).then( ( loaded ) => {
+      if ( loaded ) {
+        setPhoto( loaded );
+      }
+    } );
+  }, [item] );
+
+  return photo;
+};
 
 export { useUserPhoto };

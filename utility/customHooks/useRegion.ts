@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Region } from "react-native-maps";
 
 // Empty until a seen observation or the user location provides coordinates
@@ -21,29 +21,34 @@ interface Coords {
   longitude?: number | null;
 }
 
+// A missing coordinate is stored as null, and 0 is a valid coordinate, so check by type
+const hasCoords = ( c: Coords | null ): c is { latitude: number; longitude: number } =>
+  !!c && typeof c.latitude === "number" && typeof c.longitude === "number";
+
+// the seen observation's location wins; the user location is only used when nothing is seen
+const initialRegion = ( coords: Coords | null, seenTaxa: Coords | null ): MaybeRegion => {
+  if ( hasCoords( seenTaxa ) ) { return createRegion( seenTaxa ); }
+  if ( !seenTaxa && hasCoords( coords ) ) { return createRegion( coords ); }
+  return {};
+};
+
 const useRegion = (
   coords: Coords | null,
   seenTaxa: Coords | null
 ) => {
-  const [region, setRegion] = useState<MaybeRegion>( {} );
+  const [region, setRegion] = useState<MaybeRegion>( ( ) => initialRegion( coords, seenTaxa ) );
+  const [prevInputs, setPrevInputs] = useState( { coords, seenTaxa } );
 
-  const setNewRegion = ( newRegion: { latitude: number; longitude: number } ) =>
-    setRegion( createRegion( newRegion ) );
-
-  // A missing coordinate is stored as null, and 0 is a valid coordinate, so check by type
-  useEffect( () => {
-    // if user has seen observation, fetch data based on obs location
-    if ( seenTaxa && typeof seenTaxa.latitude === "number" && typeof seenTaxa.longitude === "number" ) {
-      setNewRegion( { latitude: seenTaxa.latitude, longitude: seenTaxa.longitude } );
+  // update while rendering when an input changes; the region is kept when neither input has a location
+  if ( prevInputs.coords !== coords || prevInputs.seenTaxa !== seenTaxa ) {
+    const seenTaxaChanged = prevInputs.seenTaxa !== seenTaxa;
+    setPrevInputs( { coords, seenTaxa } );
+    if ( seenTaxaChanged && hasCoords( seenTaxa ) ) {
+      setRegion( createRegion( seenTaxa ) );
+    } else if ( !seenTaxa && hasCoords( coords ) ) {
+      setRegion( createRegion( coords ) );
     }
-  }, [seenTaxa] );
-
-  useEffect( () => {
-      // otherwise, fetch data based on user location
-    if ( !seenTaxa && coords && typeof coords.latitude === "number" && typeof coords.longitude === "number" ) {
-      setNewRegion( { latitude: coords.latitude, longitude: coords.longitude } );
-    }
-  }, [coords, seenTaxa] );
+  }
 
   return region;
 };

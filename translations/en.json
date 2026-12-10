@@ -670,7 +670,10 @@
     "use_other_camera": "Use the device's other camera.",
     "location": "Location",
     "disable_location": "Disable location",
-    "enable_location": "Enable location"
+    "enable_location": "Enable location",
+    "close": "Close",
+    "delete_species": "Delete species",
+    "clear_search": "Clear search"
   },
   "review": {
     "title": "Rate this app",

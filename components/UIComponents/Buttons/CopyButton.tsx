@@ -26,11 +26,11 @@ const CopyButton = ( { stringToCopy, children, handleHighlight }: Props ) => {
 
   return (
     <Pressable
+      accessibilityRole="button"
       onPress={copyToClipboard}
       style={viewStyles.pressableArea}
     >
-      {/* eslint-disable-next-line @typescript-eslint/no-unused-vars */}
-      {( { pressed } ) => (
+      {( ) => (
         <View>
           {copied && (
             <ToastAnimation

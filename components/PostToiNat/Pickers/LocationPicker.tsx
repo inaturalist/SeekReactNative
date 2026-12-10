@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
   Image,
   TextInput,
@@ -58,11 +58,10 @@ const LocationPicker = ( {
   const [initialCenter, setInitialCenter] = useState<{ latitude: number; longitude: number } | null>( null );
   const userCoords = useFetchUserLocation( );
 
-  useEffect( ( ) => {
-    if ( region.latitude != null && region.longitude != null && initialCenter === null ) {
-      setInitialCenter( { latitude: region.latitude, longitude: region.longitude } );
-    }
-  }, [region.latitude, region.longitude, initialCenter] );
+  // set while rendering: the first region shown is the center to compare against
+  if ( region.latitude != null && region.longitude != null && initialCenter === null ) {
+    setInitialCenter( { latitude: region.latitude, longitude: region.longitude } );
+  }
 
   const hasUserChangedLocation = initialCenter != null
     && region.latitude != null
@@ -109,15 +108,25 @@ const LocationPicker = ( {
 
   const returnToUserLocation = useCallback( ( ) => setCoords( userCoords ), [userCoords, setCoords] );
 
-  useEffect( ( ) => {
+  // update while rendering whenever the photo location or the user location changes
+  const [prevInputs, setPrevInputs] = useState<{
+    latitude: Props["latitude"];
+    longitude: Props["longitude"];
+    userCoords: Coords | null;
+  } | null>( null );
+  if ( prevInputs === null
+    || prevInputs.latitude !== latitude
+    || prevInputs.longitude !== longitude
+    || prevInputs.userCoords !== userCoords ) {
+    setPrevInputs( { latitude, longitude, userCoords } );
     if ( latitude && longitude ) {
       // if photo has location, set map to that location
       updateRegion( latitude, longitude );
     } else {
       // otherwise, set to user location
-      returnToUserLocation( );
+      setCoords( userCoords );
     }
-  }, [latitude, longitude, returnToUserLocation] );
+  }
 
   const handleLocationChange = ( ) => {
     updateLocation( region.latitude, region.longitude, accuracy );

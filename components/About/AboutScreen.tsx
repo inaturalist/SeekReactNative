@@ -50,6 +50,7 @@ const AboutScreen = ( ) => {
         <StyledText style={[baseTextStyles.body, textStyles.text]}>{i18n.t( "about.join_crowdin" )}</StyledText>
         <PrivacyAndTerms login={!!login} />
         <TouchableOpacity
+          accessibilityRole="button"
           onPress={navToDebug}
           style={viewStyles.debug}
           disabled={disabled}

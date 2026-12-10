@@ -19,6 +19,8 @@ const SearchBar = ( { fetchFilteredObservations, searchText, clearText }: Props 
     <Image source={posting.searchGreen} style={imageStyles.search} />
     {searchText.length > 0 && (
       <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={i18n.t( "accessibility.clear_search" )}
         onPress={clearText}
         style={viewStyles.top}
       >
@@ -29,6 +31,8 @@ const SearchBar = ( { fetchFilteredObservations, searchText, clearText }: Props 
       </TouchableOpacity>
     )}
     <TextInput
+      // no accessibility label so the screen reader reads the typed text, see InputField
+      accessible
       onChangeText={fetchFilteredObservations}
       placeholder={i18n.t( "observations.search" )}
       placeholderTextColor={colors.placeholderGray}

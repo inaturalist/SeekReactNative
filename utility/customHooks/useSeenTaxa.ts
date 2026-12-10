@@ -4,10 +4,10 @@ import realmConfig from "../../models";
 import ObservationRealm from "../../models/ObservationRealm";
 
 const useSeenTaxa = ( id: number | undefined ) => {
-  const [seenTaxa, setSeenTaxa] = useState<ObservationRealm | null>( null );
+  // keyed by id, so a result for a previous id is never returned
+  const [result, setResult] = useState<{ id: number; seen: ObservationRealm | null } | null>( null );
 
   useEffect( () => {
-    setSeenTaxa( null );
     if ( id === undefined ) {
       return;
     }
@@ -18,8 +18,8 @@ const useSeenTaxa = ( id: number | undefined ) => {
       const seen = observations.filtered( `taxon.id == ${id}` )[0];
 
       // seen is undefined when filtered realm is empty
-      if ( isCurrent && seen !== undefined ) {
-        setSeenTaxa( seen );
+      if ( isCurrent ) {
+        setResult( { id, seen: seen ?? null } );
       }
     } ).catch( ( e ) => console.log( "[DEBUG] Failed to open realm, error: ", e ) );
 
@@ -28,7 +28,7 @@ const useSeenTaxa = ( id: number | undefined ) => {
     };
   }, [id] );
 
-  return seenTaxa;
+  return result !== null && result.id === id ? result.seen : null;
 };
 
 export { useSeenTaxa };

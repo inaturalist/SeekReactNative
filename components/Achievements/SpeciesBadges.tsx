@@ -54,6 +54,7 @@ const SpeciesBadges = ( { speciesBadges }: Props ) => {
         onPress={() => fetchBadgesByIconicId( item.iconicTaxonId )}
       >
         <Image
+          testID={item.earned ? "species-badge-earned" : "species-badge-empty"}
           accessible
           accessibilityLabel={i18n.t( item.infoText ?? "" )}
           source={imageSrc}

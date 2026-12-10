@@ -11,7 +11,7 @@ const extendedLog = {
   errorWithExtra: noop,
 };
 
-const log = {
+export const log = {
   extend: jest.fn( () => extendedLog ),
   debug: noop,
   info: noop,
@@ -19,9 +19,6 @@ const log = {
   error: noop,
 };
 
-module.exports = {
-  log,
-  legacyLogfilePath: "seek-log-legacy.txt",
-  logFileNamePrefix: "seek-log",
-  logFileDirectory: "logs",
-};
+export const legacyLogfilePath = "seek-log-legacy.txt";
+export const logFileNamePrefix = "seek-log";
+export const logFileDirectory = "logs";

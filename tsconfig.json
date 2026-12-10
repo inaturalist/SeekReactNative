@@ -7,5 +7,5 @@
     "types": ["jest"]
   },
   "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["flow-typed", "**/node_modules", "**/Pods", "**/__mocks__/**"]
+  "exclude": ["flow-typed", "**/node_modules", "**/Pods"]
 }

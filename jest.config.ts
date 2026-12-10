@@ -4,7 +4,7 @@ const config: Config = {
   preset: "@react-native/jest-preset",
   moduleNameMapper: {
     // commonNames dicts are gitignored; CI has no utility/commonNames/index
-    "^\\.\\./utility/commonNames$": "<rootDir>/tests/mocks/commonNames.js",
+    "^\\.\\./utility/commonNames$": "<rootDir>/tests/mocks/commonNames.ts",
   },
   moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json", "node"],
   transformIgnorePatterns: [
@@ -12,11 +12,11 @@ const config: Config = {
   ],
   setupFiles: [
     "./node_modules/react-native-gesture-handler/jestSetup.js",
-    "<rootDir>/tests/worklets.setup.js",
-    "<rootDir>/tests/jest.setup.js",
+    "<rootDir>/tests/worklets.setup.ts",
+    "<rootDir>/tests/jest.setup.ts",
   ],
   testMatch: ["<rootDir>/tests/**/*.test.{js,ts,tsx}"],
-  setupFilesAfterEnv: ["<rootDir>/tests/jest.post-setup.js"],
+  setupFilesAfterEnv: ["<rootDir>/tests/jest.post-setup.ts"],
 };
 
 export default config;

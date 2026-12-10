@@ -112,8 +112,6 @@
   "overrides": [
     {
       "files": ["*.ts", "*.tsx"],
-      // mocks are outside tsconfig, so they cannot be linted with type information
-      "excludedFiles": ["**/__mocks__/**"],
       "parserOptions": { "projectService": true },
       "rules": {
         "@typescript-eslint/switch-exhaustiveness-check": [
@@ -146,6 +144,17 @@
     {
       "files": ["tests/**/*", "__mocks__/**/*", "e2e/**/*"],
       "env": { "jest": true }
+    },
+    {
+      // jest.fn() passes `any` into mock callbacks, which noImplicitAny misses
+      "files": ["tests/**/*.ts", "tests/**/*.tsx", "__mocks__/**/*.ts", "__mocks__/**/*.tsx"],
+      "rules": {
+        "@typescript-eslint/no-unsafe-argument": 2,
+        "@typescript-eslint/no-unsafe-assignment": 2,
+        "@typescript-eslint/no-unsafe-call": 2,
+        "@typescript-eslint/no-unsafe-member-access": 2,
+        "@typescript-eslint/no-unsafe-return": 2
+      }
     },
     {
       "files": ["tests/**/*"],

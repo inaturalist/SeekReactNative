@@ -8,10 +8,14 @@ import "react-native-get-random-values";
 
 import mockAsyncStorage from "@react-native-async-storage/async-storage/jest/async-storage-mock";
 import mockRNCNetInfo from "@react-native-community/netinfo/jest/netinfo-mock";
+import type * as Navigation from "@react-navigation/native";
 import mockRNDeviceInfo from "react-native-device-info/jest/react-native-device-info-mock";
+import type { GeoPosition } from "react-native-geolocation-service";
+import type * as Reanimated from "react-native-reanimated";
 import mockSafeAreaContext from "react-native-safe-area-context/jest/mock";
+import type Realm from "realm";
 
-jest.mock( "react-native-reanimated", () => require( "react-native-reanimated/mock" ) );
+jest.mock( "react-native-reanimated", () => jest.requireActual<typeof Reanimated>( "react-native-reanimated/mock" ) );
 
 jest.mock( "@react-native-async-storage/async-storage", () => mockAsyncStorage );
 jest.mock( "react-native-device-info", () => mockRNDeviceInfo );
@@ -37,14 +41,14 @@ jest.mock( "react-native-maps" );
 jest.mock( "react-native-exception-handler" );
 
 jest.mock( "@react-navigation/native", () => {
-  const actualNav = jest.requireActual( "@react-navigation/native" );
+  const actualNav = jest.requireActual<typeof Navigation>( "@react-navigation/native" );
   return {
     ...actualNav,
     useNavigation: () => ( {
       navigate: jest.fn(),
       dispatch: jest.fn(),
       // To intercept on focus listener
-      addListener: ( event, callback ) => {
+      addListener: ( event: string, callback: () => void ) => {
         if ( event === "focus" ) {
           callback();
         }
@@ -57,9 +61,12 @@ jest.mock( "@react-navigation/native", () => {
   };
 } );
 
+// the app reads only these coordinates
+interface MockPosition { coords: Pick<GeoPosition["coords"], "latitude" | "longitude" | "accuracy"> }
+
 jest.mock( "react-native-geolocation-service", () => ( {
-  getCurrentPosition: jest.fn().mockImplementation( ( successCallback ) => {
-    const position = {
+  getCurrentPosition: jest.fn().mockImplementation( ( successCallback: ( position: MockPosition ) => void ) => {
+    const position: MockPosition = {
       coords: {
         latitude: 42.42,
         longitude: 42.42,
@@ -72,7 +79,7 @@ jest.mock( "react-native-geolocation-service", () => ( {
 } ) );
 
 jest.mock( "react-native-geocoder", () => ( {
-  geocodePosition: jest.fn().mockImplementation( ( { lat: _lat, lng: _lng } ) => {
+  geocodePosition: jest.fn().mockImplementation( ( { lat: _lat, lng: _lng }: { lat: number | null; lng: number | null } ) => {
     return new Promise( ( resolve, _reject ) => {
       resolve( [
         {
@@ -96,17 +103,18 @@ jest.mock( "react-native-geocoder", () => ( {
 } ) );
 
 jest.mock( "realm", () => {
-  const actualRealm = jest.requireActual( "realm" );
-  actualRealm.open = jest.fn(
-    ( _config ) =>
+  const actualRealm = jest.requireActual<typeof Realm>( "realm" );
+  // the stub database is not a Realm instance, so open() is swapped in outside the class type
+  return Object.assign( actualRealm, { open: jest.fn(
+    ( _config: unknown ) =>
       new Promise( ( resolve ) => {
         resolve( {
-          objects: jest.fn( ( table ) => {
+          objects: jest.fn( ( table: string | { schema: { name: string } } ) => {
             switch ( typeof table === "string" ? table : table.schema.name ) {
               case "BadgeRealm":
                 return {
                   filtered: jest.fn( () => {
-                    return new Array( 0 );
+                    return new Array<unknown>( 0 );
                   } ),
                 };
               case "LoginRealm":
@@ -125,7 +133,7 @@ jest.mock( "realm", () => {
                   },
                 ];
               case "TaxonRealm":
-                return new Array( 42 );
+                return new Array<unknown>( 42 );
               case "ObservationRealm":
                 return [
                   {
@@ -172,8 +180,7 @@ jest.mock( "realm", () => {
           write: jest.fn( () => {} ),
         } );
       } )
-  );
-  return actualRealm;
+  ) } );
 } );
 
 jest.mock( "react-native-vision-camera" );

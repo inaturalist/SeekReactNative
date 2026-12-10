@@ -1,4 +1,6 @@
+import type { RenderOptions } from "@testing-library/react-native";
 import { render } from "@testing-library/react-native";
+import type { PropsWithChildren, ReactElement } from "react";
 import React from "react";
 
 import { AppOrientationProvider } from "../components/Providers/AppOrientationProvider";
@@ -8,7 +10,7 @@ import { ObservationProvider } from "../components/Providers/ObservationProvider
 import { SpeciesDetailProvider } from "../components/Providers/SpeciesDetailProvider";
 import { UserContext } from "../components/Providers/UserLoginProvider";
 
-const AllTheProviders = ( { children } ) => {
+const AllTheProviders = ( { children }: PropsWithChildren ) => {
   return (
     <LanguageContext.Provider
       value={{
@@ -22,20 +24,15 @@ const AllTheProviders = ( { children } ) => {
           userProfile: {
             login: "some_name",
             icon: "some_photo",
+            isAdmin: false,
           },
+          updateLogin: jest.fn(),
         }}
       >
-        <AppOrientationProvider value={{}}>
-          <SpeciesDetailProvider
-            value={{
-              id: 1,
-              region: {},
-              setId: jest.fn(),
-              setRegion: jest.fn(),
-            }}
-          >
-            <ChallengeProvider value={{}}>
-              <ObservationProvider value={{}}>
+        <AppOrientationProvider>
+          <SpeciesDetailProvider>
+            <ChallengeProvider>
+              <ObservationProvider>
                 {children}
               </ObservationProvider>
             </ChallengeProvider>
@@ -46,7 +43,7 @@ const AllTheProviders = ( { children } ) => {
   );
 };
 
-const customRender = ( ui, options ) =>
+const customRender = ( ui: ReactElement, options?: RenderOptions ) =>
   render( ui, { wrapper: AllTheProviders, ...options } );
 
 // re-export everything

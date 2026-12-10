@@ -8,7 +8,7 @@ const loadE2eSourceExts = (): string[] => JSON.parse( execFileSync(
   "node",
   ["-e", "require( \"./metro.config.js\" )().then( c => console.log( JSON.stringify( c.resolver.sourceExts ) ) )"],
   { encoding: "utf8", env: { ...process.env, MOCK_MODE: "e2e" } },
-) );
+) ) as string[];
 
 // Detox builds swap modules for their *.e2e-mock.* siblings through Metro's
 // sourceExts; a mock whose extension Metro does not list ships the real module.

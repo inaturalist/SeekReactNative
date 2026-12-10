@@ -30,7 +30,12 @@ const mockFrame = {
 };
 
 const style = { flex: 1, backgroundColor: "red" };
-export class mockCamera extends React.PureComponent {
+
+interface MockCameraProps {
+  outputs?: ( { onFrame?: ( frame: typeof mockFrame ) => void } | undefined )[];
+}
+
+export class mockCamera extends React.PureComponent<MockCameraProps> {
   static async getAvailableCameraDevices() {
     return [
       {
@@ -64,7 +69,7 @@ export class mockCamera extends React.PureComponent {
   }
 }
 
-export const mockSortDevices = ( _left, _right ) => 1;
+export const mockSortDevices = ( _left: unknown, _right: unknown ) => 1;
 
 const mockDevice = {
   devices: ["wide-angle-camera"],
@@ -88,7 +93,7 @@ const mockDevice = {
 // Stable identities. A fresh object or function on each call changes hook
 // dependencies (camera focus reset, location permission) and re-renders forever,
 // so Detox never sees the app go idle.
-export const mockUseCameraDevice = ( _deviceType ) => mockDevice;
+export const mockUseCameraDevice = ( _deviceType: unknown ) => mockDevice;
 
 const mockCameraPermission = {
   hasPermission: true,
@@ -107,7 +112,7 @@ const mockLocation = {
 export const mockUseLocation = () => mockLocation;
 
 const mockAsyncRunner = {
-  runAsync: ( cb ) => {
+  runAsync: ( cb: () => void ) => {
     cb();
     return true;
   },
@@ -115,9 +120,12 @@ const mockAsyncRunner = {
 
 export const mockUseAsyncRunner = () => mockAsyncRunner;
 
-export const mockUseFrameOutput = ( options ) => options;
+export const mockUseFrameOutput = <T, >( options: T ) => options;
 
-const mockCapturePhotoToFile = async ( _settings, callbacks = {} ) => {
+const mockCapturePhotoToFile = async (
+  _settings: unknown,
+  callbacks: { onDidCapturePhoto?: () => void } = {},
+) => {
   // TODO: this only works on iOS
   return CameraRoll.getPhotos( {
     first: 20,

@@ -146,6 +146,7 @@
     "eslint-plugin-testing-library": "^7.16.2",
     "husky": "^9.1.7",
     "jest": "^29.7.0",
+    "lint-staged": "^16.4.0",
     "node-downloader-helper": "^2.1.10",
     "patch-package": "^8.0.1",
     "prettier": "^3.2.2",
@@ -156,11 +157,11 @@
     "yargs": "^17.7.2"
   },
   "engines": {
-    "node": ">= 22.11.0"
+    "node": ">= 24"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
-      "eslint --cache --cache-location .eslintcache"
+      "eslint --fix --cache --cache-location .eslintcache"
     ]
   },
   "allowScripts": {

@@ -27,6 +27,7 @@ const HomeScreen = ( ) => {
   const [showUploadCard, setShowUploadCard] = useState( false );
   const [successfulUploads, setSuccessfulUploads] = useState( 0 );
   const [numPendingUploads, setNumPendingUploads] = useState( 0 );
+  const [uploadCardKey, setUploadCardKey] = useState( 0 );
 
   const openModal = ( ) => setModal( true );
   const closeModal = ( ) => setModal( false );
@@ -67,13 +68,17 @@ const HomeScreen = ( ) => {
 
       if ( numUnseenUploads > 0 ) {
         setShowUploadCard( true );
+        setNumPendingUploads( 0 );
         setSuccessfulUploads( numUnseenUploads );
       } else {
         const allUploads = await checkForUploads( );
         const pendingUploads = allUploads.filtered( "photo.uploadSucceeded == false AND photo.uploadFailed == false" ).length;
         if ( pendingUploads > 0 ) {
+          // reset the card, since it may still show the result of an earlier upload
           setShowUploadCard( true );
+          setSuccessfulUploads( 0 );
           setNumPendingUploads( pendingUploads );
+          setUploadCardKey( key => key + 1 );
         }
       }
     };
@@ -100,6 +105,7 @@ const HomeScreen = ( ) => {
       />
       {showUploadCard && (
         <UploadStatus
+          key={uploadCardKey}
           successfulUploads={successfulUploads}
           numPendingUploads={numPendingUploads}
           updateSuccessfulUploads={updateSuccessfulUploads}

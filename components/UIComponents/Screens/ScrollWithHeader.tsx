@@ -38,7 +38,7 @@ const ScrollWithHeader = ( {
 }: Props ) => {
   const navigation = useNavigation<RootStackScreenProps<keyof RootStackParamList>["navigation"]>( );
   const { name } = useRoute<RootStackScreenProps<keyof RootStackParamList>["route"] | DrawerStackScreenProps<keyof DrawerParamList>["route"]>( );
-  const scrollView = useRef<any>( null );
+  const scrollView = useRef<ScrollView>( null );
 
   useScrollToTop( scrollView, navigation, name );
 

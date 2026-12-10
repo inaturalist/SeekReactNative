@@ -22,6 +22,14 @@ describe( "pluralization", ( ) => {
   } );
 } );
 
+describe( "downtime message with no known hour count", ( ) => {
+  it.each( ["en", "ru"] )( "is translated in %s", ( locale ) => {
+    const text = i18n.t( "post_to_inat_card.error_downtime_a_few_hours", { locale } );
+    expect( text ).not.toMatch( /missing|\{\{/ );
+    expect( text ).toEqual( i18n.translations[locale].post_to_inat_card.error_downtime_a_few_hours );
+  } );
+} );
+
 describe( "Croatian plural rule", ( ) => {
   const rule = i18n.pluralization.get( "hr" );
   it.each( [

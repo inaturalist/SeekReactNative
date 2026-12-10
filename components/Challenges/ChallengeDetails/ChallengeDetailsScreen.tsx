@@ -3,6 +3,8 @@ import React, { useCallback, useEffect, useState } from "react";
 import Realm from "realm";
 
 import realmConfig from "../../../models";
+import type { ChallengePOJO } from "../../../models/ChallengeRealm";
+import ChallengeRealm, { challengeToPOJO } from "../../../models/ChallengeRealm";
 import { useChallenge } from "../../Providers/ChallengeProvider";
 import ScrollNoHeader from "../../UIComponents/Screens/ScrollNoHeader";
 import ChallengeDetailsContainer from "./ChallengeDetailsContainer";
@@ -11,13 +13,13 @@ import ChallengeDetailsHeader from "./ChallengeDetailsHeader";
 const ChallengeDetailsScreen = ( ) => {
   const { challengeIndex } = useChallenge( );
   const isFocused = useIsFocused( );
-  const [challenge, setChallenge] = useState( null );
+  const [challenge, setChallenge] = useState<ChallengePOJO | null>( null );
 
-  const fetchChallenge = ( index ) => {
+  const fetchChallenge = ( index: number | null ) => {
     Realm.open( realmConfig )
       .then( ( realm ) => {
-        const challenges = realm.objects( "ChallengeRealm" ).filtered( `index == ${String( index )}` );
-        setChallenge( challenges[0] );
+        const fetched = realm.objects( ChallengeRealm ).filtered( `index == ${String( index )}` )[0];
+        setChallenge( fetched ? challengeToPOJO( fetched ) : null );
       } ).catch( ( err ) => {
         console.log( "[DEBUG] Failed to open realm, error: ", err );
       } );

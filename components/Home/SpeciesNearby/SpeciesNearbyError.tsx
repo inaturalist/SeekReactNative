@@ -69,7 +69,7 @@ const SpeciesNearbyError = ( {
           <Image source={error === "internet_error" ? icons.internet : icons.error} />
           <StyledText style={[baseTextStyles.bodyWhite, textStyles.text]}>
             {error === "downtime"
-              ? i18n.t( "results.error_downtime_plural", { count: i18n.t( "results.error_few" ) } )
+              ? i18n.t( "post_to_inat_card.error_downtime_a_few_hours" )
               : i18n.t( `species_nearby.${error}` )}
           </StyledText>
         </View>

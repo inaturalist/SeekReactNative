@@ -14,6 +14,7 @@ import icons from "../../assets/icons";
 import logos from "../../assets/logos";
 import i18n from "../../i18n";
 import realmConfig from "../../models";
+import NotificationRealm from "../../models/NotificationRealm";
 import { colors } from "../../styles/global";
 import { imageStyles, viewStyles } from "../../styles/uiComponents/footer";
 import type { DrawerParamList, DrawerStackScreenProps } from "../Navigation/types";
@@ -32,7 +33,7 @@ const Footer = () => {
     let isCurrent = true;
     const fetchNotifications = () => {
       Realm.open( realmConfig ).then( ( realm ) => {
-        const newNotifications = realm.objects( "NotificationRealm" ).filtered( "viewed == false" ).length;
+        const newNotifications = realm.objects( NotificationRealm ).filtered( "viewed == false" ).length;
         if ( !isCurrent ) { return; }
         if ( newNotifications > 0 ) {
           setNotifications( true );

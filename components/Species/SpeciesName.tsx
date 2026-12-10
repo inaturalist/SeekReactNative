@@ -10,7 +10,7 @@ interface Props {
   readonly loading: boolean;
   readonly taxon: {
     scientificName: string;
-  };
+  } | null;
   readonly id: number;
   readonly selectedText: boolean;
   readonly highlightSelectedText: ( ) => void;
@@ -18,7 +18,7 @@ interface Props {
 
 const SpeciesName = ( { loading, taxon, id, selectedText, highlightSelectedText }: Props ) => {
   const commonName = useCommonName( id );
-  const scientificName = taxon && taxon.scientificName;
+  const scientificName = taxon ? taxon.scientificName : "";
 
   return (
     <>

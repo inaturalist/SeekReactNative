@@ -8,20 +8,8 @@ import ChallengeModal from "../Modals/ChallengeEarnedModal";
 import ChallengeUnearnedModal from "../Modals/ChallengeUnearnedModal";
 import Modal from "../UIComponents/Modals/Modal";
 import BadgeContainer from "./BadgeContainer";
+import type { ChallengeBadge } from "./hooks/achievementHooks";
 import { useFetchChallenges } from "./hooks/achievementHooks";
-
-interface ChallengeBadge {
-  index: number;
-  startedDate: Date;
-  availableDate: Date;
-  backgroundName: string;
-  sponsorName: string;
-  secondLogo: string;
-  badgeName: string;
-  percentComplete: number;
-  name: string;
-  earnedIconName: string;
-}
 
 const ChallengeBadges = ( ) => {
   const challengeBadges = useFetchChallenges( );
@@ -43,9 +31,11 @@ const ChallengeBadges = ( ) => {
       };
 
       return (
-        <TouchableOpacity onPress={openChallengeBadgeModal} key={item.earnedIconName}>
+        <TouchableOpacity onPress={openChallengeBadgeModal}>
           <Image
-            source={item.percentComplete === 100 ? badgeImages[item.earnedIconName] : badgeImages.badge_empty}
+            source={"percentComplete" in item && item.percentComplete === 100
+              ? badgeImages[item.earnedIconName ?? ""]
+              : badgeImages.badge_empty}
             style={imageStyles.badgeIcon}
           />
         </TouchableOpacity>
@@ -68,7 +58,7 @@ const ChallengeBadges = ( ) => {
         <Modal
           showModal={showModal}
           closeModal={closeModal}
-          modal={selectedChallenge.percentComplete === 100 ? (
+          modal={"percentComplete" in selectedChallenge && selectedChallenge.percentComplete === 100 ? (
             <ChallengeModal
               challenge={selectedChallenge}
               closeModal={closeModal}

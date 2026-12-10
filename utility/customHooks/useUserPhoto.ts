@@ -7,21 +7,20 @@ import { dirPictures } from "../dirStorage";
 const useUserPhoto = ( item: {
   taxon: {
     defaultPhoto?: {
-      backupUri?: string;
-      mediumUrl?: string;
-      lastUpdated?: Date;
-    };
-  };
-  uuidString?: string;
- } | null ): { uri: string } => {
+      backupUri?: string | null;
+      mediumUrl?: string | null;
+      lastUpdated?: Date | null;
+    } | null;
+  } | null;
+  uuidString?: string | null;
+ } | null ): { uri: string } | null => {
    const [photo, setPhoto] = useState<{ uri: string } | null>( null );
 
-   const checkForSeekV2Photos = useCallback( ( isCurrent ) => {
+   const checkForSeekV2Photos = useCallback( ( isCurrent: boolean ) => {
      if ( !item ) {
        return;
      }
-     const { taxon } = item;
-     const { defaultPhoto } = taxon;
+     const defaultPhoto = item.taxon?.defaultPhoto;
      if ( !defaultPhoto ) {
        return;
      }
@@ -48,7 +47,7 @@ const useUserPhoto = ( item: {
      }
    }, [item] );
 
-   const checkV1 = useCallback( async ( uuidString: string, isCurrent ) => {
+   const checkV1 = useCallback( async ( uuidString: string | null | undefined, isCurrent: boolean ) => {
      const seekv1Photos = `${DocumentDirectoryPath}/large`;
      const photoPath = `${seekv1Photos}/${uuidString}`;
 

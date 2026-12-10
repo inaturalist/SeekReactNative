@@ -1,19 +1,20 @@
-import inatjs from "inaturalistjs";
 import { useEffect, useState } from "react";
 import Realm from "realm";
 
+import { fetchTaxon } from "../../../api/taxa";
 import i18n from "../../../i18n";
 import realmConfig from "../../../models";
+import ObservationRealm from "../../../models/ObservationRealm";
 import { withRateLimitRetry } from "../../../utility/apiRetry";
 
 const useSpeciesSeen = ( id: number ) => {
-  const [seenTaxa, setSeenTaxa] = useState<any>( );
+  const [seenTaxa, setSeenTaxa] = useState<ObservationRealm | undefined>( );
 
   useEffect( ( ) => {
     const fetchSpeciesSeen = async ( ) => {
       if ( id === null ) { return; }
       const realm = await Realm.open( realmConfig );
-      const observations = realm.objects( "ObservationRealm" );
+      const observations = realm.objects( ObservationRealm );
       const seen = observations.filtered( `taxon.id == ${id}` )[0];
 
       if ( seen ) {
@@ -29,10 +30,17 @@ const useSpeciesSeen = ( id: number ) => {
 
 interface Taxon {
   rank: string;
-  name: string | null;
+  name: string;
+  preferred_common_name?: string | void | null;
 }
 
-const createTaxonomyList = ( ancestors: Taxon[], scientificName?: string | null ) => {
+interface Photo {
+  attribution: string;
+  license_code: string | null;
+  medium_url: string;
+}
+
+const createTaxonomyList = ( ancestors: Taxon[], scientificName: string ) => {
   const taxonomyList: Taxon[] = [];
   const ranks = ["kingdom", "phylum", "class", "order", "family", "genus"];
   ancestors.forEach( ( ancestor ) => {
@@ -43,7 +51,7 @@ const createTaxonomyList = ( ancestors: Taxon[], scientificName?: string | null 
 
   taxonomyList.push( {
     rank: "species",
-    name: scientificName || null,
+    name: scientificName,
   } );
 
   return taxonomyList;
@@ -53,12 +61,12 @@ interface TaxonDetails {
   taxon: {
     id: number;
     scientificName: string;
-    iconicTaxonId: number;
+    iconicTaxonId: number | null;
   };
-  photos: object[];
+  photos: Photo[];
   details: {
-    wikiUrl: string;
-    about: string;
+    wikiUrl: string | null;
+    about: string | null;
     timesSeen: number;
     ancestors: Taxon[];
     stats: {
@@ -77,7 +85,7 @@ const useTaxonDetails = ( id: number ) => {
       const localeParams = { locale: i18n.locale };
 
       try {
-        const response = await withRateLimitRetry( ( ) => inatjs.taxa.fetch( id, localeParams ) );
+        const response = await withRateLimitRetry( ( ) => fetchTaxon( id, localeParams ) );
         if ( !isActive ) { return; }
         const taxa = response.results[0];
         const scientificName = taxa.name;
@@ -118,6 +126,7 @@ const useTaxonDetails = ( id: number ) => {
   return taxonDetails;
 };
 
+export type { Photo, Taxon, TaxonDetails };
 export {
   useSpeciesSeen,
   useTaxonDetails,

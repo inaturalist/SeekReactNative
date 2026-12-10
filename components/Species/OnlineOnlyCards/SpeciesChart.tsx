@@ -25,12 +25,12 @@ interface Datum {
 
 interface DecoratorProps {
   readonly data: Datum[];
-  // These are propped in by LineChart, don't know how to satisfy TS here
-  x: ( _: number ) => NumberProp;
-  y: ( _: number ) => NumberProp;
+  // LineChart passes these to its children
+  x?: ( _: number ) => NumberProp;
+  y?: ( _: number ) => NumberProp;
 }
 
-const Decorator = ( { data, x, y }: DecoratorProps ) => data.map( ( value ) => (
+const Decorator = ( { data, x, y }: DecoratorProps ) => x && y && data.map( ( value ) => (
   <Circle
     key={`circle-${value.month}`}
     cx={x( value.month )}
@@ -58,7 +58,7 @@ const SpeciesChart = ( { id, region }: Props ) => {
     }
     setLoading( true );
     if ( !loading ) {
-      const chartData = await fetchHistogram( id, localSeasonality ? region : null ) as Datum[];
+      const chartData = await fetchHistogram( id, localSeasonality && region.latitude !== undefined ? region : undefined ) as Datum[];
       setData( chartData );
     }
   }, [id, localSeasonality, region, loading] );

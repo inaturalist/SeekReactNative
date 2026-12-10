@@ -4,7 +4,10 @@ import { Alert } from "react-native";
 import Realm from "realm";
 
 import i18n from "../i18n";
+import ChallengeRealm from "../models/ChallengeRealm";
 import realmConfig from "../models/index";
+import ObservationRealm from "../models/ObservationRealm";
+import TaxonRealm from "../models/TaxonRealm";
 import { checkIfChallengeAvailable, isDateInFuture, isWithinCurrentMonth } from "./dateHelpers";
 import challengesDict from "./dictionaries/challengesDict";
 import missionsDict from "./dictionaries/missionsDict";
@@ -13,22 +16,23 @@ import { createNotification, isDuplicateNotification } from "./notificationHelpe
 
 const calculatePercent = ( seen: number, total: number ): number => Math.round( ( seen / total ) * 100 );
 
-const setChallengeProgress = async ( index: number ): Promise<void> => AsyncStorage.setItem( "challengeProgress", index.toString() );
+// "none" clears the challenge in progress
+const setChallengeProgress = async ( index: number | "none" ): Promise<void> => AsyncStorage.setItem( "challengeProgress", index.toString() );
 
-const fetchIncompleteChallenges = ( realm: Realm ): any => {
-  const incomplete = realm.objects( "ChallengeRealm" ).filtered( "percentComplete != 100 AND startedDate != null" );
+const fetchIncompleteChallenges = ( realm: Realm ): Realm.Results<ChallengeRealm> => {
+  const incomplete = realm.objects( ChallengeRealm ).filtered( "percentComplete != 100 AND startedDate != null" );
   return incomplete;
 };
 
-const fetchObservationsAfterChallengeStarted = ( realm: Realm, challenge: { startedDate: Date } ): any[] => {
+const fetchObservationsAfterChallengeStarted = ( realm: Realm, challenge: { startedDate: Date | null } ): ObservationRealm[] => {
   const { startedDate } = challenge;
 
-  const seenTaxa: any[] = [];
-  const observations = realm.objects( "ObservationRealm" ).sorted( "date" );
+  const seenTaxa: ObservationRealm[] = [];
+  const observations = realm.objects( ObservationRealm ).sorted( "date" );
 
   if ( startedDate ) {
-    observations.forEach( ( observation: any ) => {
-      if ( observation.date >= startedDate ) {
+    observations.forEach( ( observation ) => {
+      if ( observation.date && observation.date >= startedDate ) {
         seenTaxa.push( observation );
       }
     } );
@@ -36,28 +40,20 @@ const fetchObservationsAfterChallengeStarted = ( realm: Realm, challenge: { star
   return seenTaxa;
 };
 
-interface Challenge {
-  index: number;
-  percentComplete: number;
-  numbersObserved: number[];
-  totalSpecies: number;
-  completedDate: Date;
-}
-
-const checkForChallengeInProgress = ( percentComplete: number, prevPercent: number, challenge: Challenge ): void => {
+const checkForChallengeInProgress = ( percentComplete: number, prevPercent: number, challenge: ChallengeRealm ): void => {
   if ( percentComplete >= 75 && prevPercent < 75 ) {
     createNotification( "challengeProgress", challenge.index );
   }
 };
 
-const checkForChallengeComplete = ( percentComplete: number, challenge: Challenge ): void => {
+const checkForChallengeComplete = ( percentComplete: number, challenge: ChallengeRealm ): void => {
   if ( percentComplete === 100 ) {
     challenge.completedDate = new Date();
     createNotification( "challengeCompleted", challenge.index );
   }
 };
 
-const updateChallengePercentages = ( challenge: Challenge ): void => {
+const updateChallengePercentages = ( challenge: ChallengeRealm ): void => {
   const prevPercent = challenge.percentComplete;
   const totalSeen = challenge.numbersObserved.reduce( ( acc, val ) => acc + val, 0 );
   const newPercent = calculatePercent( totalSeen, challenge.totalSpecies );
@@ -73,7 +69,7 @@ const updateChallengePercentages = ( challenge: Challenge ): void => {
   checkForChallengeInProgress( newPercent, prevPercent, challenge );
 };
 
-const updateNumberObservedPerMission = ( challenge: Challenge, count: number, number: number ): number => {
+const updateNumberObservedPerMission = ( challenge: ChallengeRealm, count: number, number: number ): number => {
   let totalSeen = 0;
 
   if ( count <= number ) {
@@ -86,15 +82,15 @@ const updateNumberObservedPerMission = ( challenge: Challenge, count: number, nu
   return totalSeen;
 };
 
-const checkForAncestors = ( seenTaxa: any[], taxaId: number ): number[] => {
+const checkForAncestors = ( seenTaxa: ObservationRealm[], taxaId: number ): number[] => {
   const taxaWithAncestors = seenTaxa.filter( ( t ) => (
     t.taxon && t.taxon.ancestorIds.length > 0
   ) );
   const matchingAncestors: number[] = [];
 
-  taxaWithAncestors.forEach( ( taxon ) => {
-    const { ancestorIds } = taxon.taxon;
-    const ancestors = Object.keys( ancestorIds ).map( ( id ) => ancestorIds[id] );
+  taxaWithAncestors.forEach( ( observation ) => {
+    if ( !observation.taxon ) { return; }
+    const ancestors = Array.from( observation.taxon.ancestorIds );
     if ( ancestors.includes( taxaId ) ) {
       matchingAncestors.push( taxaId );
     }
@@ -102,12 +98,7 @@ const checkForAncestors = ( seenTaxa: any[], taxaId: number ): number[] => {
   return matchingAncestors;
 };
 
-interface SeenTaxon {
-  taxon: {
-    iconicTaxonId: number;
-  };
-}
-const calculateTaxaSeenPerMission = ( types: string[], seenTaxa: SeenTaxon[] ): number => {
+const calculateTaxaSeenPerMission = ( types: string[], seenTaxa: ObservationRealm[] ): number => {
   let count = 0;
 
   types.forEach( ( taxa ) => {
@@ -164,12 +155,12 @@ const recalculateChallenges = (): void => {
 
 const startChallenge = ( index: number ): void => {
   Realm.open( realmConfig ).then( ( realm ) => {
-    const challenges = realm.objects( "ChallengeRealm" ).filtered( `index == ${index}` );
+    const challenges = realm.objects( ChallengeRealm ).filtered( `index == ${index}` );
 
     challenges.forEach( ( challenge ) => {
       realm.write( () => {
         challenge.startedDate = new Date();
-        challenge.numbersObserved = [0, 0, 0, 0, 0];
+        challenge.numbersObserved.splice( 0, challenge.numbersObserved.length, 0, 0, 0, 0, 0 );
       } );
     } );
   } ).catch( ( err ) => {
@@ -216,7 +207,7 @@ const showAdminAlert = ( ): void => {
   // this lets admins know that they should expect to see the
   // newest challenge before the start of the month
   Alert.alert(
-    null,
+    "",
     i18n.t( "challenges_card.inat_admin" )
   );
 };
@@ -243,7 +234,7 @@ const setupChallenges = async ( isAdmin: boolean ): Promise<void> => {
             adminAlertShown = true;
           }
 
-          realm.create( "ChallengeRealm", {
+          realm.create( ChallengeRealm, {
             name: challenge.name,
             description: challenge.description,
             totalSpecies: challenge.totalSpecies,
@@ -283,7 +274,7 @@ const setChallengesCompleted = ( challenges: string ): void => {
 const checkNumberOfChallengesCompleted = (): void => {
   Realm.open( realmConfig )
     .then( ( realm: Realm ) => {
-      const challengesCompleted = realm.objects( "ChallengeRealm" ).filtered( "startedDate != null AND percentComplete == 100" ).length;
+      const challengesCompleted = realm.objects( ChallengeRealm ).filtered( "startedDate != null AND percentComplete == 100" ).length;
 
       setChallengesCompleted( challengesCompleted.toString() );
       recalculateChallenges();
@@ -292,12 +283,13 @@ const checkNumberOfChallengesCompleted = (): void => {
     } );
 };
 
-const getChallengesCompleted = async (): Promise<string | unknown> => {
+// undefined when the count could not be read, so no completed challenge is shown
+const getChallengesCompleted = async (): Promise<string | null | undefined> => {
   try {
     const earned = await AsyncStorage.getItem( "challengesCompleted" );
     return earned;
-  } catch ( error ) {
-    return ( error );
+  } catch ( _error ) {
+    return undefined;
   }
 };
 
@@ -314,8 +306,8 @@ const getChallengeProgress = async (): Promise<number | null | unknown> => {
 };
 
 const checkForChallengesCompleted = async ( ): Promise<{
-  challengeInProgress: any | null;
-  challengeComplete: any | null;
+  challengeInProgress: ChallengeRealm | null;
+  challengeComplete: ChallengeRealm | null;
 }> => {
   const prevChallengesCompleted = await getChallengesCompleted();
   const challengeProgressIndex = await getChallengeProgress();
@@ -326,18 +318,18 @@ const checkForChallengesCompleted = async ( ): Promise<{
         let challengeInProgress;
         let challengeComplete;
 
-        const challenges = realm.objects( "ChallengeRealm" )
+        const challenges = realm.objects( ChallengeRealm )
           .filtered( "startedDate != null AND percentComplete == 100" )
           .sorted( "completedDate", true );
 
         if ( challengeProgressIndex !== null ) {
-          const incompleteChallenges = realm.objects( "ChallengeRealm" )
+          const incompleteChallenges = realm.objects( ChallengeRealm )
             .filtered( `index == ${Number( challengeProgressIndex )} AND percentComplete != 100` );
 
           [challengeInProgress] = incompleteChallenges;
         }
 
-        if ( challenges.length > prevChallengesCompleted ) {
+        if ( challenges.length > Number( prevChallengesCompleted ) ) {
           [challengeComplete] = challenges;
         }
 
@@ -383,7 +375,7 @@ const fetchUnobservedChallengeTaxaIds = ( missions: Mission[], index: number ): 
 const fetchAllObservedTaxaIds = async ( ): Promise<number[]> => {
   try {
     const realm = await Realm.open( realmConfig );
-    const observations = realm.objects( "TaxonRealm" );
+    const observations = realm.objects( TaxonRealm );
     const ids = observations.map( obs => obs.id );
     return ids;
   } catch ( e ) {

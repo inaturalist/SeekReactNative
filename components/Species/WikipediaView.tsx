@@ -13,7 +13,7 @@ const WikipediaView = ( { navigation, route }: Props ) => {
 
   const wikiLocale = i18n.locale.split( "-" )[0].toLowerCase();
 
-  if ( wikiLocale === "en" ) {
+  if ( wikiLocale === "en" && wikiUrl ) {
     uri = wikiUrl;
   } else {
     uri = `http://${wikiLocale}.wikipedia.org/wiki/${scientificName}`;

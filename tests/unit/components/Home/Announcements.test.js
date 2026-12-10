@@ -5,6 +5,11 @@ import { render, screen } from "tests/jest-utils";
 
 import Announcements from "../../../../components/Home/Announcements/Announcements";
 
+// The real helper makes a network request before search runs, so waitFor timed out under load
+jest.mock( "../../../../utility/tokenHelpers", () => ( {
+  fetchJSONWebToken: jest.fn( () => Promise.resolve( "some_api_token" ) ),
+} ) );
+
 const mockAnnouncement = {
   id: 1,
   body: "<p>This is a mobile announcement</p>",

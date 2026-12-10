@@ -9,68 +9,17 @@ import { getTaxonCommonName } from "../../utility/commonNamesHelpers";
 import { capitalizeNames } from "../../utility/helpers";
 import SpeciesDetailCard from "../UIComponents/SpeciesDetailCard";
 import StyledText from "../UIComponents/StyledText";
+import type { Taxon } from "./hooks/speciesDetailHooks";
 
-interface Taxon {
-  rank: string;
-  name: string;
-  preferred_common_name: string | void | null;
-}
 interface Props {
   readonly ancestors?: Taxon[];
-  readonly predictions: {
-    taxon_id: number;
-    rank: number;
-    name: string;
-  }[];
   readonly id: number;
 }
 
-const SpeciesTaxonomy = ( { ancestors, predictions, id }: Props ) => {
+const SpeciesTaxonomy = ( { ancestors, id }: Props ) => {
   const [taxonomyList, setTaxonomyList] = useState<Taxon[]>( [] );
 
   let marginLeft = 0;
-
-  useEffect( ( ) => {
-    const rankNames = ["kingdom", "phylum", "class", "order", "family", "genus", "species"];
-    const ranks = [70, 60, 50, 40, 30, 20, 10];
-
-    const createAncestors = ( ) => {
-      const predictionAncestors: Promise<Taxon>[] = [];
-
-      if ( !predictions ) {
-        return;
-      }
-
-      predictions.forEach( ( ancestor ) => {
-        if ( !ranks.includes( ancestor.rank ) ) {
-          return;
-        }
-
-        predictionAncestors.push(
-          getTaxonCommonName( ancestor.taxon_id )
-            .then( ( name ) => {
-              const rankIndex = ranks.indexOf( ancestor.rank );
-
-              const taxon = {
-                rank: rankNames[rankIndex],
-                name: ancestor.name,
-                preferred_common_name: name,
-              };
-
-              return taxon;
-            } )
-        );
-      } );
-
-      Promise.all( predictionAncestors ).then( ( result ) => {
-        setTaxonomyList( result );
-      } );
-    };
-
-    if ( predictions && predictions.length > 0 ) {
-      createAncestors( );
-    }
-  }, [predictions] );
 
   useEffect( ( ) => {
     if ( ( ancestors && ancestors.length > 0 ) ) {

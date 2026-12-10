@@ -3,6 +3,10 @@ import * as createUUID from "uuid";
 
 import type { ObservationImage } from "../components/Providers/ObservationProvider";
 import realmConfig from "../models/index";
+import type { ObservationPOJO } from "../models/ObservationRealm";
+import ObservationRealm, { observationToPOJO } from "../models/ObservationRealm";
+import PhotoRealm from "../models/PhotoRealm";
+import TaxonRealm from "../models/TaxonRealm";
 import { checkNumberOfBadgesEarned, deleteBadges } from "./badgeHelpers";
 import { checkNumberOfChallengesCompleted, recalculateChallenges } from "./challengeHelpers";
 import { setISOTime } from "./dateHelpers";
@@ -39,34 +43,34 @@ const addToCollection = async ( observation: {
   checkNumberOfChallengesCompleted();
 
   Realm.open( realmConfig ).then( ( realm ) => {
-    const { length } = realm.objects( "TaxonRealm" );
+    const { length } = realm.objects( TaxonRealm );
 
     realm.write( ( ) => {
       let defaultPhoto;
       if ( uri ) {
-        defaultPhoto = realm.create( "PhotoRealm", {
+        defaultPhoto = realm.create( PhotoRealm, {
           // mediumUrl should probably be renamed 'originalPhoto'
           // so as not to confuse it with medium_url from the API call
           mediumUrl: uri,
           backupUri,
         } );
       }
-      const newTaxon = realm.create( "TaxonRealm", {
+      const newTaxon = realm.create( TaxonRealm, {
         id: taxon.id,
         name: taxon.name,
         iconicTaxonId: taxon.iconic_taxon_id,
         ancestorIds: taxon.ancestor_ids,
         defaultPhoto,
       } );
-      realm.create( "ObservationRealm", {
+      realm.create( ObservationRealm, {
         uuidString: createUUID.v4(),
-        date: time ? setISOTime( time ) : new Date(),
+        date: time ? new Date( setISOTime( time ) ) : new Date(),
         taxon: newTaxon,
         latitude: latitude || null,
         longitude: longitude || null,
       } );
     } );
-    const newLength = realm.objects( "TaxonRealm" ).length;
+    const newLength = realm.objects( TaxonRealm ).length;
     checkForPowerUsers( length, newLength );
   } ).catch( ( e ) => {
     console.log( e, "error adding to collection" );
@@ -76,9 +80,13 @@ const addToCollection = async ( observation: {
 const removeFromCollection = ( id: number ) => {
   Realm.open( realmConfig ).then( ( realm ) => {
     realm.write( ( ) => {
-      const obsToDelete = realm.objects( "ObservationRealm" ).filtered( `taxon.id == ${id}` );
-      const taxonToDelete = obsToDelete[0].taxon;
-      const photoObjToDelete = taxonToDelete.defaultPhoto;
+      const obsToDelete = realm.objects( ObservationRealm ).filtered( `taxon.id == ${id}` );
+      const taxonToDelete = obsToDelete[0]?.taxon;
+      const photoObjToDelete = taxonToDelete?.defaultPhoto;
+      // previously threw here and aborted the write; returning also leaves realm untouched
+      if ( !taxonToDelete || !photoObjToDelete ) {
+        return;
+      }
 
       const { backupUri } = photoObjToDelete;
 
@@ -99,7 +107,7 @@ const removeFromCollection = ( id: number ) => {
   } );
 };
 
-const sortNewestToOldest = ( observations: { data: any[] }[] ) => {
+const sortNewestToOldest = ( observations: { data: unknown[] }[] ) => {
   observations.sort( ( a, b ) => {
     if ( a.data.length > b.data.length ) {
       return -1;
@@ -108,13 +116,16 @@ const sortNewestToOldest = ( observations: { data: any[] }[] ) => {
   } );
 };
 
-const createSectionList = ( species: any, hideSections: boolean ): {id: number; data: any[]}[] => {
-  const obs: {id: number; data: any[]}[] = [];
+const createSectionList = (
+  species: Realm.Results<ObservationRealm>,
+  hideSections: boolean
+): {id: number; data: ObservationPOJO[]}[] => {
+  const obs: {id: number; data: ObservationPOJO[]}[] = [];
 
   const taxaList = [47126, 20978, 47170, 47178, 26036, 47119, 3, 47158, 47115, 40151];
 
   taxaList.forEach( ( id ) => {
-    const data = species.filtered( `taxon.iconicTaxonId == ${id}` ).sorted( "date", true );
+    const data = species.filtered( `taxon.iconicTaxonId == ${id}` ).sorted( "date", true ).map( observationToPOJO );
 
     if ( hideSections ) {
       if ( data.length > 0 ) {
@@ -129,7 +140,8 @@ const createSectionList = ( species: any, hideSections: boolean ): {id: number; 
 
   const otherData = species
     .filtered( "taxon.iconicTaxonId == 1 OR taxon.iconicTaxonId == 47686 OR taxon.iconicTaxonId == 48222" )
-    .sorted( "date", true );
+    .sorted( "date", true )
+    .map( observationToPOJO );
   // added protozoans here because they weren't saving with iconicTaxonId == 1 on iOS
 
   if ( hideSections ) {
@@ -143,8 +155,14 @@ const createSectionList = ( species: any, hideSections: boolean ): {id: number; 
   return obs;
 };
 
+type LocatedObservation = ObservationPOJO & { latitude: number; longitude: number };
+
+const hasLocation = ( observation: ObservationPOJO ): observation is LocatedObservation =>
+  !!observation.latitude && !!observation.longitude;
+
 export {
   addToCollection,
   createSectionList,
+  hasLocation,
   removeFromCollection,
 };

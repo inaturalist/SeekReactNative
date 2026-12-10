@@ -16,7 +16,7 @@ interface Props {
 
 const CameraError = ( { error, errorEvent }: Props ) => {
 
-  const setCameraErrorText = ( err: string, event: string ) => {
+  const setCameraErrorText = ( err: string, event: string | null ) => {
     let errorText = i18n.t( `camera.error_${err}` );
 
     if ( event ) {

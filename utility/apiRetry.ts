@@ -32,10 +32,7 @@ const wait = ( ms: number ): Promise<void> => new Promise( ( resolve ) => {
 // Runs an API request and retries it with exponential backoff (or the
 // server's Retry-After) when the API responds with 429 Too Many Requests.
 // Any other error is rethrown right away.
-// T defaults to any because inaturalistjs is untyped; without the default
-// TypeScript would infer unknown for its responses.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const withRateLimitRetry = async <T = any>(
+const withRateLimitRetry = async <T>(
   request: () => Promise<T>,
   maxRetries: number = MAX_RETRIES,
 ): Promise<T> => {

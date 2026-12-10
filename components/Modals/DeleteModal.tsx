@@ -21,9 +21,9 @@ interface Props {
   deleteObservation: ( id: number ) => void;
   itemToDelete: {
     iconicTaxonId: number;
-    preferredCommonName: string;
+    preferredCommonName: string | null;
     name: string;
-    photo: object;
+    photo: { uri: string } | null;
     id: number;
   };
 }
@@ -72,7 +72,7 @@ const DeleteModal = ( {
           name,
           iconicTaxonId,
         }}
-        photo={photo}
+        photo={photo ?? undefined}
       />
       <View style={viewStyles.margin} />
       <StyledText allowFontScaling={false} style={[baseTextStyles.body, textStyles.text]}>{i18n.t( "delete.description" )}</StyledText>

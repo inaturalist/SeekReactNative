@@ -13,6 +13,7 @@ import { useSeenTaxa } from "../../utility/customHooks/useSeenTaxa";
 import { formatShortMonthDayYear } from "../../utility/dateHelpers";
 import Padding from "../UIComponents/Padding";
 import StyledText from "../UIComponents/StyledText";
+import type { TaxonDetails } from "./hooks/speciesDetailHooks";
 import About from "./OnlineOnlyCards/About";
 import INatObs from "./OnlineOnlyCards/INatObs";
 import SeenDate from "./OnlineOnlyCards/SeenDate";
@@ -25,24 +26,7 @@ import SpeciesTaxonomy from "./SpeciesTaxonomy";
 interface Props {
   readonly loading: boolean;
   readonly id: number;
-  readonly details: {
-    stats: {
-      endangered: boolean;
-    };
-    about: string;
-    wikiUrl: string;
-    ancestors: {
-      rank: string;
-      name: string;
-      preferred_common_name: string | void | null;
-    }[];
-    timesSeen: number;
-  };
-  readonly predictions: {
-    taxon_id: number;
-    rank: number;
-    name: string;
-  }[];
+  readonly details: TaxonDetails["details"];
   readonly scientificName: string;
 }
 
@@ -50,7 +34,6 @@ const OnlineSpeciesContainer = ( {
   loading,
   id,
   details,
-  predictions,
   scientificName,
 }: Props ) => {
   const {
@@ -78,7 +61,7 @@ const OnlineSpeciesContainer = ( {
   const renderSpeciesCards = ( ) => {
     return !loading ? <>
       <SpeciesMap id={id} seenDate={seenDate} region={region} />
-      {( ancestors || predictions ) && <SpeciesTaxonomy ancestors={ancestors} predictions={predictions} id={id} />}
+      {ancestors && <SpeciesTaxonomy ancestors={ancestors} id={id} />}
       {!loading && (
         <>
           <INatObs id={id} timesSeen={timesSeen} region={region} />

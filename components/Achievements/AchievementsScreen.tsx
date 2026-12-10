@@ -30,7 +30,7 @@ const AchievementsScreen = ( ) => {
     navigation.navigate( "Observations" );
   }, [navigation] );
 
-  const renderStats = ( disabled: boolean, headerText: string, text: number ) => (
+  const renderStats = ( disabled: boolean, headerText: string, text: number | null ) => (
     <TouchableOpacity
       onPress={navToObservations}
       style={viewStyles.secondHeaderText}
@@ -64,7 +64,7 @@ const AchievementsScreen = ( ) => {
       <LevelHeader
         level={state.level}
         nextLevelCount={state.nextLevelCount}
-        speciesCount={speciesCount}
+        speciesCount={speciesCount ?? undefined}
       />
       <BannerHeader text={i18n.t( "badges.species_badges" ).toLocaleUpperCase()} />
       <SpeciesBadges speciesBadges={state.speciesBadges} />

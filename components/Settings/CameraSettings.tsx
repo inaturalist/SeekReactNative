@@ -5,6 +5,7 @@ import Realm from "realm";
 
 import i18n from "../../i18n";
 import realmConfig from "../../models";
+import UserSettingsRealm from "../../models/UserSettingsRealm";
 import { colors } from "../../styles/global";
 import { textStyles, viewStyles } from "../../styles/settings";
 import { baseTextStyles } from "../../styles/textStyles";
@@ -53,7 +54,7 @@ const CameraSettings = ( ) => {
 
     const fetchUserSettings = async ( ) => {
       const realm = await Realm.open( realmConfig );
-      const userSettings = realm.objects( "UserSettingsRealm" );
+      const userSettings = realm.objects( UserSettingsRealm );
       if ( isCurrent ) {
         setSettings( userSettings[0] );
       }

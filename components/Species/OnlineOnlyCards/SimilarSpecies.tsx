@@ -1,7 +1,8 @@
-import inatjs from "inaturalistjs";
 import React, { useEffect, useMemo, useReducer } from "react";
 import { View } from "react-native";
 
+import { fetchSimilarSpecies } from "../../../api/identifications";
+import type { ApiTaxon } from "../../../api/types";
 import i18n from "../../../i18n";
 import { colors } from "../../../styles/global";
 import styles from "../../../styles/species/similarSpecies";
@@ -10,44 +11,17 @@ import GreenText from "../../UIComponents/GreenText";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
 import SpeciesNearbyList from "../../UIComponents/SpeciesNearby/SpeciesNearbyList";
 
-interface Taxon {
-  taxon: {
-    id: number;
-    name: string;
-    iconicTaxonId: number;
-  };
-  id: number;
-  name: string;
-  iconic_taxon_id: number;
-  default_photo: {
-    medium_url: string;
-    license_code: string;
-  };
-  taxonPhotos: {
-    photo: {
-      medium_url: string;
-      license_code: string;
-    };
-  }[];
-  taxon_photos: {
-    photo: {
-      medium_url: string;
-      license_code: string;
-    };
-  }[];
-}
-
 export enum ACTION {
   SHOW_SIMILAR_SPECIES = "SHOW_SIMILAR_SPECIES",
   RESET_STATE = "RESET_STATE",
 }
 interface State {
-  similarSpecies: Taxon[];
+  similarSpecies: ApiTaxon[];
   loading: boolean;
 }
 type Action =
   | { type: ACTION.RESET_STATE }
-  | { type: ACTION.SHOW_SIMILAR_SPECIES; similarSpecies: Taxon[] }
+  | { type: ACTION.SHOW_SIMILAR_SPECIES; similarSpecies: ApiTaxon[] }
 
 interface Props {
   readonly id: number | null;
@@ -89,7 +63,7 @@ const SimilarSpecies = ( { id }: Props ) => {
     if ( id !== null ) {
       const resetState = ( ) => dispatch( { type: ACTION.RESET_STATE } );
 
-      const fetchSimilarSpecies = ( ) => {
+      const loadSimilarSpecies = ( ) => {
         const params = {
           per_page: 20,
           taxon_id: id,
@@ -97,7 +71,7 @@ const SimilarSpecies = ( { id }: Props ) => {
           locale: i18n.locale,
         };
 
-        withRateLimitRetry( ( ) => inatjs.identifications.similar_species( params ) ).then( ( { results } ) => {
+        withRateLimitRetry( ( ) => fetchSimilarSpecies( params ) ).then( ( { results } ) => {
           const species = results.map( r => r.taxon );
 
           if ( isActive ) {
@@ -112,7 +86,7 @@ const SimilarSpecies = ( { id }: Props ) => {
         } );
       };
       resetState( );
-      fetchSimilarSpecies( );
+      loadSimilarSpecies( );
     }
     return ( ) => {
       isActive = false;

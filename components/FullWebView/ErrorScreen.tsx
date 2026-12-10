@@ -5,17 +5,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import i18n from "../../i18n";
 import { textStyles, viewStyles } from "../../styles/camera/error";
 import { baseTextStyles } from "../../styles/textStyles";
+import type { TokenError } from "../../utility/tokenHelpers";
 import GreenHeader from "../UIComponents/GreenHeader";
 import StyledText from "../UIComponents/StyledText";
 
-enum Error {
-  image = "image",
-  taxaInfo = "taxaInfo",
-  downtime = "downtime",
-  login = "login"
-}
 interface Props {
-  readonly error: Error;
+  // timeout has no message here
+  readonly error: "image" | "taxaInfo" | TokenError["error"]["type"];
   readonly number?: number | null;
 }
 
@@ -28,9 +24,9 @@ const ErrorScreen = ( { error, number }: Props ) => {
   } else if ( error === "taxaInfo" ) {
     errorText = i18n.t( "results.error_species" );
   } else if ( error === "downtime" ) {
-    errorText = i18n.t( "results.error_downtime_plural", {
-      count: number || i18n.t( "results.error_few" ),
-    } );
+    errorText = number
+      ? i18n.t( "results.error_downtime_plural", { count: number } )
+      : i18n.t( "post_to_inat_card.error_downtime_a_few_hours" );
   } else if ( error === "login" ) {
     errorText = i18n.t( "post_to_inat_card.error_login" );
   }

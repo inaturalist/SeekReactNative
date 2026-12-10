@@ -23,7 +23,7 @@ const INatCard = ( ) => {
         <GreenText text="about_inat.inaturalist" />
       </View>
       <View style={isLandscape && viewStyles.landscapeContainerRestrictedWidth}>
-        {login ? <INatCardLoggedIn /> : <INatCardLoggedOut challenge={challenge} />}
+        {login ? <INatCardLoggedIn /> : <INatCardLoggedOut challenge={!!challenge} />}
       </View>
     </View>
   );

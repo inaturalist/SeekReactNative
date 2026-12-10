@@ -57,7 +57,7 @@ const SplashScreen = ( ) => {
     >
       <Image
         source={logos.seek}
-        style={[styles.logo, isTablet && styles.logoTablet]}
+        style={styles.logo}
       />
     </ImageBackground>
   );

@@ -1,7 +1,7 @@
-import inatjs from "inaturalistjs";
 import type { PropsWithChildren } from "react";
 import React, { useCallback, useState } from "react";
 
+import { fetchTaxon } from "../../api/taxa";
 import { fetchSpeciesSeenDate } from "../../utility/dateHelpers";
 import { iconicTaxaIds } from "../../utility/dictionaries/taxonomyDicts";
 import { createLocationAlert } from "../../utility/locationHelpers";
@@ -17,31 +17,40 @@ interface Prediction {
 export interface ObservationImage {
   predictions: Prediction[];
   errorCode: number;
-  latitude: number;
-  longitude: number;
-  uri: string;
-  time: number;
-  // only set for logged in users, used by the Post screen
+  // missing or null when the photo has no location
+  latitude?: number | null;
+  longitude?: number | null;
+  // untruncated coordinates, only set for logged-in users to post to iNat
   preciseCoords?: {
     latitude: number | null;
     longitude: number | null;
     accuracy: number | null;
   };
+  uri: string;
+  time: number;
+  // true when the photo was taken with the live camera, not picked from the gallery
+  arCamera?: boolean;
+}
+// the species or common ancestor the photo was matched to
+export interface MatchTaxon {
+  taxaId: number;
+  scientificName: string;
+  // null when the default photo could not be fetched
+  speciesSeenImage: string | null | undefined;
+  // only set for a common ancestor match
+  rank?: number;
+  // only set for a species match; null when the species is new to the user
+  seenDate?: string | null;
 }
 export interface Observation {
   image: ObservationImage;
-  taxon?: {
-    taxaId?: number;
-    speciesSeenImage?: string;
-    scientificName?: string;
-    rank?: any;
-    seenDate?: string;
-  };
+  // undefined when the photo is unidentified
+  taxon?: MatchTaxon;
 }
 const ObservationContext = React.createContext<
   {
     observation: Observation | null;
-    setObservation: React.Dispatch<React.SetStateAction<any>>;
+    setObservation: React.Dispatch<React.SetStateAction<Observation | null>>;
     startObservationWithImage: ( _image: ObservationImage, _callback: () => void ) => void;
   } | undefined
 >( undefined );
@@ -72,8 +81,8 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
     // probably should break this into a helper function to use in other places
     // like species nearby fetches for better offline experience
     const fetchWithTimeout = ( timeout: number ) => Promise.race( [
-      inatjs.taxa.fetch( id ),
-      new Promise( ( _, reject ) =>
+      fetchTaxon( id ),
+      new Promise<never>( ( _, reject ) =>
           setTimeout( ( ) => reject( new Error( "timeout" ) ), timeout )
         ),
     ] );
@@ -87,7 +96,7 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
       // started with 500 which was apparently too slow, now 5 seconds
       const { results } = await fetchWithTimeout( 5000 );
       const taxa = results[0];
-      return taxa.default_photo.medium_url;
+      return taxa.default_photo?.medium_url;
     } catch ( _e ) {
       return null;
     }
@@ -97,7 +106,7 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
     const { errorCode, latitude } = image;
     const species = Object.assign( { }, param );
 
-    const createSpecies = ( photo: string | null, seenDate: string | null ) => {
+    const createSpecies = ( photo: string | null | undefined, seenDate: string | null ) => {
       return {
         taxaId: Number( species.taxon_id ),
         speciesSeenImage: photo,

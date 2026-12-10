@@ -6,30 +6,22 @@ import Realm from "realm";
 import badgeImages from "../../assets/badges";
 import i18n from "../../i18n";
 import realmConfig from "../../models";
+import type { BadgePOJO } from "../../models/BadgeRealm";
+import BadgeRealm, { badgeToPOJO } from "../../models/BadgeRealm";
+import TaxonRealm from "../../models/TaxonRealm";
 import { imageStyles, viewStyles } from "../../styles/badges/achievements";
 import { createBadgeSetList } from "../../utility/badgeHelpers";
 import BadgeModal from "../Modals/BadgeModal";
 import BadgeContainer from "./BadgeContainer";
 
-interface SpeciesBadge {
-  name: string;
-  earned: boolean;
-  earnedIconName: string;
-  intlName: string;
-  iconicTaxonName: string;
-  count: number;
-  infoText: string;
-  iconicTaxonId: number;
-}
-
 interface Props {
-  speciesBadges: SpeciesBadge[];
+  speciesBadges: BadgePOJO[];
 }
 
 const SpeciesBadges = ( { speciesBadges }: Props ) => {
   const [showModal, setModal] = useState( false );
   const [iconicSpeciesCount, setIconicSpeciesCount] = useState( 0 );
-  const [iconicTaxonBadges, setIconicTaxonBadges] = useState<SpeciesBadge[]>( [] );
+  const [iconicTaxonBadges, setIconicTaxonBadges] = useState<BadgePOJO[]>( [] );
 
   const sets = createBadgeSetList( speciesBadges );
 
@@ -39,11 +31,11 @@ const SpeciesBadges = ( { speciesBadges }: Props ) => {
   const fetchBadgesByIconicId = ( taxaId: number ) => {
     Realm.open( realmConfig )
       .then( ( realm ) => {
-        const badges = realm.objects( "BadgeRealm" ).filtered( `iconicTaxonId == ${taxaId}` ).sorted( "index" );
-        const collectedTaxa = realm.objects( "TaxonRealm" );
+        const badges = realm.objects( BadgeRealm ).filtered( `iconicTaxonId == ${taxaId}` ).sorted( "index" );
+        const collectedTaxa = realm.objects( TaxonRealm );
         const collection = collectedTaxa.filtered( `iconicTaxonId == ${taxaId}` ).length;
 
-        setIconicTaxonBadges( badges );
+        setIconicTaxonBadges( badges.map( badgeToPOJO ) );
         setIconicSpeciesCount( collection );
         openModal();
       } ).catch( () => {
@@ -51,7 +43,7 @@ const SpeciesBadges = ( { speciesBadges }: Props ) => {
       } );
   };
 
-  const renderSpeciesBadge = ( item: SpeciesBadge ) => {
+  const renderSpeciesBadge = ( item: BadgePOJO ) => {
     let imageSrc = badgeImages.badge_empty;
 
     if ( item && item.earned && item.earnedIconName ) {
@@ -62,8 +54,9 @@ const SpeciesBadges = ( { speciesBadges }: Props ) => {
         onPress={() => fetchBadgesByIconicId( item.iconicTaxonId )}
       >
         <Image
+          testID={item.earned ? "species-badge-earned" : "species-badge-empty"}
           accessible
-          accessibilityLabel={i18n.t( item.infoText )}
+          accessibilityLabel={i18n.t( item.infoText ?? "" )}
           source={imageSrc}
           style={imageStyles.badgeIcon}
         />

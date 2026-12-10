@@ -1,5 +1,4 @@
 import { useNavigation } from "@react-navigation/native";
-import inatjs from "inaturalistjs";
 import React, { useEffect, useState } from "react";
 import {
   Image,
@@ -7,6 +6,7 @@ import {
   View,
 } from "react-native";
 
+import { fetchSpeciesCounts } from "../../../api/observations";
 import logos from "../../../assets/logos";
 import i18n from "../../../i18n";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/species/iNatObs";
@@ -26,12 +26,13 @@ interface Props {
 
 const INatObs = ( { id, timesSeen, region }: Props ) => {
   const navigation = useNavigation<DrawerStackScreenProps<"Species">["navigation"]>( );
-  const [nearbySpeciesCount, setNearbySpeciesCount] = useState( null );
+  const [nearbySpeciesCount, setNearbySpeciesCount] = useState<number | null>( null );
 
   useEffect( () => {
     let isFocused = true;
 
     const fetchNearbySpeciesCount = () => {
+      if ( id === null ) { return; }
       const params = {
         lat: region.latitude,
         lng: region.longitude,
@@ -39,8 +40,7 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
         taxon_id: id,
       };
 
-      // TODO: iNat API TS ?
-      withRateLimitRetry( ( ) => inatjs.observations.speciesCounts( params ) ).then( ( { results } ) => {
+      withRateLimitRetry( ( ) => fetchSpeciesCounts( params ) ).then( ( { results } ) => {
         if ( isFocused ) {
           setNearbySpeciesCount( results.length > 0 ? results[0].count : 0 );
         }

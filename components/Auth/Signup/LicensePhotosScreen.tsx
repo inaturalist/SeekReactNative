@@ -174,7 +174,7 @@ const LicensePhotosScreen = ( ) => {
   };
 
   return (
-    <ScrollWithHeader header="login.sign_up" style={styles.bottomPadding}>
+    <ScrollWithHeader header="login.sign_up">
       <View style={styles.leftTextMargins}>
         <GreenText allowFontScaling={false} smaller text="inat_signup.email" />
       </View>

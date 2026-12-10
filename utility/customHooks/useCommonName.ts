@@ -12,7 +12,7 @@ const useCommonName = ( id?: number ): string | undefined => {
 
     getTaxonCommonName( id ).then( ( name ) => {
       if ( isCurrent ) {
-        setCommonName( name );
+        setCommonName( name ?? undefined );
       }
     } );
 

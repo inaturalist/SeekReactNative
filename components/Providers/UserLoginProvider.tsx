@@ -3,8 +3,16 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import Realm from "realm";
 
 import realmConfig from "../../models";
+import LoginRealm from "../../models/LoginRealm";
 import { setupChallenges } from "../../utility/challengeHelpers";
 import { fetchAccessToken, fetchUserProfile } from "../../utility/loginHelpers";
+
+// the user record returned by the iNaturalist API
+export interface INatProfile {
+  login: string;
+  icon_url: string | null;
+  roles?: string[];
+}
 
 interface UserProfile {
   // nullable because they are read back from optional LoginRealm fields
@@ -26,17 +34,18 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
   const [login, setLogin] = useState<string | null>( null );
   const [userProfile, setUserProfile] = useState<UserProfile | null>( null );
 
-  const checkINatAdminStatus = ( profile ) => {
-    if ( profile?.roles?.includes( "admin" ) ) {
+  const checkINatAdminStatus = ( profile: INatProfile ) => {
+    if ( profile.roles?.includes( "admin" ) ) {
       return true;
     }
     return false;
   };
 
-  const updateSavedLogin = useCallback( async ( profile, token ): Promise<any> => {
+  // profile is null when offline
+  const updateSavedLogin = useCallback( async ( profile: INatProfile | null, token: string ) => {
     try {
       const realm = await Realm.open( realmConfig );
-      const savedLogin = realm.objects( "LoginRealm" );
+      const savedLogin = realm.objects( LoginRealm );
 
       if ( profile === null ) {
         return savedLogin;
@@ -44,7 +53,7 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
 
       if ( savedLogin.length === 0 || !savedLogin[0] ) {
         realm.write( ( ) => {
-          realm.create( "LoginRealm", {
+          realm.create( LoginRealm, {
             loginToken: token,
             username: profile.login,
             profilePhoto: profile.icon_url,
@@ -73,7 +82,7 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
   const deleteSavedLogin = async ( ) => {
     try {
       const realm = await Realm.open( realmConfig );
-      const savedLogin = realm.objects( "LoginRealm" );
+      const savedLogin = realm.objects( LoginRealm );
       realm.write( ( ) => {
         realm.delete( savedLogin );
       } );
@@ -92,7 +101,7 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
     } else {
       // profile is null when no internet
       const profile = await fetchUserProfile( token );
-      const savedLogin = await updateSavedLogin( profile, token );
+      const savedLogin = ( await updateSavedLogin( profile, token ) )!;
 
       const profileObj = {
         login: savedLogin[0].username,

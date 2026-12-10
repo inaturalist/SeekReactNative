@@ -2,30 +2,21 @@ import React, { useCallback, useMemo, useState } from "react";
 import { Image, TouchableOpacity, View } from "react-native";
 
 import badgeImages from "../../assets/badges";
+import type ChallengeRealm from "../../models/ChallengeRealm";
 import { imageStyles, viewStyles } from "../../styles/badges/achievements";
 import { createBadgeSetList } from "../../utility/badgeHelpers";
 import BadgeContainer from "../Achievements/BadgeContainer";
 import ChallengeModal from "../Modals/ChallengeEarnedModal";
 import Modal from "../UIComponents/Modals/Modal";
-
-interface ChallengeBadge {
-  availableDate: Date;
-  backgroundName: string;
-  sponsorName: string;
-  secondLogo: string;
-  earnedIconName: string;
-  badgeName: string;
-  percentComplete: number;
-  name: string;
-}
+import type { YearChallengeBadge } from "./hooks/seekYearInReviewHooks";
 
 interface Props {
-  challengeBadges: ChallengeBadge[];
+  challengeBadges: YearChallengeBadge[];
 }
 
 const SeekYearInReviewChallengeBadges = ( { challengeBadges }: Props ) => {
   const [showModal, setModal] = useState( false );
-  const [selectedChallenge, setChallenge] = useState<ChallengeBadge | null>( null );
+  const [selectedChallenge, setChallenge] = useState<YearChallengeBadge | null>( null );
 
   const sets = createBadgeSetList( challengeBadges );
 
@@ -35,7 +26,7 @@ const SeekYearInReviewChallengeBadges = ( { challengeBadges }: Props ) => {
   const renderChallengesGrid = useMemo( ( ) => sets.map( ( set, index ) => {
     const setOfFive = challengeBadges.slice( sets[index], sets[index + 1] );
 
-    const renderChallengeBadge = ( item: ChallengeBadge ) => {
+    const renderChallengeBadge = ( item: YearChallengeBadge ) => {
       const openChallengeBadgeModal = () => {
         openModal();
         setChallenge( item );
@@ -43,9 +34,9 @@ const SeekYearInReviewChallengeBadges = ( { challengeBadges }: Props ) => {
       const isComplete = item.percentComplete === 100;
       const Container = isComplete ? TouchableOpacity : View;
       return (
-        <Container onPress={openChallengeBadgeModal} key={item.earnedIconName}>
+        <Container onPress={openChallengeBadgeModal} key={item.earnedIconName ?? item.name}>
           <Image
-            source={isComplete ? badgeImages[item.earnedIconName] : badgeImages.badge_empty}
+            source={isComplete ? badgeImages[item.earnedIconName ?? ""] : badgeImages.badge_empty}
             style={imageStyles.badgeIcon}
           />
         </Container>
@@ -73,7 +64,9 @@ const SeekYearInReviewChallengeBadges = ( { challengeBadges }: Props ) => {
           modal={
             isCompletedChallenge ? (
               <ChallengeModal
-                challenge={selectedChallenge}
+                // only completed challenges open this modal, and those are always real
+                // ChallengeRealm records (never placeholders), so the challenge fields are present
+                challenge={selectedChallenge as ChallengeRealm}
                 closeModal={closeModal}
               />
             ) : null

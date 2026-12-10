@@ -1,7 +1,16 @@
 import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
-class ObservationRealm extends Realm.Object {
+import type TaxonRealm from "./TaxonRealm";
+import { taxonToPOJO } from "./TaxonRealm";
+
+class ObservationRealm extends Realm.Object<ObservationRealm> {
+  declare uuidString: string | null;
+  declare date: Date | null;
+  declare taxon: TaxonRealm | null;
+  declare latitude: number | null;
+  declare longitude: number | null;
+
   static schema: ObjectSchema = {
     name: "ObservationRealm",
     primaryKey: "uuidString",
@@ -15,4 +24,16 @@ class ObservationRealm extends Realm.Object {
   };
 }
 
+const observationToPOJO = ( observation: ObservationRealm ) => ( {
+  uuidString: observation.uuidString,
+  date: observation.date,
+  taxon: observation.taxon && taxonToPOJO( observation.taxon ),
+  latitude: observation.latitude,
+  longitude: observation.longitude,
+} );
+
+type ObservationPOJO = ReturnType<typeof observationToPOJO>;
+
 export default ObservationRealm;
+export type { ObservationPOJO };
+export { observationToPOJO };

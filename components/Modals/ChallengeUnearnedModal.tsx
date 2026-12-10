@@ -11,6 +11,7 @@ import i18n from "../../i18n";
 import { imageStyles, textStyles, viewStyles } from "../../styles/modals/challengeUnearnedModal";
 import { baseTextStyles } from "../../styles/textStyles";
 import { checkIfChallengeAvailable, formatMonth, formatMonthYear } from "../../utility/dateHelpers";
+import type { ChallengeBadge } from "../Achievements/hooks/achievementHooks";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useChallenge } from "../Providers/ChallengeProvider";
 import BannerHeader from "../UIComponents/BannerHeader";
@@ -22,12 +23,7 @@ import StyledText from "../UIComponents/StyledText";
 
 interface Props {
   readonly closeModal: ( ) => void;
-  readonly challenge: {
-    index: number;
-    percentComplete: number;
-    startedDate: Date;
-    availableDate: Date;
-  };
+  readonly challenge: ChallengeBadge;
 }
 
 const ChallengeUnearnedModal = ( { closeModal, challenge }: Props ) => {
@@ -40,6 +36,12 @@ const ChallengeUnearnedModal = ( { closeModal, challenge }: Props ) => {
     closeModal();
   };
 
+  // every stored challenge has an availableDate; the schema just allows null
+  const { availableDate } = challenge;
+  if ( !availableDate ) {
+    return null;
+  }
+
   return (
     <WhiteModal closeModal={closeModal}>
       <View style={viewStyles.center}>
@@ -47,7 +49,7 @@ const ChallengeUnearnedModal = ( { closeModal, challenge }: Props ) => {
           modal
           text={i18n.t( "seek_challenges.badge" ).toLocaleUpperCase( )}
         />
-        {challenge.startedDate && challenge.percentComplete !== 100 ? (
+        {"startedDate" in challenge && challenge.startedDate && challenge.percentComplete !== 100 ? (
           <ImageBackground
             imageStyle={imageStyles.imageStyle}
             source={badgeImages.badge_empty}
@@ -70,9 +72,9 @@ const ChallengeUnearnedModal = ( { closeModal, challenge }: Props ) => {
         />
       </View>
       <StyledText allowFontScaling={false} style={[baseTextStyles.body, textStyles.nameText]}>
-        {i18n.t( "challenges.how_to", { month: formatMonth( challenge.availableDate ) } )}
+        {i18n.t( "challenges.how_to", { month: formatMonth( availableDate ) } )}
       </StyledText>
-      {checkIfChallengeAvailable( challenge.availableDate ) ? (
+      {checkIfChallengeAvailable( availableDate ) ? (
         <View style={viewStyles.container}>
           <GreenButton
             handlePress={navToChallengeDetails}
@@ -82,7 +84,7 @@ const ChallengeUnearnedModal = ( { closeModal, challenge }: Props ) => {
         </View>
       ) : (
         <StyledText allowFontScaling={false} style={[baseTextStyles.bodyItalic, textStyles.italicText]}>
-          {i18n.t( "challenges.released", { date: formatMonthYear( challenge.availableDate ) } )}
+          {i18n.t( "challenges.released", { date: formatMonthYear( availableDate ) } )}
         </StyledText>
       )}
     </WhiteModal>

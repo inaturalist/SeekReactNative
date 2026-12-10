@@ -16,7 +16,7 @@ import StyledText from "../UIComponents/StyledText";
 
 interface Props {
   readonly level: {
-    earnedIconName: string;
+    earnedIconName: string | null;
     intlName: string;
   };
   readonly speciesCount?: number;
@@ -42,7 +42,7 @@ const LevelModal = ( {
       style={viewStyles.backgroundColor}
     >
       <Image
-        source={badgeImages[level.earnedIconName]}
+        source={badgeImages[level.earnedIconName ?? ""]}
         style={imageStyles.image}
       />
       <StyledText style={[baseTextStyles.challengeTitle, textStyles.nameText]}>{i18n.t( level.intlName ).toLocaleUpperCase()}</StyledText>

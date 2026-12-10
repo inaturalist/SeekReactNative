@@ -11,6 +11,8 @@ import Realm from "realm";
 
 import i18n from "../i18n";
 import realmConfig from "../models/index";
+import ObservationRealm from "../models/ObservationRealm";
+import PhotoRealm from "../models/PhotoRealm";
 import { dimensions } from "../styles/global";
 import { checkSavePermissions } from "./androidHelpers.android";
 import {
@@ -26,13 +28,13 @@ import {
 } from "./logManagementHelpers";
 
 interface Location {
-  latitude: number;
-  longitude: number;
+  latitude?: number;
+  longitude?: number;
 }
 
 interface Image {
-  latitude?: number;
-  longitude?: number;
+  latitude?: number | null;
+  longitude?: number | null;
   uri: string;
   time?: number;
 }
@@ -93,7 +95,7 @@ const resizeImage = async ( path: string, width: number, height?: number, output
   }
 };
 
-const movePhotoToAppStorage = async ( filePath: string, newFilepath: string ): Promise<any> => (
+const movePhotoToAppStorage = async ( filePath: string, newFilepath: string ): Promise<boolean | string> => (
   new Promise( ( resolve ) => {
     mkdir( dirPictures ) // doesn't throw error if directory already exists
       .then( () => {
@@ -177,7 +179,7 @@ const createBackupUri = async ( uri: string, uuid?: string | null ): Promise<str
   }
 };
 
-const moveFileAndUpdateRealm = async ( timestamp: string, photo: any, realm: Realm ): Promise<void> => {
+const moveFileAndUpdateRealm = async ( timestamp: string, photo: PhotoRealm, realm: Realm ): Promise<void> => {
   const oldAndroidDir = `${ExternalStorageDirectoryPath}/Seek/Pictures`;
   const oldFile = `${oldAndroidDir}/${timestamp}`;
   const newFile = `${dirPictures}/${timestamp}`;
@@ -207,10 +209,10 @@ const getThumbnailName = ( thumbnail: string | null ): string | null => {
   return uri;
 };
 
-const findDuplicates = ( list: any[] ): any[] => {
+const findDuplicates = <T>( list: T[] ): T[] => {
   const sorted = list.slice().sort();
 
-  const duplicates: any[] = [];
+  const duplicates: T[] = [];
   for ( let i = 0; i < sorted.length - 1; i += 1 ) {
     if ( sorted[i + 1] === sorted[i] && sorted[i] !== null ) {
       if ( !duplicates.includes( sorted[i] ) ) {
@@ -224,7 +226,7 @@ const findDuplicates = ( list: any[] ): any[] => {
 const updateRealmThumbnails = (): void => {
   Realm.open( realmConfig )
     .then( ( realm ) => {
-      const databasePhotos = realm.objects( "PhotoRealm" );
+      const databasePhotos = realm.objects( PhotoRealm );
       const backups = databasePhotos.map( ( photo ) => getThumbnailName( photo.backupUri ) );
       // check out backup names in realm
 
@@ -234,6 +236,10 @@ const updateRealmThumbnails = (): void => {
 
       filtered.forEach( ( photo ) => {
         const { backupUri } = photo;
+        // unreachable after the CONTAINS filter; narrows the nullable field
+        if ( !backupUri ) {
+          return;
+        }
         const thumbnail = backupUri.split( "/Pictures/" )[1];
 
         if ( !duplicates.includes( thumbnail ) ) {
@@ -280,16 +286,19 @@ const replacePhoto = async ( id: number, image: Image ): Promise<void> => {
   // using id, create a new backup photo URI and save new cameraroll uri
   Realm.open( realmConfig ).then( ( realm ) => {
     realm.write( () => {
-      const obsToEdit = realm.objects( "ObservationRealm" ).filtered( `taxon.id == ${id}` );
-      const taxonToEdit = obsToEdit[0].taxon;
-      const photoToEdit = taxonToEdit.defaultPhoto;
+      const obsToEdit = realm.objects( ObservationRealm ).filtered( `taxon.id == ${id}` )[0];
+      const photoToEdit = obsToEdit?.taxon?.defaultPhoto;
+      // previously threw here and aborted the write; returning also leaves realm untouched
+      if ( !photoToEdit ) {
+        return;
+      }
 
       obsToEdit.latitude = latitude || null;
       obsToEdit.longitude = longitude || null;
 
       photoToEdit.backupUri = backupUri;
       photoToEdit.mediumUrl = uri;
-      photoToEdit.lastUpdated = time ? setISOTime( time ) : new Date();
+      photoToEdit.lastUpdated = time ? new Date( setISOTime( time ) ) : new Date();
     } );
   } ).catch( ( e ) => {
     console.log( e, "error editing photo object" );

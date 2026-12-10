@@ -19,12 +19,18 @@ import { dirGeomodel, dirModel, dirTaxonomy } from "../../../utility/dirStorage"
 import readExifFromMultiplePhotos from "../../../utility/parseExif";
 import { checkForPhotoMetaData } from "../../../utility/photoHelpers";
 import type { RootStackScreenProps } from "../../Navigation/types";
+import type { ObservationImage } from "../../Providers/ObservationProvider";
 import { useObservation } from "../../Providers/ObservationProvider";
 import { useUser } from "../../Providers/UserLoginProvider";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
 import InatVision from "./helpers/visionPluginWrapper";
 
 const logger = log.extend( "GalleryButton.tsx" );
+
+interface ExifLocation {
+  latitude?: number;
+  longitude?: number;
+}
 
 interface Props {
   setIsActive: ( arg0: boolean ) => void;
@@ -36,18 +42,19 @@ const GalleryButton = ( { setIsActive }: Props ) => {
   const navigation = useNavigation<RootStackScreenProps<"Camera">["navigation"]>( );
   const [imageSelected, setImageSelected] = useState( false );
 
-  const navigateToResults = ( uri, time, location: {
-    latitude: number;
-    longitude: number;
-  }, predictions: InatVision.Prediction[] ) => {
-    const image = {
+  const navigateToResults = (
+    uri: string,
+    time: number,
+    location: ExifLocation,
+    predictions: InatVision.Prediction[],
+  ) => {
+    const image: ObservationImage = {
       time,
       uri,
       predictions: [],
       errorCode: 0,
       latitude: null,
       longitude: null,
-      preciseCoords: {},
     };
 
     if ( checkForPhotoMetaData( location ) ) {
@@ -57,8 +64,8 @@ const GalleryButton = ( { setIsActive }: Props ) => {
 
       if ( login ) {
         image.preciseCoords = {
-          latitude,
-          longitude,
+          latitude: latitude ?? null,
+          longitude: longitude ?? null,
           accuracy: null,
         };
       }
@@ -93,14 +100,12 @@ const GalleryButton = ( { setIsActive }: Props ) => {
     }
   };
 
-  const getPredictions = ( uri, timestamp, location: {
-    latitude: number | undefined;
-    longitude: number | undefined;
-  } ) => {
+  const getPredictions = ( uri: string, timestamp: number, location: ExifLocation ) => {
     const path = uri.split( "file://" );
     const reactUri = Platform.OS === "android" ? path[1] : uri;
 
-    const hasLocation = location?.latitude != null && location?.longitude != null;
+    const { latitude, longitude } = location;
+    const hasLocation = latitude != null && longitude != null;
     InatVision.getPredictionsForImage( {
       version: "2.13",
       uri: reactUri,
@@ -109,7 +114,7 @@ const GalleryButton = ( { setIsActive }: Props ) => {
       useGeomodel: hasLocation,
       geomodelPath: dirGeomodel,
       location: hasLocation
-        ? location
+        ? { latitude, longitude }
         : undefined,
     } )
       .then( ( result ) => {
@@ -156,8 +161,9 @@ const GalleryButton = ( { setIsActive }: Props ) => {
     const exif = await readExifFromMultiplePhotos( [uri] );
     const { latitude, longitude, observed_on_string } = exif;
     const location = { latitude, longitude };
-    const unixTimestamp = getUnixTime( new Date( observed_on_string ) );
-    getPredictions( uri, timestamp || unixTimestamp, location );
+    const unixTimestamp = getUnixTime( new Date( observed_on_string ?? 0 ) );
+    // the picker only returns an ISO timestamp with includeExtra, Match expects unix seconds
+    getPredictions( uri, timestamp ? getUnixTime( new Date( timestamp ) ) : unixTimestamp, location );
   };
 
   if ( imageSelected ) {

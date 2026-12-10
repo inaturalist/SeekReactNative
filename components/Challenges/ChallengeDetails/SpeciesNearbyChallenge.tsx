@@ -2,12 +2,15 @@ import React, { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 
 import i18n from "../../../i18n";
+import type { ChallengePOJO } from "../../../models/ChallengeRealm";
 import { viewStyles } from "../../../styles/challenges/challengeDetails";
 import { colors } from "../../../styles/global";
 import { baseTextStyles } from "../../../styles/textStyles";
+import type { SpeciesNearbyParams } from "../../../utility/apiCalls";
 import { fetchSpeciesNearby } from "../../../utility/apiCalls";
 import { fetchAllObservedTaxaIds, fetchUnobservedChallengeTaxaIds } from "../../../utility/challengeHelpers";
 import { useInternetStatus } from "../../../utility/customHooks";
+import type { NearbyTaxon } from "../../Providers/SpeciesNearbyProvider";
 import GreenText from "../../UIComponents/GreenText";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
 import SpeciesNearbyList from "../../UIComponents/SpeciesNearby/SpeciesNearbyList";
@@ -17,14 +20,14 @@ import { useFetchMissions, useFetchTruncatedUserCoords } from "../hooks/challeng
 import SpeciesNearbyChallengeError from "./SpeciesNearbyChallengeError";
 
 interface Props {
-  challenge: any;
+  challenge: ChallengePOJO;
 }
 
 const SpeciesNearbyChallenge = ( { challenge }: Props ) => {
-  const [taxa, setTaxa] = useState( [] );
+  const [taxa, setTaxa] = useState<NearbyTaxon[]>( [] );
   const [loading, setLoading] = useState( false );
   const [loaded, setLoaded] = useState( false );
-  const [error, setError] = useState( null );
+  const [error, setError] = useState<string | null>( null );
   const missions = useFetchMissions( challenge );
   const coords = useFetchTruncatedUserCoords( );
   const internet = useInternetStatus( );
@@ -33,19 +36,18 @@ const SpeciesNearbyChallenge = ( { challenge }: Props ) => {
 
   const unobservedTaxaIds = fetchUnobservedChallengeTaxaIds( missions, index );
 
-  const updateError = useCallback( ( newError ) => {
+  const updateError = useCallback( ( newError: string ) => {
     if ( !error ) {
       setError( newError );
     }
   }, [error] );
 
   useEffect( ( ) => {
-    const fetchSpecies = async ( params ) => {
+    const fetchSpecies = async ( params: SpeciesNearbyParams ) => {
       try {
         const observed = await fetchObservedSpecies( );
-        params.without_taxon_id = observed.join( "," );
 
-        const taxaNearby = await fetchSpeciesNearby( params );
+        const taxaNearby = await fetchSpeciesNearby( { ...params, without_taxon_id: observed.join( "," ) } );
 
         if ( !Array.isArray( taxaNearby ) ) {
           updateError( "unknown" );
@@ -77,14 +79,11 @@ const SpeciesNearbyChallenge = ( { challenge }: Props ) => {
     }
 
     if ( unobservedTaxaIds.length > 0 && latitude !== null && loading && !loaded ) {
-      const params = {
+      fetchSpecies( {
         lat: latitude,
         lng: longitude,
         taxon_id: unobservedTaxaIds.join( "," ),
-        without_taxon_id: [],
-      };
-
-      fetchSpecies( params );
+      } );
     }
   }, [unobservedTaxaIds, coords, loading, loaded, internet, updateError] );
 

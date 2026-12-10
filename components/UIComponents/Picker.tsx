@@ -23,7 +23,6 @@ const Picker = ( {
 
   return (
     <RNPickerSelect
-      hideIcon
       Icon={showIcon}
       items={itemList}
       onValueChange={handleValueChange}

@@ -19,7 +19,7 @@ interface Props extends PropsWithChildren {
 const ScrollNoHeader = ( { children, showUploadCard, footer = true }: Props ) => {
   const navigation = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
   const { name } = useRoute<DrawerStackScreenProps<keyof DrawerParamList>["route"]>( );
-  const scrollView = useRef<any>( null );
+  const scrollView = useRef<ScrollView>( null );
 
   useScrollToTop( scrollView, navigation );
 

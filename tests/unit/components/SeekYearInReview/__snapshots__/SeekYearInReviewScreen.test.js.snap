@@ -405,6 +405,7 @@ exports[`SeekYearInReviewScreen should render correctly 1`] = `
                       "width": 113.75,
                     }
                   }
+                  testID="species-badge-earned"
                 />
               </View>
             </View>
@@ -459,6 +460,7 @@ exports[`SeekYearInReviewScreen should render correctly 1`] = `
                       "width": 113.75,
                     }
                   }
+                  testID="species-badge-earned"
                 />
               </View>
             </View>
@@ -513,6 +515,7 @@ exports[`SeekYearInReviewScreen should render correctly 1`] = `
                       "width": 113.75,
                     }
                   }
+                  testID="species-badge-earned"
                 />
               </View>
             </View>

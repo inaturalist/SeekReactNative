@@ -2,16 +2,18 @@ import React from "react";
 import { Alert } from "react-native";
 import { fireEvent, render, screen } from "tests/jest-utils";
 
+import type * as LanguageProvider from "../../../../components/Providers/LanguageProvider";
 import LanguagePicker from "../../../../components/Settings/LanguagePicker";
+import type * as SettingsHelpers from "../../../../utility/settingsHelpers";
 import { toggleLanguage } from "../../../../utility/settingsHelpers";
 
 jest.mock( "../../../../utility/settingsHelpers", () => ( {
-  ...jest.requireActual( "../../../../utility/settingsHelpers" ),
+  ...jest.requireActual<typeof SettingsHelpers>( "../../../../utility/settingsHelpers" ),
   toggleLanguage: jest.fn(),
 } ) );
 
 jest.mock( "../../../../components/Providers/LanguageProvider", () => ( {
-  ...jest.requireActual( "../../../../components/Providers/LanguageProvider" ),
+  ...jest.requireActual<typeof LanguageProvider>( "../../../../components/Providers/LanguageProvider" ),
   useLanguage: jest.fn( () => ( {
     preferredLanguage: "en",
     toggleLanguagePreference: jest.fn(),
@@ -61,7 +63,11 @@ describe( "LanguagePicker", () => {
 
     const alertSpy = jest.spyOn( Alert, "alert" );
     // This is a press of the Confirm button on the Alert
-    alertSpy.mock.calls[0][2][1].onPress();
+    const confirmButton = alertSpy.mock.calls[0][2]?.[1];
+    if ( !confirmButton?.onPress ) {
+      throw new Error( "Alert has no Confirm button" );
+    }
+    confirmButton.onPress( );
 
     // Expect hook to be called with the new language
     expect( jest.isMockFunction( toggleLanguage ) ).toBeTruthy();

@@ -1,9 +1,11 @@
 import React from "react";
+import type { Unmanaged } from "realm";
 import { render, screen } from "tests/jest-utils";
 
 import NotificationsScreen from "../../../../components/Notifications/Notifications";
+import type NotificationRealm from "../../../../models/NotificationRealm";
 
-const mockNotifications = [
+const mockNotifications: Unmanaged<NotificationRealm>[] = [
   {
     challengeIndex: 37,
     iconName: "badge_empty",

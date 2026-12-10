@@ -6,7 +6,7 @@ import INatSignOut from "../../../../../components/UIComponents/Login/iNatSignOu
 
 function renderWithoutUser() {
   return render(
-    <UserLoginProvider value={{}}>
+    <UserLoginProvider>
       <INatSignOut />
     </UserLoginProvider>
   );

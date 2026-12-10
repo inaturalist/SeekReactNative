@@ -10,7 +10,12 @@ import { imageStyles, textStyles, viewStyles } from "../../styles/uiComponents/s
 import { capitalizeNames, setRoute, StoredRoutes } from "../../utility/helpers";
 import StyledText from "./StyledText";
 
-const SideMenu = ( { navigation }: DrawerContentComponentProps ) => {
+// Only navigate is used, so a test can pass a fake without the full drawer helpers
+interface Props {
+  navigation: Pick<DrawerContentComponentProps["navigation"], "navigate">;
+}
+
+const SideMenu = ( { navigation }: Props ) => {
   const { navigate } = navigation;
   const menuItems = ["home", "achievements", "challenges", "observations", "inat", "about", "settings"];
 

@@ -1,3 +1,4 @@
+import type * as Navigation from "@react-navigation/native";
 import React from "react";
 import { fireEvent, render, screen } from "tests/jest-utils";
 
@@ -8,7 +9,7 @@ const mockNavigate = {
 };
 
 jest.mock( "@react-navigation/native", () => {
-  const actualNav = jest.requireActual( "@react-navigation/native" );
+  const actualNav = jest.requireActual<typeof Navigation>( "@react-navigation/native" );
   return {
     ...actualNav,
     useNavigation: () => ( {
@@ -79,7 +80,7 @@ const mockObservations = [
 jest.mock( "../../../../utility/customHooks/useSeenTaxa", () => {
   return {
     __esModule: true,
-    useSeenTaxa: jest.fn( () => mockObservations[0] ),
+    useSeenTaxa: jest.fn( () => null ),
   };
 } );
 

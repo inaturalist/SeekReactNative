@@ -1,17 +1,18 @@
+import type * as Navigation from "@react-navigation/native";
 import React from "react";
 import { fireEvent, render, screen } from "tests/jest-utils";
 
 import RangeMap from "../../../../../components/Species/OnlineOnlyCards/RangeMap";
 
 jest.mock( "@react-navigation/native", () => {
-  const actualNav = jest.requireActual( "@react-navigation/native" );
+  const actualNav = jest.requireActual<typeof Navigation>( "@react-navigation/native" );
   return {
     ...actualNav,
     useNavigation: () => ( {
       navigate: jest.fn(),
       dispatch: jest.fn(),
       // To intercept on focus listener
-      addListener: ( event, callback ) => {
+      addListener: ( event: string, callback: ( ) => void ) => {
         if ( event === "focus" ) {
           callback();
         }
@@ -65,8 +66,10 @@ describe( "RangeMap", () => {
     await screen.findByTestId( mapID );
     const map = screen.getByTestId( mapID );
     // Expect location given by props
-    expect( map.props.region.latitude ).toBe( 42.1234567 );
-    expect( map.props.region.longitude ).toBe( 42.1234567 );
+    expect( map ).toHaveProp( "region", expect.objectContaining( {
+      latitude: 42.1234567,
+      longitude: 42.1234567,
+    } ) );
     screen.unmount();
   } );
 
@@ -81,7 +84,7 @@ describe( "RangeMap", () => {
     fireEvent.press( locationButton );
 
     const map = screen.getByTestId( mapID );
-    expect( map.props.region.latitude ).toBe( 42.42 );
+    expect( map ).toHaveProp( "region", expect.objectContaining( { latitude: 42.42 } ) );
     // Create snapshot
     expect( screen ).toMatchSnapshot();
     screen.unmount();

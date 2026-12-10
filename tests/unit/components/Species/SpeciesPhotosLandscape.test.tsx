@@ -19,7 +19,7 @@ const mockPhotos = [
     },
 ];
 const mockLoading = false;
-const mockId = undefined;
+const mockId = 101;
 
 jest.mock( "../../../../utility/customHooks/useSeenTaxa", () => ( {
   __esModule: true,

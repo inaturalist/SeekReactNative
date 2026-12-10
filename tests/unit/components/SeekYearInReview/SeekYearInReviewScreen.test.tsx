@@ -1,3 +1,4 @@
+import type * as Navigation from "@react-navigation/native";
 import React from "react";
 import { fireEvent, render, screen } from "tests/jest-utils";
 
@@ -9,6 +10,7 @@ import {
   useFetchStats,
 } from "../../../../components/SeekYearInReview/hooks/seekYearInReviewHooks";
 import SeekYearInReviewScreen from "../../../../components/SeekYearInReview/SeekYearInReviewScreen";
+import type * as CustomHooks from "../../../../utility/customHooks";
 import { useUploadedObservationCount } from "../../../../utility/customHooks";
 
 const mockNavigate = {
@@ -16,14 +18,14 @@ const mockNavigate = {
 };
 
 jest.mock( "@react-navigation/native", () => {
-  const actualNav = jest.requireActual( "@react-navigation/native" );
+  const actualNav = jest.requireActual<typeof Navigation>( "@react-navigation/native" );
   return {
     ...actualNav,
     useNavigation: () => ( {
       ...mockNavigate,
       dispatch: jest.fn(),
       // To intercept on focus listener
-      addListener: ( event, callback ) => {
+      addListener: ( event: string, callback: ( ) => void ) => {
         if ( event === "focus" ) {
           callback();
         }
@@ -34,7 +36,7 @@ jest.mock( "@react-navigation/native", () => {
   };
 } );
 
-const mockState = {
+const mockState: ReturnType<typeof useFetchStats> = {
   level: {
     count: 3,
     earned: true,
@@ -47,24 +49,26 @@ const mockState = {
     intlName: "levels.cub",
     name: "Cub",
   },
-  countBadgesThisYear: 10,
   observationsThisYear: [
     {
+      "date": null,
       "latitude": 42,
       "longitude": -42,
-      "taxon": {},
+      "taxon": null,
       "uuidString": "some-uuid1",
     },
     {
+      "date": null,
       "latitude": -42,
       "longitude": 42,
-      "taxon": {},
+      "taxon": null,
       "uuidString": "some-uuid2",
     },
     {
+      "date": null,
       "latitude": 42,
       "longitude": 42,
-      "taxon": {},
+      "taxon": null,
       "uuidString": "some-uuid3",
     },
   ],
@@ -205,7 +209,7 @@ jest.mock(
 jest.mock(
   "../../../../utility/customHooks",
   () => {
-    const actual = jest.requireActual( "../../../../utility/customHooks" );
+    const actual = jest.requireActual<typeof CustomHooks>( "../../../../utility/customHooks" );
     return {
       ...actual,
       __esModule: true,
@@ -217,12 +221,12 @@ jest.mock(
 
 const renderScreen = ( {
       login,
-    } = {
+    }: { login: string | null } = {
       login: "test",
     } ) => {
   jest.useFakeTimers( { advanceTimers: true, now: new Date( "2022-10-11" ) } );
   return render(
-    <UserContext.Provider value={{ login }} >
+    <UserContext.Provider value={{ login, userProfile: null, updateLogin: jest.fn( ) }} >
       <SeekYearInReviewScreen />
     </UserContext.Provider>
   );
@@ -307,7 +311,7 @@ describe( "SeekYearInReviewScreen", () => {
   } );
 
   test( "should not show top three badges information if there are no badges", async () => {
-    useFetchStats.mockReturnValue( { ...mockState, topThreeSpeciesBadges: [] } );
+    jest.mocked( useFetchStats ).mockReturnValue( { ...mockState, topThreeSpeciesBadges: [] } );
     renderScreen();
     await screen.findByTestId( containerID );
 
@@ -321,17 +325,18 @@ describe( "SeekYearInReviewScreen", () => {
     expect( plants ).toBeNull();
 
     screen.unmount();
-    useFetchStats.mockReturnValue( mockState );
+    jest.mocked( useFetchStats ).mockReturnValue( mockState );
   } );
 
   test( "should not show small observations map section with observations without coordinates", async () => {
-    useFetchStats.mockReturnValue( {
+    jest.mocked( useFetchStats ).mockReturnValue( {
       ...mockState,
       observationsThisYear: [
         {
-          latitude: undefined,
-          longitude: undefined,
-          taxon: {},
+          date: null,
+          latitude: null,
+          longitude: null,
+          taxon: null,
           uuidString: "some-uuid1",
         },
       ],
@@ -343,7 +348,7 @@ describe( "SeekYearInReviewScreen", () => {
     expect( text ).toBeNull();
 
     screen.unmount();
-    useFetchStats.mockReturnValue( mockState );
+    jest.mocked( useFetchStats ).mockReturnValue( mockState );
   } );
 
   test( "should not show iNaturalist section without login", async () => {
@@ -367,7 +372,7 @@ describe( "SeekYearInReviewScreen", () => {
   } );
 
   test( "should not show uploaded observations text without uploaded observations", async () => {
-    useUploadedObservationCount.mockReturnValue( 0 );
+    jest.mocked( useUploadedObservationCount ).mockReturnValue( 0 );
     renderScreen();
     await screen.findByTestId( containerID );
 
@@ -375,7 +380,7 @@ describe( "SeekYearInReviewScreen", () => {
     expect( uploadedCountText ).toBeNull();
 
     screen.unmount();
-    useUploadedObservationCount.mockReturnValue( 60 );
+    jest.mocked( useUploadedObservationCount ).mockReturnValue( 60 );
   } );
 
   test( "should show count of challenge badges correctly", async () => {
@@ -389,7 +394,7 @@ describe( "SeekYearInReviewScreen", () => {
   } );
 
   test( "should not show challenges section without completed challenges", async () => {
-    useFetchChallengesForYear.mockReturnValue( {
+    jest.mocked( useFetchChallengesForYear ).mockReturnValue( {
       challengeBadges: [],
       challengeCount: 0,
     } );
@@ -400,7 +405,7 @@ describe( "SeekYearInReviewScreen", () => {
     expect( challengesBanner ).toBeNull();
 
     screen.unmount();
-    useFetchChallengesForYear.mockReturnValue( mockChallenges );
+    jest.mocked( useFetchChallengesForYear ).mockReturnValue( mockChallenges );
   } );
 
   test( "should navigate to donate screen from button", async () => {

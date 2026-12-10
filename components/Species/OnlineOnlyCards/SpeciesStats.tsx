@@ -9,6 +9,7 @@ import {
 import i18n from "../../../i18n";
 import { textStyles, viewStyles } from "../../../styles/species/speciesStats";
 import { baseTextStyles } from "../../../styles/textStyles";
+import { withRateLimitRetry } from "../../../utility/apiRetry";
 import type { MaybeRegion } from "../../../utility/customHooks/useRegion";
 import StyledText from "../../UIComponents/StyledText";
 
@@ -46,7 +47,7 @@ const SpeciesStats = ( { loading, stats, region, id, seenDate }: Props ) => {
         taxon_id: id,
       };
 
-      inatjs.observations.search( params ).then( ( { results } ) => {
+      withRateLimitRetry( ( ) => inatjs.observations.search( params ) ).then( ( { results } ) => {
         if ( results.length > 0 ) {
           const taxonStats = results[0].taxon;
           if ( taxonStats ) {

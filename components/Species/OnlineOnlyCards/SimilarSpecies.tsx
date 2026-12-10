@@ -5,6 +5,7 @@ import { View } from "react-native";
 import i18n from "../../../i18n";
 import { colors } from "../../../styles/global";
 import styles from "../../../styles/species/similarSpecies";
+import { withRateLimitRetry } from "../../../utility/apiRetry";
 import GreenText from "../../UIComponents/GreenText";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
 import SpeciesNearbyList from "../../UIComponents/SpeciesNearby/SpeciesNearbyList";
@@ -96,13 +97,19 @@ const SimilarSpecies = ( { id }: Props ) => {
           locale: i18n.locale,
         };
 
-        inatjs.identifications.similar_species( params ).then( ( { results } ) => {
+        withRateLimitRetry( ( ) => inatjs.identifications.similar_species( params ) ).then( ( { results } ) => {
           const species = results.map( r => r.taxon );
 
           if ( isActive ) {
             dispatch( { type: ACTION.SHOW_SIMILAR_SPECIES, similarSpecies: species } );
           }
-        } ).catch( ( error: Error ) => console.log( error, "error fetching similar species" ) );
+        } ).catch( ( error: Error ) => {
+          console.log( error, "error fetching similar species" );
+          // stop the loading wheel instead of spinning forever
+          if ( isActive ) {
+            dispatch( { type: ACTION.SHOW_SIMILAR_SPECIES, similarSpecies: [] } );
+          }
+        } );
       };
       resetState( );
       fetchSimilarSpecies( );

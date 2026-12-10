@@ -1,5 +1,7 @@
 import inatjs from "inaturalistjs";
 
+import { withRateLimitRetry } from "./apiRetry";
+
 interface HistogramDataPoint {
   month: number;
   count: number;
@@ -33,7 +35,7 @@ const fetchHistogram = async ( id: number, region?: Region ): Promise<HistogramD
   }
 
   try {
-    const { results } = await inatjs.observations.histogram( params );
+    const { results } = await withRateLimitRetry( ( ) => inatjs.observations.histogram( params ) );
     return createHistogramChartData( results );
   } catch ( _e ) {
     return [];

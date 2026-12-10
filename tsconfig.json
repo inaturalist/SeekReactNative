@@ -3,6 +3,7 @@
   "compilerOptions": {
     "moduleResolution": "bundler",
     "strict": true,
+    "paths": { "tests/*": ["./tests/*"] },
     "types": ["jest"]
   },
   "include": ["**/*.ts", "**/*.tsx"],

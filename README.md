@@ -12,9 +12,9 @@
 
 ## Setup files
 1. Go to `android/app/src/main/res/values` and rename `config.example.xml` to `config.xml` (and change its values to match your API keys)
-2. Rename `config.example.js` to `config.js` and change the JWT secret and OAuth credentials.
+2. Rename `config.example.ts` to `config.ts` and change the JWT secret and OAuth credentials.
    - **Debug builds** (`npm run ios` / `npm run android`) connect to **iNaturalist staging** automatically.
-   - Add optional `stagingJwtSecret`, `stagingAppId`, and `stagingAppSecret` in `config.js` for staging login and anonymous API access. If omitted, the production values are used as a fallback.
+   - Add optional `stagingJwtSecret`, `stagingAppId`, and `stagingAppSecret` in `config.ts` for staging login and anonymous API access. If omitted, the production values are used as a fallback.
    - **Release builds** always use production (`jwtSecret`, `appId`, `appSecret`).
 3. Add AR Camera model and taxonomy files.
     1. Add the example model files by executing `npm run add-example-model`. If that does not work continue with the next steps.
@@ -55,7 +55,7 @@ npm run test:changed
 ```
 
 ### Before pushing
-`npm run check` runs lint, the type-check, and the unit and integration tests, and fails if any of them fails. CI runs the same command, with `config.example.js` copied to `config.js` and the common-names dictionaries mocked.
+`npm run check` runs lint, the type-check, and the unit and integration tests, and fails if any of them fails. CI runs the same command, with `config.example.ts` copied to `config.ts` and the common-names dictionaries mocked.
 
 ### E2E tests
 We're using [Detox](https://wix.github.io/Detox/docs/19.x/) for E2E tests. If you want to run the e2e tests on your local machine (MacOS only), make sure you fulfill the RN development requirements, see above, and also follow the test-specific [environment setup](https://wix.github.io/Detox/docs/19.x/introduction/ios-dev-env/).

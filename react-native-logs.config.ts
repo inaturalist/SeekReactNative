@@ -22,27 +22,34 @@ RNFS.exists( logFileDirectory ).then( exists => ( exists
 
 // Configure without transport for test. If you want to write output during
 // tests, use console.log
+type LogFS = NonNullable<Parameters<typeof fileAsyncTransport>[0]["options"]>["FS"];
+
+// react-native-logs types its RNFS branch with keys typed `never` that no real
+// module has; on that branch it only reads DocumentDirectoryPath and calls appendFile
+const logFS = {
+  DocumentDirectoryPath: RNFS.DocumentDirectoryPath,
+  appendFile: ( filepath: string, contents: string ) => RNFS.appendFile( filepath, contents, "utf8" ),
+} as LogFS;
+
 const transport = [];
 if ( process?.env?.NODE_ENV !== "test" ) {
   transport.push( consoleTransport );
   transport.push( fileAsyncTransport );
 }
 
-const config = {
+const log = logger.createLogger( {
   transport,
   dateFormat: "iso",
   severity: __DEV__
     ? "debug"
     : "info",
   transportOptions: {
-    FS: RNFS,
+    FS: logFS,
     fileName: logFileName,
     filePath: logFileDirectory,
     // logname.{date-today}.txt => logname.2026-3-11.txt (note, no padded 0)
     fileNameDateType: "iso",
   },
-};
-
-const log = logger.createLogger( config );
+} );
 
 export { log };

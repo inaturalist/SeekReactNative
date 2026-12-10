@@ -61,7 +61,7 @@ jobs:
     # Generate a mock config file needed for the build
     # Currently the e2e tests do not rely on any authenticated request, so there are no actual secrets needed to run the tests
     - name: Create dummy config
-      run: mv config.example.js config.js
+      run: mv config.example.ts config.ts
 
     # Download all linked model files not included in the repository (otherwise build will error out)
     - name: Download the example cv model and taxonomy file into the ios folder

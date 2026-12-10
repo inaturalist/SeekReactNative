@@ -68,6 +68,13 @@
     "import/no-extraneous-dependencies": [2, {}],
     "lodash/import-scope": 2,
     "module-resolver/use-alias": 2,
+    "no-restricted-syntax": [
+      2,
+      {
+        "selector": "TSAsExpression > TSAsExpression[typeAnnotation.type='TSUnknownKeyword']",
+        "message": "`as unknown as` turns off type checking. Build a typed value or adapter that fits the target type instead."
+      }
+    ],
     "no-shadow": "off",
     "prettier/prettier": 0,
     "quotes": [2, "double"],

@@ -1,4 +1,4 @@
-// Copy this file to config.js and fill out the secret
+// Copy this file to config.ts and fill out the secret
 export default {
   jwtSecret: "JWT_SECRET_FOR_SIGNING_ANONYMOUS_TOKENS",
   appId: "SEEK_APP_ID_FOR_LOGIN",

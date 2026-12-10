@@ -15,7 +15,7 @@ const config: Config = {
     "<rootDir>/tests/worklets.setup.js",
     "<rootDir>/tests/jest.setup.js",
   ],
-  testMatch: ["<rootDir>/tests/**/*.test.js"],
+  testMatch: ["<rootDir>/tests/**/*.test.{js,ts,tsx}"],
   setupFilesAfterEnv: ["<rootDir>/tests/jest.post-setup.js"],
 };
 

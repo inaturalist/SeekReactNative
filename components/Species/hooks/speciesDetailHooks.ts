@@ -5,6 +5,7 @@ import { fetchTaxon } from "../../../api/taxa";
 import i18n from "../../../i18n";
 import realmConfig from "../../../models";
 import ObservationRealm from "../../../models/ObservationRealm";
+import { withRateLimitRetry } from "../../../utility/apiRetry";
 
 const useSpeciesSeen = ( id: number ) => {
   const [seenTaxa, setSeenTaxa] = useState<ObservationRealm | undefined>( );
@@ -78,11 +79,14 @@ const useTaxonDetails = ( id: number ) => {
   const [taxonDetails, setTaxonDetails] = useState<TaxonDetails | null>( null );
 
   useEffect( ( ) => {
+    let isActive = true;
+
     const fetchTaxonDetails = async ( ) => {
       const localeParams = { locale: i18n.locale };
 
       try {
-        const response = await fetchTaxon( id, localeParams );
+        const response = await withRateLimitRetry( ( ) => fetchTaxon( id, localeParams ) );
+        if ( !isActive ) { return; }
         const taxa = response.results[0];
         const scientificName = taxa.name;
         const conservationStatus = taxa.taxon_photos[0]?.taxon.conservation_status;
@@ -113,6 +117,10 @@ const useTaxonDetails = ( id: number ) => {
       }
     };
     fetchTaxonDetails( );
+
+    return ( ) => {
+      isActive = false;
+    };
   }, [id] );
 
   return taxonDetails;

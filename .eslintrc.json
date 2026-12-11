@@ -89,6 +89,13 @@
         "message": "`as unknown as` turns off type checking. Build a typed value or adapter that fits the target type instead."
       }
     ],
+    "no-restricted-globals": [
+      2,
+      {
+        "name": "fetch",
+        "message": "Call the iNaturalist API through the api/ module, which owns every request and the JSON web token."
+      }
+    ],
     "no-restricted-imports": [
       2,
       {
@@ -175,9 +182,10 @@
       }
     },
     {
-      // The API module owns the API client library and token signing; device storage stays off-limits there. Overrides replace rule options, so keep the rest of the root no-restricted-imports in sync here
+      // The API module owns network requests, the API client library and token signing; device storage stays off-limits there. Overrides replace rule options, so keep the rest of the root no-restricted-imports in sync here
       "files": ["api/**/*"],
       "rules": {
+        "no-restricted-globals": "off",
         "no-restricted-imports": [
           2,
           {

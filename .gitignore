@@ -81,9 +81,9 @@ yarn-error.log
 !.yarn/sdks
 !.yarn/versions
 
-# config
-config.js
-config.ts
+# config: the root secrets file only, so a module named config.ts elsewhere stays tracked
+/config.js
+/config.ts
 taxonomy_data.csv
 # e.g. taxonomy.csv
 **/assets/**/*.csv

@@ -1,24 +1,27 @@
 import type * as Navigation from "@react-navigation/native";
 import React from "react";
-import { fireEvent, render, screen } from "tests/jest-utils";
+import { act, fireEvent, render, screen } from "tests/jest-utils";
 
 import RangeMap from "../../../../../components/Species/OnlineOnlyCards/RangeMap";
 
 jest.mock( "@react-navigation/native", () => {
   const actualNav = jest.requireActual<typeof Navigation>( "@react-navigation/native" );
+  // one object, like the real hook: a new one each render re-runs RangeMap's
+  // [navigation] effect, refetches the location and renders again, forever
+  const navigation = {
+    navigate: jest.fn(),
+    dispatch: jest.fn(),
+    // To intercept on focus listener
+    addListener: ( event: string, callback: ( ) => void ) => {
+      if ( event === "focus" ) {
+        callback();
+      }
+      return jest.fn();
+    },
+  };
   return {
     ...actualNav,
-    useNavigation: () => ( {
-      navigate: jest.fn(),
-      dispatch: jest.fn(),
-      // To intercept on focus listener
-      addListener: ( event: string, callback: ( ) => void ) => {
-        if ( event === "focus" ) {
-          callback();
-        }
-        return jest.fn();
-      },
-    } ),
+    useNavigation: () => navigation,
     useRoute: () => ( {
       params: {
         region: {
@@ -44,13 +47,20 @@ jest.mock( "../../../../../utility/locationHelpers", () => ( {
   },
 } ) );
 
+// The mocked user location resolves on a microtask; waiting one macrotask inside act
+// renders its marker before the test asserts
+const renderRangeMap = async ( ) => {
+  render( <RangeMap /> );
+  await act( ( ) => new Promise<void>( ( resolve ) => { setTimeout( resolve, 0 ); } ) );
+};
+
 const containerID = "range-map-container";
 const mapID = "range-map";
 const buttonID = "user-location-button";
 
 describe( "RangeMap", () => {
   test( "should render correctly", async () => {
-    render( <RangeMap /> );
+    await renderRangeMap( );
 
     // renders the map
     await screen.findByTestId( containerID );
@@ -60,7 +70,7 @@ describe( "RangeMap", () => {
   } );
 
   test( "should render the map with region as given in props", async () => {
-    render( <RangeMap /> );
+    await renderRangeMap( );
 
     // renders the map with location passed in navigation props
     await screen.findByTestId( mapID );
@@ -74,7 +84,7 @@ describe( "RangeMap", () => {
   } );
 
   test( "should change map region to user's location when button is pressed", async () => {
-    render( <RangeMap /> );
+    await renderRangeMap( );
 
     // renders the user location button
     await screen.findByTestId( buttonID );

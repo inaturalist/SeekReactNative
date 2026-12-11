@@ -1,6 +1,6 @@
 import type * as Navigation from "@react-navigation/native";
 import React from "react";
-import { fireEvent, render, screen } from "tests/jest-utils";
+import { fireEvent, flushAnimationFrame, render, screen } from "tests/jest-utils";
 
 import SeekYearInReviewPhotos from "../../../../components/SeekYearInReview/SeekYearInReviewPhotos";
 
@@ -124,6 +124,7 @@ describe( "SeekYearInReviewPhotos", () => {
     renderPhotos();
 
     const container = await screen.findByTestId( containerID );
+    await flushAnimationFrame( );
     expect( container ).toBeTruthy();
     // First obs photo should be visible
     const description1 = await screen.findByText( /some_common_name_1/ );
@@ -141,6 +142,7 @@ describe( "SeekYearInReviewPhotos", () => {
 
     // Scroll list to second photo
     const horizontalScroll = await screen.findByTestId( "horizontal-scroll" );
+    await flushAnimationFrame( );
     fireEvent.scroll( horizontalScroll, scrollEventData );
 
     const description2 = await screen.findAllByText( /some_name_3/ );
@@ -151,6 +153,8 @@ describe( "SeekYearInReviewPhotos", () => {
     renderPhotos();
 
     const description1 = await screen.findByText( /some_common_name_1/ );
+
+    await flushAnimationFrame( );
     fireEvent.press( description1 );
 
     expect( mockNavigate.navigate ).toHaveBeenCalledWith( "Species" );

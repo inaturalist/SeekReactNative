@@ -1,4 +1,4 @@
-import { waitFor } from "@testing-library/react-native";
+import { act, waitFor } from "@testing-library/react-native";
 import React from "react";
 import { render, screen } from "tests/jest-utils";
 
@@ -38,13 +38,20 @@ const mockResponse = ( results: ApiAnnouncement[] ): ApiResponse<ApiAnnouncement
 
 const containerID = "announcements-container";
 
+// The mocked requests resolve on microtasks; waiting one macrotask inside act lets the
+// announcement load and the webview mount there, instead of during findBy polling
+const renderAnnouncements = async ( ) => {
+  render( <Announcements /> );
+  await act( ( ) => new Promise<void>( ( resolve ) => { setTimeout( resolve, 0 ); } ) );
+};
+
 describe( "Announcements", () => {
   beforeEach( ( ) => {
     jest.mocked( searchAnnouncements ).mockResolvedValue( mockResponse( [] ) );
   } );
 
   test( "should search announcements with locale as param", async () => {
-    render( <Announcements /> );
+    await renderAnnouncements( );
     await waitFor( () => expect( searchAnnouncements ).toHaveBeenCalledWith(
         expect.objectContaining( { locale: "en" } ),
         expect.anything()
@@ -52,7 +59,7 @@ describe( "Announcements", () => {
   } );
 
   test( "should not render without announcements", async () => {
-    render( <Announcements /> );
+    await renderAnnouncements( );
 
     await waitFor( () => expect( searchAnnouncements ).toHaveBeenCalled() );
 
@@ -66,7 +73,7 @@ describe( "Announcements", () => {
     } );
 
     test( "should render correctly", async () => {
-        render( <Announcements /> );
+        await renderAnnouncements( );
 
         await waitFor( () => expect( searchAnnouncements ).toHaveBeenCalled() );
 
@@ -75,7 +82,7 @@ describe( "Announcements", () => {
     } );
 
     test( "should show body text", async () => {
-        render( <Announcements /> );
+        await renderAnnouncements( );
 
         await waitFor( () => expect( searchAnnouncements ).toHaveBeenCalled() );
 
@@ -87,9 +94,9 @@ describe( "Announcements", () => {
     } );
 
     test( "should not show dismiss button", async () => {
-        render( <Announcements /> );
+        await renderAnnouncements( );
 
-        await waitFor( () => expect( searchAnnouncements ).toHaveBeenCalled() );
+        await screen.findByTestId( "announcements-webview" );
 
         const text = screen.queryByText( "DISMISS" );
         expect( text ).toBeNull();
@@ -102,7 +109,7 @@ describe( "Announcements", () => {
     } );
 
     test( "should show dismiss button", async () => {
-      render( <Announcements /> );
+      await renderAnnouncements( );
 
       await waitFor( () => expect( searchAnnouncements ).toHaveBeenCalled() );
 
@@ -120,7 +127,7 @@ describe( "Announcements", () => {
     } );
 
     test( "show announcement with oldest start date", async () => {
-      render( <Announcements /> );
+      await renderAnnouncements( );
 
       await waitFor( () =>
         expect( searchAnnouncements ).toHaveBeenCalled()

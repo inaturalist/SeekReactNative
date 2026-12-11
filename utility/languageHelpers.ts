@@ -40,13 +40,13 @@ const checkRTLSettings = async ( ) => {
     // we might want to switch to simply storing this in Context, eventually
     // https://stackoverflow.com/questions/62768878/react-native-app-ltr-to-rtl-change-without-restarting-the-app
     if ( ( locale === "he" || locale === "ar" ) && !isRTL ) {
-      await forceRTL( true );
+      forceRTL( true );
       // this seems more necessary for RTL languages,
       // as a way to not need to restart the device before the language
       // will switch
       RNRestart.restart();
     } else if ( isRTL ) {
-      await forceRTL( false );
+      forceRTL( false );
     }
   } catch ( e ) {
     console.log( "couldn't switch RTL settings:", e );

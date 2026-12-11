@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "tests/jest-utils";
+import { flushAnimationFrame, render, screen } from "tests/jest-utils";
 
 import SpeciesPhotosLandscape from "../../../../components/Species/SpeciesPhotosLandscape";
 
@@ -37,6 +37,7 @@ describe( "SpeciesPhotosLandscape", () => {
   test( "should render correctly", async () => {
     render( <SpeciesPhotosLandscape photos={mockPhotos} loading={mockLoading} id={mockId} /> );
     const container = await screen.findByTestId( containerID );
+    await flushAnimationFrame( );
     expect( container ).toBeTruthy();
     expect( screen ).toMatchSnapshot();
   } );
@@ -52,6 +53,7 @@ describe( "SpeciesPhotosLandscape", () => {
 
     render( <SpeciesPhotosLandscape photos={arrPhotos} loading={mockLoading} id={mockId} /> );
     const container = await screen.findByTestId( containerID );
+    await flushAnimationFrame( );
     expect( container ).toBeTruthy();
     expect( screen.getByText( /Gary McDonald/ ) ).toBeTruthy();
   } );

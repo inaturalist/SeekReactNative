@@ -2,6 +2,8 @@ import type { Config } from "jest";
 
 const config: Config = {
   preset: "@react-native/jest-preset",
+  // an unrestored console.error spy would otherwise hide errors from later tests
+  restoreMocks: true,
   moduleNameMapper: {
     // commonNames dicts are gitignored; CI has no utility/commonNames/index
     "^\\.\\./utility/commonNames$": "<rootDir>/tests/mocks/commonNames.ts",

@@ -31,8 +31,7 @@ describe( "removeFromCollection", () => {
     };
     mockOpen.mockResolvedValueOnce( realm );
 
-    removeFromCollection( 1 );
-    await new Promise( setImmediate );
+    await removeFromCollection( 1 );
 
     expect( realm.delete ).toHaveBeenCalledWith( photo );
     expect( realm.delete ).toHaveBeenCalledWith( observations );

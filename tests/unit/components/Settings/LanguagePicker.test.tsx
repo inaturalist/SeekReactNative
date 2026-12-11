@@ -53,6 +53,7 @@ describe( "LanguagePicker", () => {
   } );
 
   test( "should call the language change hook with the new language", async () => {
+    const alertSpy = jest.spyOn( Alert, "alert" );
     renderPicker();
     await screen.findByTestId( pickerID );
     const picker = screen.getByTestId( pickerID );
@@ -61,7 +62,6 @@ describe( "LanguagePicker", () => {
     fireEvent( picker, "onValueChange", newLanguage );
     fireEvent( picker, "onDonePress" );
 
-    const alertSpy = jest.spyOn( Alert, "alert" );
     // This is a press of the Confirm button on the Alert
     const confirmButton = alertSpy.mock.calls[0][2]?.[1];
     if ( !confirmButton?.onPress ) {

@@ -18,8 +18,12 @@ const renderCard = () => {
 
 const cardID = "yir-card";
 describe( "SeekYearInReviewCard", () => {
+    beforeEach( () => {
+      jest.mocked( useCountObservationsForYear ).mockReturnValue( 100 );
+    } );
+
     test( "should not render for zero observations this year", async () => {
-        jest.mocked( useCountObservationsForYear ).mockReturnValueOnce( 0 );
+        jest.mocked( useCountObservationsForYear ).mockReturnValue( 0 );
         renderCard();
         expect( screen.queryByTestId( cardID ) ).toBeNull();
     } );

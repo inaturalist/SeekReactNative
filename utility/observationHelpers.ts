@@ -77,8 +77,8 @@ const addToCollection = async ( observation: {
   } );
 };
 
-const removeFromCollection = ( id: number ) => {
-  Realm.open( realmConfig ).then( ( realm ) => {
+const removeFromCollection = ( id: number ): Promise<void> => {
+  return Realm.open( realmConfig ).then( ( realm ) => {
     realm.write( ( ) => {
       const obsToDelete = realm.objects( ObservationRealm ).filtered( `taxon.id == ${id}` );
       const taxonToDelete = obsToDelete[0]?.taxon;

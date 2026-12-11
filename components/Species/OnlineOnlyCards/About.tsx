@@ -55,7 +55,7 @@ const About = ( {
                 i: baseTextStyles.bodySpacedItalic,
               }}
             />
-            <StyledText style={baseTextStyles.body}>
+            <StyledText testID="aboutWikipediaSource" style={baseTextStyles.body}>
               {/* TODO: the parentheses should probably be part of the string? Because in some cultures maybe they would different character for tis. */}
               {"\n("}
               {i18n.t( "species_detail.wikipedia" )}

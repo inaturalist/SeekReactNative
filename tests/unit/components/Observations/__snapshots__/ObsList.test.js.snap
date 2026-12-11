@@ -308,6 +308,7 @@ exports[`ObsList should render correctly 1`] = `
             horizontal={true}
             onScrollBeginDrag={[Function]}
             showsHorizontalScrollIndicator={false}
+            testID="observation-card"
           >
             <View>
               <View
@@ -558,6 +559,7 @@ exports[`ObsList should render correctly 1`] = `
             horizontal={true}
             onScrollBeginDrag={[Function]}
             showsHorizontalScrollIndicator={false}
+            testID="observation-card"
           >
             <View>
               <View
@@ -808,6 +810,7 @@ exports[`ObsList should render correctly 1`] = `
             horizontal={true}
             onScrollBeginDrag={[Function]}
             showsHorizontalScrollIndicator={false}
+            testID="observation-card"
           >
             <View>
               <View

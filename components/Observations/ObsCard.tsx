@@ -100,6 +100,7 @@ const ObservationCard = ( {
 
   return (
     <ScrollView
+      testID="observation-card"
       ref={scrollView}
       contentContainerStyle={styles.card}
       horizontal

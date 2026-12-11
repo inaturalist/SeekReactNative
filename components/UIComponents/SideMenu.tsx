@@ -29,6 +29,7 @@ const SideMenu = ( { navigation }: DrawerContentComponentProps ) => {
     return (
       <Pressable
         key={item}
+        testID={`side-menu-${item}`}
         accessibilityLabel={name}
         accessible
         onPress={( ) => navToPath( path )}

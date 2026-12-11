@@ -91,9 +91,7 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
     }
   };
 
-  const getLoggedIn = useCallback( async ( ) => {
-    const token = await fetchAccessToken( );
-
+  const getLoggedIn = useCallback( ( ) => fetchAccessToken( ).then( async ( token ) => {
     if ( !token ) {
       setupChallenges( false );
       await deleteSavedLogin( );
@@ -113,7 +111,7 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
       setupChallenges( savedLogin[0].isAdmin );
       setLogin( savedLogin[0].loginToken );
     }
-  }, [updateSavedLogin] );
+  } ), [updateSavedLogin] );
 
   useEffect( ( ) => {
     getLoggedIn( );

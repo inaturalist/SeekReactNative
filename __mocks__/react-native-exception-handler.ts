@@ -1,4 +1,4 @@
-const mockErrorHandler = error => {
+const mockErrorHandler = ( error?: unknown ) => {
   console.log( error );
 };
 

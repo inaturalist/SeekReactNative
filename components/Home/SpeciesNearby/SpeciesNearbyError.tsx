@@ -58,6 +58,7 @@ const SpeciesNearbyError = ( {
 
   return (
     <TouchableOpacity
+      accessibilityRole="button"
       onPress={handlePress}
       disabled={error === "downtime"}
     >

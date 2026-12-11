@@ -1,5 +1,5 @@
 import { useNavigation } from "@react-navigation/native";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Image, Pressable, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -41,7 +41,7 @@ const UploadStatus = ( {
   const animatedStyle = useAnimatedStyle( ( ) => ( {
     width: `${progress.value}%`,
   } ) );
-  const [isUploading, setIsUploading] = useState( false );
+  const uploadStarted = useRef( false );
   const [error, setError] = useState<UploadError["error"] | null>( null );
   const internet = useInternetStatus( );
 
@@ -108,12 +108,12 @@ const UploadStatus = ( {
       pendingUploads.forEach( observation => beginUpload( observation ) );
     };
 
-    if ( numPendingUploads > 0 && !isUploading ) {
+    if ( numPendingUploads > 0 && !uploadStarted.current ) {
       // only check uploads once
       if ( isCurrent ) {
         // TODO: don't we need to reset here?
         // progress.set( 0 );
-        setIsUploading( true );
+        uploadStarted.current = true;
         checkUploads( );
       }
     }
@@ -121,7 +121,7 @@ const UploadStatus = ( {
     return ( ) => {
       isCurrent = false;
     };
-  }, [numPendingUploads, isUploading, updateSuccessfulUploads, progress] );
+  }, [numPendingUploads, updateSuccessfulUploads, progress] );
 
   const retryUploads = ( ) => resetRouter( navigation );
 
@@ -129,6 +129,8 @@ const UploadStatus = ( {
     <View style={viewStyles.container}>
       {successfulUploads > 0 && (
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={i18n.t( "accessibility.close" )}
           onPress={closeCard}
           style={viewStyles.closeButton}
         >

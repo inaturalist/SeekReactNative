@@ -22,6 +22,8 @@ import StyledText from "../../UIComponents/StyledText";
 import ErrorMessage from "../ErrorMessage";
 import CheckboxRow from "./CheckboxRow";
 
+const htmlBaseStyle = { marginBottom: 80 };
+
 const LicensePhotosScreen = ( ) => {
   const { navigate } = useNavigation<RootStackScreenProps<"LicensePhotos">["navigation"]>( );
 
@@ -120,8 +122,7 @@ const LicensePhotosScreen = ( ) => {
     <HTML
       source={{ html: dataTransferLearnMoreHTML }}
       customHTMLElementModels={customHTMLElementModels}
-      // eslint-disable-next-line react-native/no-inline-styles
-      baseStyle={{ marginBottom: 80 }}
+      baseStyle={htmlBaseStyle}
       systemFonts={htmlFonts}
       defaultTextProps={{
         allowFontScaling: true,

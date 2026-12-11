@@ -55,7 +55,7 @@ const EmailText = () => {
   };
 
   return (
-    <TouchableOpacity onPress={handlePress}>
+    <TouchableOpacity accessibilityRole="button" onPress={handlePress}>
       <View>
         {copied && (
           <ToastAnimation

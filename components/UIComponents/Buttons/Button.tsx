@@ -27,6 +27,7 @@ const Button = ( {
   login = false,
 }: Props ) => (
   <TouchableOpacity
+    accessibilityRole="button"
     testID={testID || "button"}
     onPress={() => handlePress()}
     style={[

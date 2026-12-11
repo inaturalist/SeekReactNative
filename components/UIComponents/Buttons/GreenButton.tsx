@@ -38,6 +38,7 @@ const GreenButton = ( {
 
   return (
     <TouchableOpacity
+      accessibilityRole="button"
       onPress={handlePress}
       style={[
         viewStyles.greenButton,

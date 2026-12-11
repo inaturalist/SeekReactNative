@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 import type { NumberProp } from "react-native-svg";
 import { Circle } from "react-native-svg";
@@ -44,35 +44,23 @@ const SpeciesChart = ( { id, region }: Props ) => {
   const settings = useFetchUserSettings( ) as { localSeasonality?: boolean };
   const localSeasonality = settings?.localSeasonality;
   const [data, setData] = useState<Datum[]>( [] );
-  const [loading, setLoading] = useState( false );
+  // the histogram is fetched once, the first time the settings allow it
+  const fetchStarted = useRef( false );
 
-  const createHistogram = useCallback( async ( ) => {
+  useEffect( ( ) => {
     // not showing chart at all if user prefers local seasonality
     // but has location permissions off
     // and is looking at a species they haven't observed before
     if ( localSeasonality && !region.latitude ) {
       return;
     }
-    if ( localSeasonality === undefined ) {
+    if ( localSeasonality === undefined || fetchStarted.current ) {
       return;
     }
-    setLoading( true );
-    if ( !loading ) {
-      const chartData = await fetchHistogram( id, localSeasonality && region.latitude !== undefined ? region : undefined ) as Datum[];
-      setData( chartData );
-    }
-  }, [id, localSeasonality, region, loading] );
-
-  useEffect( ( ) => {
-    let isCurrent = true;
-
-    if ( isCurrent ) {
-      createHistogram( );
-    }
-    return ( ) => {
-      isCurrent = false;
-    };
-  } , [createHistogram] );
+    fetchStarted.current = true;
+    fetchHistogram( id, localSeasonality && region.latitude !== undefined ? region : undefined )
+      .then( ( chartData ) => setData( chartData as Datum[] ) );
+  }, [id, localSeasonality, region] );
 
   const xAccessor = ( { item }: { item: Datum } ) => item.month;
   const yAccessor = ( { item }: { item: Datum } ) => item.count;

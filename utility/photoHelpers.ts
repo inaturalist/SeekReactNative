@@ -232,7 +232,7 @@ const updateRealmThumbnails = (): void => {
 
       const duplicates = findDuplicates( backups );
 
-      const filtered = databasePhotos.filtered( 'backupUri CONTAINS "/Pictures/"' ); // eslint-disable-line quotes
+      const filtered = databasePhotos.filtered( 'backupUri CONTAINS "/Pictures/"' ); // eslint-disable-line quotes -- the Realm query string contains double quotes
 
       filtered.forEach( ( photo ) => {
         const { backupUri } = photo;

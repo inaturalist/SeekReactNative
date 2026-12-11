@@ -2,13 +2,11 @@ import React, { useState } from "react";
 import { View } from "react-native";
 import * as RNLocalize from "react-native-localize";
 
+import { createUser, fetchOAuthToken } from "../../../api/auth";
 import i18n from "../../../i18n";
 import styles from "../../../styles/auth/signup";
 import { saveAccessToken } from "../../../utility/deviceSettings";
-import EnvConfig from "../../../utility/envConfig";
-import { createJwtToken } from "../../../utility/helpers";
 import { formatError } from "../../../utility/loginHelpers";
-import createUserAgent from "../../../utility/userAgent";
 import type { RootStackScreenProps, SignupUser } from "../../Navigation/types";
 import { useUser } from "../../Providers/UserLoginProvider";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
@@ -26,8 +24,6 @@ interface User extends SignupUser {
 
 type Props = RootStackScreenProps<"Signup">;
 
-const site = EnvConfig.oauthApiURL;
-
 const SignUpScreen = ( { route, navigation }: Props ) => {
   const { updateLogin } = useUser( );
   const [user, setUser] = useState<User>( { ...route.params.user } );
@@ -41,31 +37,8 @@ const SignUpScreen = ( { route, navigation }: Props ) => {
   } ) );
 
   const retrieveOAuthToken = ( ) => {
-    const params = {
-      client_id: EnvConfig.appId,
-      client_secret: EnvConfig.appSecret,
-      grant_type: "password",
-      username: user.login,
-      password: user.password,
-      locale: i18n.locale,
-    };
-
-    const headers = {
-      "Content-Type": "application/json",
-      "User-Agent": createUserAgent( ),
-    };
-
-    fetch( `${site}/oauth/token`, {
-      method: "POST",
-      body: JSON.stringify( params ),
-      headers,
-    } )
-      .then( response => response.json( ) )
-      .then( ( responseJson: {
-        error_description?: string;
-        error?: number;
-        access_token: string;
-      } ) => {
+    fetchOAuthToken( user.login, user.password )
+      .then( ( responseJson ) => {
         const errorDescription = responseJson.error_description;
         if ( errorDescription ) {
           setError( errorDescription );
@@ -85,33 +58,12 @@ const SignUpScreen = ( { route, navigation }: Props ) => {
   };
 
   const createNewiNatUser = ( ) => {
-    const token = createJwtToken( );
-    const params = {
-      user: {
-        ...user,
-        locale: i18n.locale,
-        time_zone: RNLocalize.getTimeZone( ),
-      },
-    };
-
-    const headers = {
-      "Content-Type": "application/json",
-      "User-Agent": createUserAgent( ),
-      "Authorization": token,
-    };
-
-    fetch( `${site}/users.json`, {
-      method: "POST",
-      body: JSON.stringify( params ),
-      headers,
+    createUser( {
+      ...user,
+      locale: i18n.locale,
+      time_zone: RNLocalize.getTimeZone( ),
     } )
-      .then( response => response.json( ) )
-      .then( ( responseJson: {
-        errors: string[];
-        id?: number;
-        message: string;
-        status: number;
-      } ) => {
+      .then( ( responseJson ) => {
         const { errors, id, message } = responseJson;
 
         if ( responseJson.status === 201 ) {

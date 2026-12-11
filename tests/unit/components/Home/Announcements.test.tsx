@@ -9,7 +9,7 @@ import Announcements from "../../../../components/Home/Announcements/Announcemen
 jest.mock( "../../../../api/announcements" );
 
 // The real helper makes a network request before search runs, so waitFor timed out under load
-jest.mock( "../../../../utility/tokenHelpers", () => ( {
+jest.mock( "../../../../api/jwt", () => ( {
   fetchJSONWebToken: jest.fn( () => Promise.resolve( "some_api_token" ) ),
 } ) );
 

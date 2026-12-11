@@ -18,8 +18,8 @@ import {
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { LogLevels, logToApi } from "../api/log";
 import { log } from "../react-native-logs.config";
-import { LogLevels, logToApi } from "../utility/apiCalls";
 import { devToolsStorageAdapter } from "../utility/deviceSettings";
 import ErrorBoundary from "./ErrorBoundary";
 import RootStack from "./Navigation/RootStack";

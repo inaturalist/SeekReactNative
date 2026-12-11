@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 import Realm from "realm";
 
+import { LogLevels, logToApi } from "../../../api/log";
 import BadgeRealm from "../../../models/BadgeRealm";
 import ChallengeRealm from "../../../models/ChallengeRealm";
 import realmConfig from "../../../models/index";
 import ObservationRealm from "../../../models/ObservationRealm";
-import { LogLevels, logToApi } from "../../../utility/apiCalls";
 import type { MonthlyLog } from "../../../utility/deviceSettings";
 import { getLastRunMonth, saveLastRunMonth } from "../../../utility/deviceSettings";
 import { taxonIds } from "../../../utility/dictionaries/taxonomyDicts";

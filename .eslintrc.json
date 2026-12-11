@@ -92,10 +92,28 @@
     "no-restricted-imports": [
       2,
       {
+        "paths": [
+          {
+            "name": "inaturalistjs",
+            "message": "Call the iNaturalist API through the api/ module, which owns every request and the JSON web token."
+          },
+          {
+            "name": "jsrsasign",
+            "message": "Sign JSON web tokens through api/jwt.ts."
+          }
+        ],
         "patterns": [
           {
             "group": ["@react-native-async-storage/async-storage", "@react-native-async-storage/async-storage/*"],
             "message": "Read and write device storage through utility/deviceSettings.ts, which owns every storage key."
+          },
+          {
+            "group": ["inaturalistjs/*"],
+            "message": "Call the iNaturalist API through the api/ module, which owns every request and the JSON web token."
+          },
+          {
+            "group": ["jsrsasign/*"],
+            "message": "Sign JSON web tokens through api/jwt.ts."
           }
         ]
       }
@@ -154,6 +172,23 @@
       "files": ["utility/deviceSettings.ts", "tests/unit/utility/deviceSettings.test.ts", "tests/jest.setup.ts"],
       "rules": {
         "no-restricted-imports": "off"
+      }
+    },
+    {
+      // The API module owns the API client library and token signing; device storage stays off-limits there. Overrides replace rule options, so keep the rest of the root no-restricted-imports in sync here
+      "files": ["api/**/*"],
+      "rules": {
+        "no-restricted-imports": [
+          2,
+          {
+            "patterns": [
+              {
+                "group": ["@react-native-async-storage/async-storage", "@react-native-async-storage/async-storage/*"],
+                "message": "Read and write device storage through utility/deviceSettings.ts, which owns every storage key."
+              }
+            ]
+          }
+        ]
       }
     },
     {

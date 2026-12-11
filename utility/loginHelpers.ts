@@ -1,7 +1,7 @@
 
+import { fetchJSONWebToken } from "../api/jwt";
 import { fetchUserMe } from "../api/users";
 import type { INatProfile } from "../types/domain";
-import { fetchJSONWebToken } from "./tokenHelpers";
 
 const checkIsEmailValid = ( email: string ): boolean => {
   if ( email && email.length > 5 ) {

@@ -1,7 +1,8 @@
-import { FileUpload } from "inaturalistjs";
 import Realm from "realm";
 import * as createUUID from "uuid";
 
+import type { TokenError } from "../api/jwt";
+import { fetchJSONWebToken } from "../api/jwt";
 import { createObservationPhoto } from "../api/observationPhotos";
 import { createObservation } from "../api/observations";
 import { fetchTaxon } from "../api/taxa";
@@ -13,8 +14,6 @@ import { log } from "../react-native-logs.config";
 import type { EditedObservation } from "../types/domain";
 import { fetchAccessToken } from "./deviceSettings";
 import { resizeImage } from "./photoHelpers";
-import type { TokenError } from "./tokenHelpers";
-import { fetchJSONWebToken } from "./tokenHelpers";
 
 const logger = log.extend( "uploadHelpers.js" );
 
@@ -74,17 +73,12 @@ const appendPhotoToObservation = async (
   const photoParams = {
     "observation_photo[observation_id]": id,
     "observation_photo[uuid]": uuid,
-    file: new FileUpload( {
-      uri,
-      name: "photo.jpeg",
-      type: "image/jpeg",
-    } ),
   };
 
   const options = { api_token: token };
 
   try {
-    await createObservationPhoto( photoParams, options );
+    await createObservationPhoto( photoParams, uri, options );
     return true;
   } catch ( e ) {
     const message = errorMessage( e );

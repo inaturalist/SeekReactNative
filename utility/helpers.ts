@@ -1,12 +1,10 @@
 import NetInfo from "@react-native-community/netinfo";
-import rs from "jsrsasign";
 import * as RNLocalize from "react-native-localize";
 import Realm from "realm";
 
 import i18n from "../i18n";
 import realmConfig from "../models/index";
 import TaxonRealm from "../models/TaxonRealm";
-import EnvConfig from "./envConfig";
 
 const checkForInternet = ( ): Promise<string | null> => (
   new Promise( ( resolve ) => {
@@ -51,32 +49,6 @@ const fetchNumberSpeciesSeen = ( ): Promise<number> => (
   } )
 );
 
-/**
- * Encodes a JWT. Lifted from react-native-jwt-io
- * https://github.com/maxweb4u/react-native-jwt-io/blob/7f926da46ff536dbb531dd8ae7177ab4ff28c43f/src/jwt.js#L21
- */
-const encodeJWT = ( payload: object, key: string, algorithm?: string ) => {
-  algorithm = typeof algorithm !== "undefined"
-    ? algorithm
-    : "HS256";
-  return rs.KJUR.jws.JWS.sign(
-    algorithm,
-    JSON.stringify( { alg: algorithm, typ: "JWT" } ),
-    JSON.stringify( payload ),
-    key
-  );
-};
-
-const createJwtToken = ( ): string => {
-  const claims = {
-    application: "SeekRN",
-    exp: new Date().getTime() / 1000 + 300,
-  };
-
-  const token = encodeJWT( claims, EnvConfig.jwtSecret, "HS512" );
-  return token;
-};
-
 const localizeNumber = ( number: number ): string => {
   const { decimalSeparator, groupingSeparator } = RNLocalize.getNumberFormatSettings();
   // formatNumber applies no defaults; these are the values it fell back to when they were omitted
@@ -99,7 +71,6 @@ const localizePercentage = ( number: number ): string => i18n.numberToPercentage
 export {
   capitalizeNames,
   checkForInternet,
-  createJwtToken,
   fetchNumberSpeciesSeen,
   localizeNumber,
   localizePercentage,

@@ -8,13 +8,13 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 
+import type { TokenError } from "../../api/jwt";
+import { fetchJSONWebToken } from "../../api/jwt";
 import icons from "../../assets/icons";
 import i18n from "../../i18n";
 import { textStyles, viewStyles } from "../../styles/fullWebView/fullWebView";
 import { baseTextStyles } from "../../styles/textStyles";
 import { fetchAccessToken, removeAccessToken } from "../../utility/deviceSettings";
-import type { TokenError } from "../../utility/tokenHelpers";
-import { fetchJSONWebToken } from "../../utility/tokenHelpers";
 import createUserAgent from "../../utility/userAgent";
 import type { RootStackScreenProps } from "../Navigation/types";
 import { useUser } from "../Providers/UserLoginProvider";

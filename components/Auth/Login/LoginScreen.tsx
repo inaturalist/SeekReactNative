@@ -2,12 +2,11 @@ import { useNavigation } from "@react-navigation/native";
 import React, { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 
+import { fetchOAuthToken } from "../../../api/auth";
 import i18n from "../../../i18n";
 import styles from "../../../styles/auth/login";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { saveAccessToken } from "../../../utility/deviceSettings";
-import EnvConfig from "../../../utility/envConfig";
-import createUserAgent from "../../../utility/userAgent";
 import type { RootStackScreenProps } from "../../Navigation/types";
 import { useUser } from "../../Providers/UserLoginProvider";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
@@ -26,31 +25,10 @@ const LoginScreen = ( ) => {
   const [errorMessage, setErrorMessage] = useState( "" );
 
   const retrieveOAuthToken = ( ) => {
-    const params = {
-      client_id: EnvConfig.appId,
-      client_secret: EnvConfig.appSecret,
-      grant_type: "password",
-      username,
-      password,
-      locale: i18n.locale,
-    };
-
-    const headers = {
-      "Content-Type": "application/json",
-      "User-Agent": createUserAgent( ),
-    };
-
-    const site = EnvConfig.oauthApiURL;
-
     if ( !username || !password ) {
       setError( true );
     } else {
-      fetch( `${site}/oauth/token`, {
-        method: "POST",
-        body: JSON.stringify( params ),
-        headers,
-      } )
-        .then( response => response.json( ) )
+      fetchOAuthToken( username, password )
         .then( ( responseJson ) => {
           const errorDescription = responseJson.error_description;
           if ( errorDescription ) {

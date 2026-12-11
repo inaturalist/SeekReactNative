@@ -9,13 +9,13 @@ import {
 } from "react-native";
 import * as ImagePicker from "react-native-image-picker";
 
+import { LogLevels, logToApi } from "../../../api/log";
 import icons from "../../../assets/icons";
 import i18n from "../../../i18n";
 import { log } from "../../../react-native-logs.config";
 import { viewStyles } from "../../../styles/camera/arCameraOverlay";
 import type { ObservationImage } from "../../../types/domain";
 import { requestGalleryMediaPermissions } from "../../../utility/androidHelpers.android";
-import { LogLevels, logToApi } from "../../../utility/apiCalls";
 import { dirGeomodel, dirModel, dirTaxonomy } from "../../../utility/dirStorage";
 import readExifFromMultiplePhotos from "../../../utility/parseExif";
 import { checkForPhotoMetaData } from "../../../utility/photoHelpers";

@@ -3,17 +3,16 @@ import { Modal, Platform, View } from "react-native";
 import type { PositionError } from "react-native-geolocation-service";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { fetchNearbyTaxa } from "../../../api/taxa";
+import type { ApiTaxaNearbyParams } from "../../../api/types";
 import i18n from "../../../i18n";
 import { colors } from "../../../styles/global";
 import { viewStyles } from "../../../styles/home/speciesNearby";
 import { baseTextStyles } from "../../../styles/textStyles";
-import type { NearbyTaxon } from "../../../types/domain";
 import assertNever from "../../../utility/assertNever";
 import { useLocationPermission } from "../../../utility/customHooks";
 import { taxonIds } from "../../../utility/dictionaries/taxonomyDicts";
-import EnvConfig from "../../../utility/envConfig";
 import { fetchTruncatedUserLocation } from "../../../utility/locationHelpers";
-import createUserAgent from "../../../utility/userAgent";
 import { useSpeciesNearby } from "../../Providers/SpeciesNearbyProvider";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
 import SpeciesNearbyList from "../../UIComponents/SpeciesNearby/SpeciesNearbyList";
@@ -44,16 +43,6 @@ type Action =
   | { type: ACTION_TYPE.SHOW_MODAL; showModal: boolean }
   | { type: ACTION_TYPE.SET_LOADING; loading: boolean }
   | { type: ACTION_TYPE.SET_FETCHING };
-
-interface ApiParams {
-  per_page: number;
-  lat: number;
-  lng: number | null;
-  observed_on: Date;
-  seek_exceptions: boolean;
-  locale: string;
-  taxon_id?: number;
-}
 
 function reducer( state: State, action: Action ) {
     switch ( action.type ) {
@@ -169,7 +158,7 @@ const SpeciesNearby = ( ) => {
         return;
       }
 
-      const params: ApiParams = {
+      const params: ApiTaxaNearbyParams = {
         per_page: 20,
         lat: latitude,
         lng: longitude,
@@ -182,16 +171,10 @@ const SpeciesNearby = ( ) => {
         params.taxon_id = taxonIds[taxaType];
       }
 
-      const site = `${EnvConfig.apiURL}/taxa/nearby`;
-      const queryString = Object.keys( params ).map( key => `${key}=${params[key as keyof ApiParams]}` ).join( "&" );
-      const options = { headers: { "User-Agent": createUserAgent() } };
-
       dispatch( { type: ACTION_TYPE.SET_FETCHING } );
 
-      fetch( `${site}?${queryString}`, options )
-        .then( response => response.json( ) )
-        .then( ( { results }: { results: { taxon: NearbyTaxon }[] } ) => {
-          const newTaxa = results.map( r => r.taxon );
+      fetchNearbyTaxa( params )
+        .then( ( newTaxa ) => {
           setSpeciesNearby( {
             ...speciesNearby,
             taxa: newTaxa,

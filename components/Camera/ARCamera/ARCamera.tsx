@@ -18,6 +18,7 @@ import type { CapturePhotoSettings } from "react-native-vision-camera";
 import { CommonResolutions } from "react-native-vision-camera";
 import type { Prediction } from "vision-camera-plugin-inatvision";
 
+import { LogLevels, logToApi } from "../../../api/log";
 import icons from "../../../assets/icons";
 import i18n from "../../../i18n";
 import { log } from "../../../react-native-logs.config";
@@ -26,7 +27,6 @@ import { colors } from "../../../styles/global";
 import {
   checkSavePermissions,
 } from "../../../utility/androidHelpers.android";
-import { LogLevels, logToApi } from "../../../utility/apiCalls";
 import assertNever from "../../../utility/assertNever";
 import {
   handleLog,

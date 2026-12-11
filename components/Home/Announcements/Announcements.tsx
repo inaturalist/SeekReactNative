@@ -12,12 +12,12 @@ import { View } from "react-native";
 import { WebView } from "react-native-webview";
 
 import { dismissAnnouncement, searchAnnouncements } from "../../../api/announcements";
+import { fetchJSONWebToken } from "../../../api/jwt";
 import type { ApiAnnouncement } from "../../../api/types";
 import i18n from "../../../i18n";
 import { textStyles, viewStyles } from "../../../styles/home/announcements";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { fetchAccessToken } from "../../../utility/deviceSettings";
-import { fetchJSONWebToken } from "../../../utility/tokenHelpers";
 import type { DrawerStackScreenProps } from "../../Navigation/types";
 import { useUser } from "../../Providers/UserLoginProvider";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";

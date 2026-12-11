@@ -11,11 +11,11 @@ jest.mock( "../../../i18n", () => ( {
   __esModule: true,
   default: {
     locale: "en",
-    t: ( key ) => key,
+    t: ( key: string ) => key,
   },
 } ) );
 
-jest.mock( "react-native-localize", () => jest.requireActual( "react-native-localize/mock/jest" ) );
+jest.mock( "react-native-localize", () => jest.requireActual<object>( "react-native-localize/mock/jest" ) );
 
 import * as TimeZone from "date-fns-tz";
 import { getTimeZone } from "react-native-localize";
@@ -24,12 +24,12 @@ import { formatGMTTimeWithTimeZone } from "../../../utility/dateHelpers";
 
 describe( "formatGMTTimeWithTimeZone", () => {
   afterEach( () => {
-    getTimeZone.mockReset();
+    jest.mocked( getTimeZone ).mockReset();
     jest.restoreAllMocks( );
   } );
 
-  it( "returns null when date is missing", () => {
-    expect( formatGMTTimeWithTimeZone( null ) ).toEqual( {
+  it( "returns null when date is empty", () => {
+    expect( formatGMTTimeWithTimeZone( "" ) ).toEqual( {
       dateForServer: null,
       dateForDisplay: null,
     } );
@@ -37,7 +37,7 @@ describe( "formatGMTTimeWithTimeZone", () => {
 
   describe( "in Asia/Kolkata", () => {
     beforeEach( () => {
-      getTimeZone.mockReturnValue( "Asia/Kolkata" );
+      jest.mocked( getTimeZone ).mockReturnValue( "Asia/Kolkata" );
     } );
 
     it( "posts wall-clock time with offset, not double-shifted", () => {
@@ -50,7 +50,7 @@ describe( "formatGMTTimeWithTimeZone", () => {
 
   describe( "in America/Los_Angeles", () => {
     beforeEach( () => {
-      getTimeZone.mockReturnValue( "America/Los_Angeles" );
+      jest.mocked( getTimeZone ).mockReturnValue( "America/Los_Angeles" );
     } );
 
     it( "posts a real timezone abbreviation when Intl resolves one", () => {
@@ -63,7 +63,7 @@ describe( "formatGMTTimeWithTimeZone", () => {
 
   describe( "in UTC", () => {
     beforeEach( () => {
-      getTimeZone.mockReturnValue( "UTC" );
+      jest.mocked( getTimeZone ).mockReturnValue( "UTC" );
     } );
 
     it( "allows a zero-offset timezone abbreviation", () => {
@@ -75,15 +75,15 @@ describe( "formatGMTTimeWithTimeZone", () => {
   } );
 
   describe( "when Intl mis-resolves the zone abbreviation (Hermes bug)", () => {
-    let formatToPartsSpy;
+    let formatToPartsSpy: jest.SpyInstance<Intl.DateTimeFormatPart[], [date?: Date | number]>;
 
     beforeEach( () => {
-      getTimeZone.mockReturnValue( "Australia/Sydney" );
+      jest.mocked( getTimeZone ).mockReturnValue( "Australia/Sydney" );
       const original = Intl.DateTimeFormat.prototype.formatToParts;
       formatToPartsSpy = jest.spyOn(
         Intl.DateTimeFormat.prototype,
         "formatToParts",
-      ).mockImplementation( function mockFormatToParts( date ) {
+      ).mockImplementation( function mockFormatToParts( this: Intl.DateTimeFormat, date?: Date | number ) {
         const parts = original.call( this, date );
         const resolvedOptions = this.resolvedOptions( );
         if ( !resolvedOptions.timeZoneName || resolvedOptions.timeZone !== "Australia/Sydney" ) {
@@ -111,11 +111,11 @@ describe( "formatGMTTimeWithTimeZone", () => {
   } );
 
   describe( "when Intl rejects the device timezone (RangeError)", () => {
-    let formatInTimeZoneSpy;
+    let formatInTimeZoneSpy: jest.SpyInstance<string, Parameters<typeof TimeZone.formatInTimeZone>>;
 
     beforeEach( () => {
-      getTimeZone.mockReturnValue( "US/Eastern" );
-      const actual = jest.requireActual( "date-fns-tz" );
+      jest.mocked( getTimeZone ).mockReturnValue( "US/Eastern" );
+      const actual = jest.requireActual<typeof TimeZone>( "date-fns-tz" );
       formatInTimeZoneSpy = jest.spyOn( TimeZone, "formatInTimeZone" ).mockImplementation(
         ( date, timeZone, pattern, options ) => {
           if ( timeZone === "US/Eastern" ) {

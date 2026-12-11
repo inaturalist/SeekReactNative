@@ -111,7 +111,7 @@
   },
   "overrides": [
     {
-      "files": ["*.ts", "*.tsx"],
+      "files": ["*.ts", "*.tsx", "*.mts"],
       "parserOptions": { "projectService": true },
       "rules": {
         "@typescript-eslint/switch-exhaustiveness-check": [
@@ -124,15 +124,10 @@
       }
     },
     {
-      "files": ["*.js", "*.jsx"],
+      // Metro loads its config with require(); the file stays CommonJS
+      "files": ["metro.config.js"],
       "rules": {
-        "@typescript-eslint/consistent-type-definitions": "off",
-        "@typescript-eslint/consistent-type-imports": "off",
-        "@typescript-eslint/no-require-imports": "off",
-        "@typescript-eslint/no-unsafe-function-type": "off",
-        "@typescript-eslint/no-wrapper-object-types": "off",
-        "@stylistic/member-delimiter-style": "off",
-        "import/consistent-type-specifier-style": "off"
+        "@typescript-eslint/no-require-imports": "off"
       }
     },
     {

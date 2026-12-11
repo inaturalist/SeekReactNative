@@ -1,11 +1,16 @@
-const fs = require( "fs" );
+import fs from "fs";
 
 // === Load package.json files ===
 const seek = JSON.parse( fs.readFileSync( "../package.json", "utf-8" ) );
 const inat = JSON.parse( fs.readFileSync( "./package.json", "utf-8" ) );
 
 // === Combine dependencies and devDependencies ===
-const mergeDeps = ( pkg ) => ( {
+interface PackageJson {
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+}
+
+const mergeDeps = ( pkg: PackageJson ) => ( {
   ...pkg.dependencies,
   ...pkg.devDependencies,
 } );

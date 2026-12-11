@@ -1,4 +1,6 @@
 import i18n from "../../i18n";
+import en from "../../translations/en.json";
+import ru from "../../translations/ru.json";
 
 describe( "pluralization", ( ) => {
   it( "should translate few and other forms separately in Croatian", ( ) => {
@@ -23,10 +25,13 @@ describe( "pluralization", ( ) => {
 } );
 
 describe( "downtime message with no known hour count", ( ) => {
-  it.each( ["en", "ru"] )( "is translated in %s", ( locale ) => {
+  it.each( [
+    { locale: "en", translated: en.post_to_inat_card.error_downtime_a_few_hours },
+    { locale: "ru", translated: ru.post_to_inat_card.error_downtime_a_few_hours },
+  ] )( "is translated in $locale", ( { locale, translated } ) => {
     const text = i18n.t( "post_to_inat_card.error_downtime_a_few_hours", { locale } );
     expect( text ).not.toMatch( /missing|\{\{/ );
-    expect( text ).toEqual( i18n.translations[locale].post_to_inat_card.error_downtime_a_few_hours );
+    expect( text ).toEqual( translated );
   } );
 } );
 

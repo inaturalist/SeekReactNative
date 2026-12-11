@@ -1,3 +1,8 @@
+// the fake database is not a Realm instance, so open() is swapped in outside the class type
+const mockOpen = jest.fn<Promise<object>, [unknown]>();
+jest.mock( "realm", () => Object.assign( jest.requireActual<object>( "realm" ), {
+  open: ( config: unknown ) => mockOpen( config ),
+} ) );
 jest.mock( "../../../utility/badgeHelpers", () => ( {
   checkNumberOfBadgesEarned: jest.fn(),
   deleteBadges: jest.fn(),
@@ -12,8 +17,6 @@ jest.mock( "../../../utility/photoHelpers", () => ( {
   deleteFile: jest.fn(),
 } ) );
 
-import Realm from "realm";
-
 import { removeFromCollection } from "../../../utility/observationHelpers";
 
 describe( "removeFromCollection", () => {
@@ -22,11 +25,11 @@ describe( "removeFromCollection", () => {
     const taxon = { defaultPhoto: photo };
     const observations = [{ taxon }];
     const realm = {
-      write: ( callback ) => callback(),
+      write: ( callback: () => void ) => callback(),
       objects: () => ( { filtered: () => observations } ),
       delete: jest.fn(),
     };
-    Realm.open.mockResolvedValueOnce( realm );
+    mockOpen.mockResolvedValueOnce( realm );
 
     removeFromCollection( 1 );
     await new Promise( setImmediate );

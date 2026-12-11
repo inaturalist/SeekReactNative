@@ -1,8 +1,13 @@
-const { DownloaderHelper } = require( "node-downloader-helper" );
-const fs = require( "fs" ).promises;
-const path = require( "path" );
-const yargs = require( "yargs" );
-const Decompress = require( "decompress" );
+import Decompress from "decompress";
+import { promises as fs } from "fs";
+import { DownloaderHelper } from "node-downloader-helper";
+import path from "path";
+import { fileURLToPath } from "url";
+import yargs from "yargs";
+import { hideBin } from "yargs/helpers";
+
+// Node runs this file as an ES module, which has no __dirname
+const __dirname = path.dirname( fileURLToPath( import.meta.url ) );
 
 const binariesBaseDir =
   "https://github.com/inaturalist/model-files/releases/download/v25.01.15";
@@ -19,7 +24,7 @@ const iosGeo = `${binariesBaseDir}/${geomodelFilename}.${iosExt}`;
 const taxonomyCSV = `${binariesBaseDir}/taxonomy.csv`;
 const taxonomyJSON = `${binariesBaseDir}/taxonomy.json`;
 
-const downloadAndroid = async ( argv ) => {
+const downloadAndroid = async ( argv: { androidFlavor?: string } ) => {
   const androidFlavor = argv.androidFlavor || "debug";
   const androidDestination = path.join(
     __dirname,
@@ -174,7 +179,7 @@ const downloadCommonNames = async () => {
 };
 
 // eslint-disable-next-line @typescript-eslint/no-unused-expressions -- reading .argv at the end of the chain runs the CLI
-yargs
+yargs( hideBin( process.argv ) )
   .usage( "Usage: $0 [args]" )
   .option( "androidFlavor", {
     alias: "f",

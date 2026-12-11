@@ -7,17 +7,19 @@ jest.mock( "@dr.pogodin/react-native-fs", () => ( {
   unlink: jest.fn(),
 } ) );
 
+// the fake database is not a Realm instance, so open() is typed here, not as Realm.open
+const mockOpen = jest.fn<Promise<object>, [unknown]>();
 jest.mock( "realm", () => ( {
   __esModule: true,
   default: {
-    open: jest.fn(),
+    open: ( config: unknown ) => mockOpen( config ),
     Object: class {},
   },
 } ) );
 
 jest.mock( "../../../i18n", () => ( {
   __esModule: true,
-  default: { t: jest.fn( ( key ) => key ) },
+  default: { t: jest.fn( ( key: string ) => key ) },
 } ) );
 
 jest.mock( "../../../models/index", () => ( {} ) );
@@ -38,20 +40,19 @@ jest.mock( "../../../utility/logManagementHelpers", () => ( {
 } ) );
 
 import ImageResizer from "@bam.tech/react-native-image-resizer";
-import Realm from "realm";
 
 import { replacePhoto, resizeImage } from "../../../utility/photoHelpers";
 
 describe( "resizeImage", () => {
   beforeEach( () => {
-    ImageResizer.createResizedImage.mockClear();
+    jest.mocked( ImageResizer.createResizedImage ).mockClear();
   } );
 
   it( "prefixes bare absolute paths with file:// for the resizer", async () => {
     const barePath = "/data/user/0/org.inaturalist.seek/cache/photo.jpg";
     await resizeImage( barePath, 2048 );
 
-    expect( ImageResizer.createResizedImage.mock.calls[0][0] ).toBe(
+    expect( jest.mocked( ImageResizer.createResizedImage ).mock.calls[0][0] ).toBe(
       `file://${barePath}`,
     );
   } );
@@ -60,21 +61,21 @@ describe( "resizeImage", () => {
     const uri = "file:///already/prefixed.jpg";
     await resizeImage( uri, 2048 );
 
-    expect( ImageResizer.createResizedImage.mock.calls[0][0] ).toBe( uri );
+    expect( jest.mocked( ImageResizer.createResizedImage ).mock.calls[0][0] ).toBe( uri );
   } );
 
   it( "passes content:// URIs through unchanged", async () => {
     const uri = "content://media/123";
     await resizeImage( uri, 2048 );
 
-    expect( ImageResizer.createResizedImage.mock.calls[0][0] ).toBe( uri );
+    expect( jest.mocked( ImageResizer.createResizedImage ).mock.calls[0][0] ).toBe( uri );
   } );
 
   it( "passes ph:// URIs through unchanged", async () => {
     const uri = "ph://asset";
     await resizeImage( uri, 2048 );
 
-    expect( ImageResizer.createResizedImage.mock.calls[0][0] ).toBe( uri );
+    expect( jest.mocked( ImageResizer.createResizedImage ).mock.calls[0][0] ).toBe( uri );
   } );
 } );
 
@@ -86,10 +87,10 @@ describe( "replacePhoto", () => {
       taxon: { defaultPhoto: { backupUri: null, mediumUrl: null, lastUpdated: null } },
     };
     const realm = {
-      write: ( callback ) => callback(),
+      write: ( callback: () => void ) => callback(),
       objects: () => ( { filtered: () => [observation] } ),
     };
-    Realm.open.mockResolvedValue( realm );
+    mockOpen.mockResolvedValue( realm );
 
     await replacePhoto( 1, { uri: "file:///new.jpg", latitude: 10, longitude: 20 } );
     await new Promise( setImmediate );

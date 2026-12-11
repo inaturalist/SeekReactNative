@@ -6,6 +6,6 @@
     "paths": { "tests/*": ["./tests/*"] },
     "types": ["jest"]
   },
-  "include": ["**/*.ts", "**/*.tsx"],
+  "include": ["**/*.ts", "**/*.tsx", "**/*.mts"],
   "exclude": ["flow-typed", "**/node_modules", "**/Pods"]
 }

@@ -44,7 +44,7 @@ describe( "getLanguage", () => {
   } );
 
   it( "should return null if there is an error getting the language from AsyncStorage", async () => {
-    jest.spyOn( AsyncStorage, "getItem" ).mockRejectedValueOnce();
+    jest.spyOn( AsyncStorage, "getItem" ).mockRejectedValueOnce( new Error( "storage unavailable" ) );
     const result = await getLanguage();
     expect( result ).toBeNull( );
   } );

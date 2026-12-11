@@ -15,6 +15,7 @@ describe( "exhaustive switches over unions", ( ) => {
   }, 60000 );
 
   it( "throws at runtime on an unhandled value", ( ) => {
-    expect( ( ) => assertNever( "square" ) ).toThrow( "Unhandled case: \"square\"" );
+    // a value the types rule out, as bad runtime data would be
+    expect( ( ) => assertNever( "square" as never ) ).toThrow( "Unhandled case: \"square\"" );
   } );
 } );

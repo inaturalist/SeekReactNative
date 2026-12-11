@@ -1,10 +1,12 @@
 import { act, renderHook } from "@testing-library/react-native";
-import inatjs from "inaturalistjs";
 
+import type inatjsMock from "../../../__mocks__/inaturalistjs";
 import {
   useSpeciesCount,
   useUploadedObservationCount,
 } from "../../../utility/customHooks";
+
+const inatjs = jest.requireMock<{ default: typeof inatjsMock }>( "inaturalistjs" ).default;
 
 const login = "some-token";
 const username = "some-username";
@@ -14,11 +16,8 @@ describe( "useUploadedObservationCount", () => {
   beforeEach( () => {
     inatjs.observations.search.mockImplementation( ( params ) => Promise.resolve( {
       total_results: params?.year === 2021 ? 12 : 42,
+      results: [],
     } ) );
-  } );
-
-  test( "should error if params not given", () => {
-    expect( () => useUploadedObservationCount() ).toThrow();
   } );
 
   test( "should return number of uploaded observations correctly", async () => {

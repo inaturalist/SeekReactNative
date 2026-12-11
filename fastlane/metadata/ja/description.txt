@@ -8,7 +8,7 @@
 
 Found a mushroom, flower, or bug, and not sure what it is? Seekカメラを開けて、調べてみよう！
 
-Seek（シーク）はiNaturalistに登録された何百万個もの野生生物の観察データを使って、ユーザーの周囲で最も多く記録された虫、鳥、植物、両生類、などのリストを表示することができます。 Seekカメラを身の回りに向けて、生き物の名前の判定しましょう。色々な生き物を自分の図鑑に登録しながら、その生き物のことを学ぼう！観察すればするほど、バッジをゲットすることができます！
+Seekは、iNaturalistの数百万件の野生生物の観察記録をもとに、あなたの周辺でよく記録される昆虫、鳥類、植物、両生類などのリストを表示します。 Seekのカメラを身の回りの生き物に向け、生物の系統樹を利用して同定しましょう。さまざまな種を観察記録に追加しながら、その生き物について学びましょう！観察すればするほど、バッジをゲットすることができます！
 
 家族と一緒に自然と繋がりたい人や、周りの生命のことをもっと知りたい人の為に作られたアプリです。
 
@@ -16,8 +16,8 @@ Seek（シーク）はiNaturalistに登録された何百万個もの野生生�
 
 Seek（シーク）にはアカウント登録をする必要がなく、ユーザーデータはデフォルトの設定では収集していません。 iNaturalistに登録されているアカウントでログインするとユーザーデータは収集されますが、ユーザーが13歳未満の場合は保護者の許可が必要です。
 
-Seek（シーク）は位置情報の利用の許可を求めますが、ユーザーの位置情報は大まかにしか示しません。従ってプライバシーの保護をしながら大体の位置にいると知られている生き物の名前を表示することができます。 Seek（シーク）は位置情報の利用の許可を求めますが、ユーザーの位置情報は大まかにしか示しません。従ってプライバシーの保護をしながら大体の位置にいると知られている生き物の名前を表示することができます。 Your precise location is never stored in the app or sent to iNaturalist unless you sign in to your iNaturalist account and submit your observations.
+Seekは位置情報サービスを有効にする許可を求めますが、プライバシーを保護しつつ周辺地域の種の候補を提示できるよう、位置情報はおおまかな値に変換されます。 iNaturalistアカウントでログインして観察記録を投稿しない限り、正確な位置情報がアプリに保存されたり、iNaturalistに送信されたりすることはありません。
 
-私たちの画像認識AIはiNaturalistや他のパートナーサイトに投稿された観察に基づいており、投稿された観察データはiNaturalistのコミュニティによって鑑定されています。
+画像認識技術は、iNaturalist.orgと提携サイトに投稿され、iNaturalistのコミュニティが同定した観察記録に基づいています。
 
 Seek is part of iNaturalist, a not-for-profit organization. Seek was made by the iNaturalist team with support from the California Academy of Sciences, the National Geographic Society, Our Planet on Netflix, WWF, HHMI Tangled Bank Studios, and Visipedia.

@@ -28,7 +28,7 @@ jest.mock( "../../../../utility/customHooks/useSeenTaxa", () => ( {
 
 jest.mock( "../../../../utility/customHooks/useUserPhoto", () => ( {
   __esModule: true,
-  useUserPhoto: jest.fn( () => ( { uri: "some_uri"} ) ),
+  useUserPhoto: jest.fn( () => ( { uri: "some_uri" } ) ),
 } ) );
 
 const containerID = "species-photos-landscape";

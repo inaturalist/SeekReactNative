@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import NetInfo from "@react-native-community/netinfo";
 import rs from "jsrsasign";
 import * as RNLocalize from "react-native-localize";
@@ -38,90 +37,6 @@ const shuffleList = <T>( list: T[] ): T[] => {
   }
 
   return newList;
-};
-
-const HAS_LAUNCHED = "has_launched";
-
-const setAppLaunched = ( ) => {
-  AsyncStorage.setItem( HAS_LAUNCHED, "true" );
-};
-
-const checkIfFirstLaunch = async ( ): Promise<boolean> => {
-  try {
-    const hasLaunched = await AsyncStorage.getItem( HAS_LAUNCHED );
-    if ( hasLaunched === null ) {
-      setAppLaunched();
-      return true;
-    }
-    return false;
-  } catch ( _error ) {
-    return false;
-  }
-};
-
-const CAMERA_LAUNCHED = "camera_launched";
-
-const setCameraLaunched = ( boolean: boolean ) => {
-  AsyncStorage.setItem( CAMERA_LAUNCHED, boolean.toString() );
-};
-
-const checkIfCameraLaunched = async ( ): Promise<boolean> => {
-  try {
-    const cameraLaunched = await AsyncStorage.getItem( CAMERA_LAUNCHED );
-    if ( cameraLaunched === null || cameraLaunched === "false" ) {
-      setCameraLaunched( true );
-      return true;
-    }
-    return false;
-  } catch ( _error ) {
-    return false;
-  }
-};
-
-const CARD_SHOWN = "card_shown";
-
-const setCardShown = ( ) => {
-  AsyncStorage.setItem( CARD_SHOWN, "true" );
-};
-
-const checkIfCardShown = async ( ): Promise<boolean> => {
-  try {
-    const hasShown = await AsyncStorage.getItem( CARD_SHOWN );
-    if ( hasShown === null ) {
-      setCardShown();
-      return true;
-    }
-    return false;
-  } catch ( _error ) {
-    return false;
-  }
-};
-
-export enum StoredRoutes {
-  Achievements = "Achievements",
-  ChallengeDetails = "ChallengeDetails",
-  Home = "Home",
-  Match = "Match",
-  Observations = "Observations",
-  SeekYearInReview = "SeekYearInReview",
-  SideMenu = "SideMenu",
-}
-
-const setRoute = ( route: StoredRoutes ) => {
-  AsyncStorage.setItem( "route", route );
-};
-
-const isStoredRoute = ( route: string | null ): route is StoredRoutes => (
-  Object.values<string | null>( StoredRoutes ).includes( route )
-);
-
-const getRoute = async ( ): Promise<StoredRoutes | null> => {
-  try {
-    const route = await AsyncStorage.getItem( "route" );
-    return isStoredRoute( route ) ? route : null;
-  } catch ( _error ) {
-    return null;
-  }
 };
 
 const fetchNumberSpeciesSeen = ( ): Promise<number> => (
@@ -184,15 +99,9 @@ const localizePercentage = ( number: number ): string => i18n.numberToPercentage
 export {
   capitalizeNames,
   checkForInternet,
-  checkIfCameraLaunched,
-  checkIfCardShown,
-  checkIfFirstLaunch,
   createJwtToken,
   fetchNumberSpeciesSeen,
-  getRoute,
   localizeNumber,
   localizePercentage,
-  setCameraLaunched,
-  setRoute,
   shuffleList,
 };

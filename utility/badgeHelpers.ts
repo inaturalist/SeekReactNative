@@ -1,9 +1,9 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import Realm from "realm";
 
 import BadgeRealm from "../models/BadgeRealm";
 import realmConfig from "../models/index";
 import TaxonRealm from "../models/TaxonRealm";
+import { getBadgesEarned, setBadgesEarned } from "./deviceSettings";
 import badgesDict from "./dictionaries/badgesDict";
 
 export interface Badge {
@@ -126,10 +126,6 @@ const setupBadges = ( ): void => {
   } );
 };
 
-const setBadgesEarned = ( badges: string ): void => {
-  AsyncStorage.setItem( "badgesEarned", badges );
-};
-
 const checkNumberOfBadgesEarned = (): void => {
   Realm.open( realmConfig )
     .then( ( realm: Realm ) => {
@@ -139,16 +135,6 @@ const checkNumberOfBadgesEarned = (): void => {
     } ).catch( ( e ) => {
       console.log( e, "error checking number of badges earned" );
     } );
-};
-
-// undefined when the count could not be read, so no new badge is shown
-const getBadgesEarned = async (): Promise<string | null | undefined> => {
-  try {
-    const earned = await AsyncStorage.getItem( "badgesEarned" );
-    return earned;
-  } catch ( _error ) {
-    return undefined;
-  }
 };
 
 const checkForNewBadges = async (): Promise<NewBadgeResult> => {
@@ -207,7 +193,6 @@ export {
   checkNumberOfBadgesEarned,
   createBadgeSetList,
   deleteBadges,
-  getBadgesEarned,
   recalculateBadges,
   setupBadges,
 };

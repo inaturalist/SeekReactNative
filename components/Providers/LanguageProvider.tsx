@@ -1,8 +1,8 @@
 import * as React from "react";
 import { AppState } from "react-native";
 
+import { getLanguage } from "../../utility/deviceSettings";
 import { handleLocalizationChange, loadUserLanguagePreference } from "../../utility/languageHelpers";
-import { getLanguage } from "../../utility/settingsHelpers";
 
 const LanguageContext = React.createContext<
   {

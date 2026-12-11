@@ -24,7 +24,9 @@
     "simple-import-sort"
   ],
   "rules": {
+    "@stylistic/comma-spacing": 2,
     "@stylistic/member-delimiter-style": 2,
+    "@stylistic/object-curly-spacing": [2, "always"],
     "@typescript-eslint/array-type": [
       2,
       {
@@ -87,6 +89,17 @@
         "message": "`as unknown as` turns off type checking. Build a typed value or adapter that fits the target type instead."
       }
     ],
+    "no-restricted-imports": [
+      2,
+      {
+        "patterns": [
+          {
+            "group": ["@react-native-async-storage/async-storage", "@react-native-async-storage/async-storage/*"],
+            "message": "Read and write device storage through utility/deviceSettings.ts, which owns every storage key."
+          }
+        ]
+      }
+    ],
     "no-shadow": "off",
     "prettier/prettier": 0,
     "quotes": [2, "double"],
@@ -133,6 +146,13 @@
             "requireDefaultForNonUnion": false
           }
         ]
+      }
+    },
+    {
+      // The device settings module owns device storage; its test seeds legacy values and the Jest setup mocks it
+      "files": ["utility/deviceSettings.ts", "tests/unit/utility/deviceSettings.test.ts", "tests/jest.setup.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
       }
     },
     {

@@ -291,7 +291,7 @@ const useFetchChallengesForYear = ( year: number ): { challengeBadges: YearChall
     fetchChallenges();
   }, [year] );
 
-  return {challengeBadges, challengeCount};
+  return { challengeBadges, challengeCount };
 };
 
 export type { YearChallengeBadge };

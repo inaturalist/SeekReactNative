@@ -1,12 +1,11 @@
 import * as RNFS from "@dr.pogodin/react-native-fs";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   createRNFSAdapter,
   useFileSystemDevTools,
 } from "@rozenite/file-system-plugin";
 import { useNetworkActivityDevTools } from "@rozenite/network-activity-plugin";
 import { useRequireProfilerDevTools } from "@rozenite/require-profiler-plugin";
-import { createAsyncStorageAdapter, useRozeniteStoragePlugin } from "@rozenite/storage-plugin";
+import { useRozeniteStoragePlugin } from "@rozenite/storage-plugin";
 import React, { useEffect } from "react";
 import {
   getBuildNumber,
@@ -21,6 +20,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { log } from "../react-native-logs.config";
 import { LogLevels, logToApi } from "../utility/apiCalls";
+import { devToolsStorageAdapter } from "../utility/deviceSettings";
 import ErrorBoundary from "./ErrorBoundary";
 import RootStack from "./Navigation/RootStack";
 import { AppOrientationProvider } from "./Providers/AppOrientationProvider";
@@ -88,11 +88,7 @@ setNativeExceptionHandler(
 
 const style = { flex: 1 } as const;
 
-const storageAdapters = [
-  createAsyncStorageAdapter( {
-    storage: AsyncStorage,
-  } ),
-];
+const storageAdapters = [devToolsStorageAdapter];
 
 const App = ( ) => {
   // note: automatically disabled in Production builds

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useReducer } from "react";
 import { Modal, Platform, View } from "react-native";
-import type { PositionError} from "react-native-geolocation-service";
+import type { PositionError } from "react-native-geolocation-service";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import i18n from "../../../i18n";
@@ -157,7 +157,7 @@ const SpeciesNearby = ( ) => {
     return ( ) => {
       isCurrent = false;
     };
-  } ,[checkLocationPermissions, speciesNearby, error] );
+  }, [checkLocationPermissions, speciesNearby, error] );
 
   useEffect( ( ) => {
     let isCurrent = true;

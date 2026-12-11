@@ -14,7 +14,7 @@ const mockObservations = [
             "defaultPhoto": {
                 "backupUri": "some_backup_uri",
                 "lastUpdated": new Date( "2022-12-02T10:19:54.000Z" ),
-                "mediumUrl": "some_url"},
+                "mediumUrl": "some_url" },
             "iconicTaxonId": 47126,
             "id": 54329,
             "name": "some_name_1",
@@ -31,7 +31,7 @@ const mockObservations = [
             "defaultPhoto": {
                 "backupUri": "some_backup_uri",
                 "lastUpdated": new Date( "2022-12-02T10:19:54.000Z" ),
-                "mediumUrl": "some_url"},
+                "mediumUrl": "some_url" },
             "iconicTaxonId": 47126,
             "id": 54329,
             "name": "some_name_2",
@@ -48,7 +48,7 @@ const mockObservations = [
             "defaultPhoto": {
                 "backupUri": "some_backup_uri",
                 "lastUpdated": new Date( "2022-12-02T10:19:54.000Z" ),
-                "mediumUrl": "some_url"},
+                "mediumUrl": "some_url" },
             "iconicTaxonId": 47126,
             "id": 54329,
             "name": "some_name_3",

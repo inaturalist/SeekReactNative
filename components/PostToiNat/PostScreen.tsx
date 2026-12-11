@@ -8,7 +8,7 @@ import type { EditedObservation, ObservationImage, PostTaxon } from "../../types
 import assertNever from "../../utility/assertNever";
 import { useLocationName } from "../../utility/customHooks";
 import { formatGMTTimeWithTimeZone, isAndroidDateInFuture, setISOTime } from "../../utility/dateHelpers";
-import { savePostingSuccess } from "../../utility/loginHelpers";
+import { savePostingSuccess } from "../../utility/deviceSettings";
 import { saveObservationToRealm } from "../../utility/uploadHelpers";
 import type { RootStackScreenProps } from "../Navigation/types";
 import { useObservation } from "../Providers/ObservationProvider";

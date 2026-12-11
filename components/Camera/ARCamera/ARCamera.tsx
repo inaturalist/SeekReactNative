@@ -33,8 +33,7 @@ import {
   showCameraSaveFailureAlert,
 } from "../../../utility/cameraHelpers";
 import { createTimestamp } from "../../../utility/dateHelpers";
-import { checkIfCameraLaunched } from "../../../utility/helpers";
-import { savePostingSuccess } from "../../../utility/loginHelpers";
+import { checkIfCameraLaunched, savePostingSuccess } from "../../../utility/deviceSettings";
 import { resetRouter } from "../../../utility/navigationHelpers";
 import { fetchImageLocationOrErrorCode } from "../../../utility/resultsHelpers";
 import WarningModal from "../../Modals/WarningModal";

@@ -6,7 +6,7 @@ import React, {
 } from "react";
 import { BackHandler } from "react-native";
 
-import { checkIfCardShown } from "../../utility/helpers";
+import { checkIfCardShown } from "../../utility/deviceSettings";
 import { cleanupLogFiles } from "../../utility/logManagementHelpers";
 import { checkForNumSuccessfulUploads, checkForUploads, markUploadsAsSeen } from "../../utility/uploadHelpers";
 import GetStarted from "../Modals/GetStarted";

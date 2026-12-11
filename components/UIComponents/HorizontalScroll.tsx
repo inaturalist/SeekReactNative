@@ -44,7 +44,7 @@ const HorizontalScroll = ( { photoList }: Props ) => {
   const scrollRight = () => scroll( nextIndex );
   const scrollLeft = () => scroll( prevIndex );
 
-  const onViewableItemsChanged = useCallback( ( { changed }: { changed: ViewToken<React.JSX.Element>[]} ) => {
+  const onViewableItemsChanged = useCallback( ( { changed }: { changed: ViewToken<React.JSX.Element>[] } ) => {
     const { index } = changed[0];
     if ( !index ) { return; }
     setScrollIndex( index );

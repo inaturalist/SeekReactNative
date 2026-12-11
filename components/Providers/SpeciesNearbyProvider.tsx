@@ -1,5 +1,5 @@
 import { useNetInfo } from "@react-native-community/netinfo";
-import type { PropsWithChildren} from "react";
+import type { PropsWithChildren } from "react";
 import React, { useState } from "react";
 
 import type { NearbyTaxon } from "../../types/domain";

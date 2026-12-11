@@ -1,58 +1,8 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import Realm from "realm";
 
 import realmConfig from "../models/index";
 import UserSettingsRealm from "../models/UserSettingsRealm";
-import { setDeviceLanguageOrFallback } from "./languageHelpers";
-
-const getScientificNames = async ( ): Promise<boolean> => {
-  try {
-    const scientificNames = await AsyncStorage.getItem( "scientific_names" );
-    if ( scientificNames === null || scientificNames === "false" ) {
-      return false;
-    }
-    return true;
-  } catch ( _error ) {
-    return false;
-  }
-};
-
-const toggleLanguage = ( language: string ) => {
-  AsyncStorage.setItem( "language", language );
-};
-
-const getLanguage = async ( ): Promise<string | null> => {
-  try {
-    const language = await AsyncStorage.getItem( "language" );
-    return language || setDeviceLanguageOrFallback( );
-  } catch ( _error ) {
-    return null;
-  }
-};
-
-const getAutoCapture = async ( ): Promise<boolean> => {
-  try {
-    const camera = await AsyncStorage.getItem( "camera" );
-    if ( camera === null || camera === "false" ) {
-      return false;
-    }
-    return true;
-  } catch ( _error ) {
-    return false;
-  }
-};
-
-const getSeasonality = async ( ): Promise<boolean> => {
-  try {
-    const seasonality = await AsyncStorage.getItem( "seasonality" );
-    if ( seasonality === null || seasonality === "false" ) {
-      return false;
-    }
-    return true;
-  } catch ( _error ) {
-    return false;
-  }
-};
+import { getAutoCapture, getScientificNames, getSeasonality } from "./deviceSettings";
 
 const setupUserSettings = async ( ) => {
   const realm = await Realm.open( realmConfig );
@@ -97,31 +47,7 @@ const updateUserSetting = async (
   }
 };
 
-const fetchFromAsyncStorage = async ( key: string ): Promise<string | null> => {
-  try {
-    return await AsyncStorage.getItem( key );
-  } catch ( _error ) {
-    return "";
-  }
-};
-
-const deleteFromAsyncStorage = async ( key: string ): Promise<boolean> => {
-  try {
-    await AsyncStorage.removeItem( key );
-    return true;
-  } catch ( _e ) {
-    return false;
-  }
-};
-
 export {
-  deleteFromAsyncStorage,
-  fetchFromAsyncStorage,
-  getAutoCapture,
-  getLanguage,
-  getScientificNames,
-  getSeasonality,
   setupUserSettings,
-  toggleLanguage,
   updateUserSetting,
 };

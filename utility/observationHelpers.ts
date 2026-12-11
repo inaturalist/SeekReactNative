@@ -119,8 +119,8 @@ const sortNewestToOldest = ( observations: { data: unknown[] }[] ) => {
 const createSectionList = (
   species: Realm.Results<ObservationRealm>,
   hideSections: boolean
-): {id: number; data: ObservationPOJO[]}[] => {
-  const obs: {id: number; data: ObservationPOJO[]}[] = [];
+): { id: number; data: ObservationPOJO[] }[] => {
+  const obs: { id: number; data: ObservationPOJO[] }[] = [];
 
   const taxaList = [47126, 20978, 47170, 47178, 26036, 47119, 3, 47158, 47115, 40151];
 

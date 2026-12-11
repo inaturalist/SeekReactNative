@@ -6,7 +6,8 @@ import realmConfig from "../../models";
 import LoginRealm from "../../models/LoginRealm";
 import type { INatProfile } from "../../types/domain";
 import { setupChallenges } from "../../utility/challengeHelpers";
-import { fetchAccessToken, fetchUserProfile } from "../../utility/loginHelpers";
+import { fetchAccessToken } from "../../utility/deviceSettings";
+import { fetchUserProfile } from "../../utility/loginHelpers";
 
 interface UserProfile {
   // nullable because they are read back from optional LoginRealm fields

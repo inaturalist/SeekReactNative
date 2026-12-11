@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getMonth, getYear } from "date-fns";
 import { Alert } from "react-native";
 import Realm from "realm";
@@ -9,15 +8,13 @@ import realmConfig from "../models/index";
 import ObservationRealm from "../models/ObservationRealm";
 import TaxonRealm from "../models/TaxonRealm";
 import { checkIfChallengeAvailable, isDateInFuture, isWithinCurrentMonth } from "./dateHelpers";
+import { getChallengeProgress, getChallengesCompleted, setChallengeProgress, setChallengesCompleted } from "./deviceSettings";
 import challengesDict from "./dictionaries/challengesDict";
 import missionsDict from "./dictionaries/missionsDict";
 import { taxonDictForMissions } from "./dictionaries/taxonomyDicts";
 import { createNotification, isDuplicateNotification } from "./notificationHelpers";
 
 const calculatePercent = ( seen: number, total: number ): number => Math.round( ( seen / total ) * 100 );
-
-// "none" clears the challenge in progress
-const setChallengeProgress = async ( index: number | "none" ): Promise<void> => AsyncStorage.setItem( "challengeProgress", index.toString() );
 
 const fetchIncompleteChallenges = ( realm: Realm ): Realm.Results<ChallengeRealm> => {
   const incomplete = realm.objects( ChallengeRealm ).filtered( "percentComplete != 100 AND startedDate != null" );
@@ -267,10 +264,6 @@ const setupChallenges = async ( isAdmin: boolean ): Promise<void> => {
   }
 };
 
-const setChallengesCompleted = ( challenges: string ): void => {
-  AsyncStorage.setItem( "challengesCompleted", challenges );
-};
-
 const checkNumberOfChallengesCompleted = (): void => {
   Realm.open( realmConfig )
     .then( ( realm: Realm ) => {
@@ -281,28 +274,6 @@ const checkNumberOfChallengesCompleted = (): void => {
     } ).catch( ( e ) => {
       console.log( e, "error checking number of badges earned" );
     } );
-};
-
-// undefined when the count could not be read, so no completed challenge is shown
-const getChallengesCompleted = async (): Promise<string | null | undefined> => {
-  try {
-    const earned = await AsyncStorage.getItem( "challengesCompleted" );
-    return earned;
-  } catch ( _error ) {
-    return undefined;
-  }
-};
-
-const getChallengeProgress = async (): Promise<number | null | unknown> => {
-  try {
-    const index = await AsyncStorage.getItem( "challengeProgress" );
-    if ( index !== "none" && index !== null ) {
-      return Number( index );
-    }
-    return null;
-  } catch ( error ) {
-    return ( error );
-  }
 };
 
 const checkForChallengesCompleted = async ( ): Promise<{
@@ -393,7 +364,6 @@ export {
   fetchObservationsAfterChallengeStarted,
   fetchUnobservedChallengeTaxaIds,
   recalculateChallenges,
-  setChallengeProgress,
   setupChallenges,
   startChallenge,
 };

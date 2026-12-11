@@ -4,11 +4,11 @@ import { fireEvent, render, screen } from "tests/jest-utils";
 
 import type * as LanguageProvider from "../../../../components/Providers/LanguageProvider";
 import LanguagePicker from "../../../../components/Settings/LanguagePicker";
-import type * as SettingsHelpers from "../../../../utility/settingsHelpers";
-import { toggleLanguage } from "../../../../utility/settingsHelpers";
+import type * as DeviceSettings from "../../../../utility/deviceSettings";
+import { toggleLanguage } from "../../../../utility/deviceSettings";
 
-jest.mock( "../../../../utility/settingsHelpers", () => ( {
-  ...jest.requireActual<typeof SettingsHelpers>( "../../../../utility/settingsHelpers" ),
+jest.mock( "../../../../utility/deviceSettings", () => ( {
+  ...jest.requireActual<typeof DeviceSettings>( "../../../../utility/deviceSettings" ),
   toggleLanguage: jest.fn(),
 } ) );
 

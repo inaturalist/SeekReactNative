@@ -10,7 +10,7 @@ import type { TaxonPOJO } from "../../models/TaxonRealm";
 import { colors } from "../../styles/global";
 import styles from "../../styles/observations/observations";
 import { getTaxonCommonName } from "../../utility/commonNamesHelpers";
-import { getRoute, StoredRoutes } from "../../utility/helpers";
+import { getRoute, StoredRoutes } from "../../utility/deviceSettings";
 import { resetRouter } from "../../utility/navigationHelpers";
 import { createSectionList, removeFromCollection } from "../../utility/observationHelpers";
 import DeleteModal from "../Modals/DeleteModal";

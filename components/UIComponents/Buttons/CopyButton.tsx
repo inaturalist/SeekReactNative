@@ -1,5 +1,5 @@
 import Clipboard from "@react-native-clipboard/clipboard";
-import type { PropsWithChildren} from "react";
+import type { PropsWithChildren } from "react";
 import React, { useState } from "react";
 import { Pressable, View } from "react-native";
 

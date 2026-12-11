@@ -4,9 +4,10 @@ import * as RNLocalize from "react-native-localize";
 
 import i18n from "../../../i18n";
 import styles from "../../../styles/auth/signup";
+import { saveAccessToken } from "../../../utility/deviceSettings";
 import EnvConfig from "../../../utility/envConfig";
 import { createJwtToken } from "../../../utility/helpers";
-import { formatError, saveAccessToken } from "../../../utility/loginHelpers";
+import { formatError } from "../../../utility/loginHelpers";
 import createUserAgent from "../../../utility/userAgent";
 import type { RootStackScreenProps, SignupUser } from "../../Navigation/types";
 import { useUser } from "../../Providers/UserLoginProvider";

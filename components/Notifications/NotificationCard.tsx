@@ -1,7 +1,7 @@
 import { useNavigation } from "@react-navigation/native";
 import * as React from "react";
 import type {
-  ImageSourcePropType} from "react-native";
+  ImageSourcePropType } from "react-native";
 import {
   Image,
   TouchableOpacity,

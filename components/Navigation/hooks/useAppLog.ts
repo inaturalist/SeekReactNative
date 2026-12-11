@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect } from "react";
 import Realm from "realm";
 
@@ -7,21 +6,21 @@ import ChallengeRealm from "../../../models/ChallengeRealm";
 import realmConfig from "../../../models/index";
 import ObservationRealm from "../../../models/ObservationRealm";
 import { LogLevels, logToApi } from "../../../utility/apiCalls";
+import type { MonthlyLog } from "../../../utility/deviceSettings";
+import { getLastRunMonth, saveLastRunMonth } from "../../../utility/deviceSettings";
 import { taxonIds } from "../../../utility/dictionaries/taxonomyDicts";
 
-const executeInNewMonth = async ( callback: () => void, keySubstring: string ) => {
-  const storageKeyBase = "lastRunMonth";
-  const storageKey = storageKeyBase + keySubstring;
+const executeInNewMonth = async ( callback: () => void, log: MonthlyLog ) => {
   try {
-    const lastRun = await AsyncStorage.getItem( storageKey );
+    const lastRun = await getLastRunMonth( log );
     const currentMonth = new Date().getMonth();
 
-    if ( lastRun === null || parseInt( lastRun, 10 ) !== currentMonth ) {
+    if ( lastRun !== currentMonth ) {
       // Run the function as the month has changed
       callback();
 
       // Update the last run month
-      await AsyncStorage.setItem( storageKey, currentMonth.toString() );
+      await saveLastRunMonth( log, currentMonth );
     }
   } catch ( error ) {
     console.error( "Error checking or updating last run month:", error );
@@ -65,7 +64,7 @@ function useAppLog() {
       } );
     };
 
-    executeInNewMonth( logBadgesAppState, "1" );
+    executeInNewMonth( logBadgesAppState, "achievements" );
   }, [] );
 
   useEffect( ( ) => {
@@ -89,7 +88,7 @@ function useAppLog() {
       } );
     };
 
-    executeInNewMonth( logChallengesAppState, "2" );
+    executeInNewMonth( logChallengesAppState, "challenges" );
   }, [] );
 
   useEffect( ( ) => {
@@ -115,7 +114,7 @@ function useAppLog() {
       } );
     };
 
-    executeInNewMonth( logChallengesAppState, "3" );
+    executeInNewMonth( logChallengesAppState, "observations" );
   }, [] );
 }
 

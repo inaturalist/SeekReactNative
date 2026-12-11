@@ -11,7 +11,7 @@ import UploadObservationRealm from "../models/UploadObservationRealm";
 import UploadPhotoRealm from "../models/UploadPhotoRealm";
 import { log } from "../react-native-logs.config";
 import type { EditedObservation } from "../types/domain";
-import { fetchAccessToken } from "./loginHelpers";
+import { fetchAccessToken } from "./deviceSettings";
 import { resizeImage } from "./photoHelpers";
 import type { TokenError } from "./tokenHelpers";
 import { fetchJSONWebToken } from "./tokenHelpers";

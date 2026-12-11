@@ -5,6 +5,7 @@ import { BackHandler, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import styles from "../../styles/match/match";
+import assertNever from "../../utility/assertNever";
 import { useScrollToTop } from "../../utility/customHooks";
 import { useFetchUserSettings } from "../../utility/customHooks/useFetchUserSettings";
 import { setGradients, setScreenType } from "../../utility/matchHelpers";
@@ -52,7 +53,7 @@ const MatchScreen = ( ) => {
       case "CLOSE_FLAG":
         return { ...prevState, flagModal: false, screenType: action.screenType };
       default:
-        throw new Error( );
+        return assertNever( action );
     }
   }, {
     navPath: null,

@@ -13,6 +13,8 @@ interface Props {
 
 const Notes = ( { updateObservation }: Props ) => (
   <TextInput
+    // no accessibility label so the screen reader reads the typed text, see InputField
+    accessible
     keyboardType="default"
     multiline
     onChangeText={text => updateObservation( "description", text )}

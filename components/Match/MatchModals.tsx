@@ -8,6 +8,7 @@ import Modal from "react-native-modal";
 
 import type BadgeRealm from "../../models/BadgeRealm";
 import type ChallengeRealm from "../../models/ChallengeRealm";
+import assertNever from "../../utility/assertNever";
 import { checkForNewBadges } from "../../utility/badgeHelpers";
 import { checkForChallengesCompleted, setChallengeProgress } from "../../utility/challengeHelpers";
 import { useCommonName } from "../../utility/customHooks/useCommonName";
@@ -103,7 +104,7 @@ function reducer( state: State, action: Action ): State {
         replacePhotoModal: true,
       };
     default:
-      throw new Error();
+      return assertNever( action );
   }
 }
 

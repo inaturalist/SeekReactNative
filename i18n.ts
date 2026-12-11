@@ -98,7 +98,7 @@ i18n.enableFallback = true;
     const n = normalizeCount( count, locale ) || 0;
     const mod10 = n % 10;
     const mod100 = n % 100;
-    const isWhole = parseInt( String( n ), 0 ) === n; // eslint-disable-line radix
+    const isWhole = parseInt( String( n ), 10 ) === n;
     if ( mod10 === 1 && mod100 !== 11 ) {
       return ["one"];
     }
@@ -120,7 +120,7 @@ i18n.enableFallback = true;
 
   function westSlavic( count: number, locale: string ) {
     const n = normalizeCount( count, locale ) || 0;
-    const isWhole = parseInt( String( n ), 0 ) === n; // eslint-disable-line radix
+    const isWhole = parseInt( String( n ), 10 ) === n;
     if ( n === 1 ) {return ["one"];}
     if ( n >= 2 && n <= 4 && isWhole ) {return ["few"];}
     return ["other"];
@@ -128,7 +128,7 @@ i18n.enableFallback = true;
 
   function oneUptoTwoOther( count: number, locale: string ) {
     const n = normalizeCount( count, locale ) || 0;
-    const isWhole = parseInt( String( n ), 0 ) === n; // eslint-disable-line radix
+    const isWhole = parseInt( String( n ), 10 ) === n;
     return n && n >= 0 && n < 2 && isWhole ? ["one"] : ["other"];
   }
 
@@ -169,7 +169,7 @@ i18n.enableFallback = true;
   i18n.pluralization.register( "ar", ( _i18n, count ) => {
     const n = normalizeCount( count, "ar" ) || 0;
     const mod100 = n % 100;
-    const isWhole = parseInt( String( n ), 0 ) === n; // eslint-disable-line radix
+    const isWhole = parseInt( String( n ), 10 ) === n;
     if ( n === 0 ) {
       return ["zero"];
     }
@@ -209,7 +209,7 @@ i18n.enableFallback = true;
     const n = normalizeCount( count, "lt" ) || 0;
     const mod10 = n % 10;
     const mod100 = n % 100;
-    const isWhole = parseInt( String( n ), 0 ) === n; // eslint-disable-line radix
+    const isWhole = parseInt( String( n ), 10 ) === n;
     if (
       mod10 === 1
       && !( mod100 >= 11 && mod100 <= 19 )
@@ -229,7 +229,7 @@ i18n.enableFallback = true;
   } );
   i18n.pluralization.register( "mk", ( _i18n, count ) => {
     const n = normalizeCount( count, "mk" ) || 0;
-    const isWhole = parseInt( String( n ), 0 ) === n; // eslint-disable-line radix
+    const isWhole = parseInt( String( n ), 10 ) === n;
     if (
       n % 10 === 1
       && n !== 11
@@ -243,7 +243,7 @@ i18n.enableFallback = true;
     const n = normalizeCount( count, "pl" ) || 0;
     const mod10 = n % 10;
     const mod100 = n % 100;
-    const isWhole = parseInt( String( n ), 0 ) === n; // eslint-disable-line radix
+    const isWhole = parseInt( String( n ), 10 ) === n;
     if ( n === 1 ) {
       return ["one"];
     }
@@ -265,7 +265,7 @@ i18n.enableFallback = true;
   i18n.pluralization.register( "ro", ( _i18n, count ) => {
     const n = normalizeCount( count, "ro" ) || 0;
     const mod100 = n % 100;
-    const isWhole = parseInt( String( n ), 0 ) === n; // eslint-disable-line radix
+    const isWhole = parseInt( String( n ), 10 ) === n;
     if ( n === 1 ) {
       return ["one"];
     }

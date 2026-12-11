@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import { Image, TouchableOpacity, View } from "react-native";
 
 import badgeImages from "../../assets/badges";
+import i18n from "../../i18n";
 import { imageStyles, viewStyles } from "../../styles/badges/achievements";
 import { createBadgeSetList } from "../../utility/badgeHelpers";
 import ChallengeModal from "../Modals/ChallengeEarnedModal";
@@ -31,7 +32,11 @@ const ChallengeBadges = ( ) => {
       };
 
       return (
-        <TouchableOpacity onPress={openChallengeBadgeModal}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={item.name ? i18n.t( item.name ) : undefined}
+          onPress={openChallengeBadgeModal}
+        >
           <Image
             source={"percentComplete" in item && item.percentComplete === 100
               ? badgeImages[item.earnedIconName ?? ""]

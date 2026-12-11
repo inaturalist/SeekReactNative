@@ -47,6 +47,7 @@ const AgeVerifyScreen = () => {
         </StyledText>
         <View style={styles.marginLarge} />
         <TouchableOpacity
+          accessibilityRole="button"
           onPress={openPicker}
           style={[styles.dateButton, styles.center]}
         >

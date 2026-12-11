@@ -42,6 +42,17 @@ const SpeciesNearbyChallenge = ( { challenge }: Props ) => {
     }
   }, [error] );
 
+  const { latitude, longitude } = coords;
+  const unavailableError = latitude === null && loading
+    ? "location"
+    : !internet
+      ? "internet"
+      : null;
+  // set while rendering; like updateError, an earlier error is kept
+  if ( unavailableError && !error ) {
+    setError( unavailableError );
+  }
+
   useEffect( ( ) => {
     const fetchSpecies = async ( params: SpeciesNearbyParams ) => {
       try {
@@ -67,14 +78,7 @@ const SpeciesNearbyChallenge = ( { challenge }: Props ) => {
       return await fetchAllObservedTaxaIds( );
     };
 
-    const { latitude, longitude } = coords;
-
-    if ( latitude === null && loading ) {
-      updateError( "location" );
-      return;
-    }
-    if ( !internet ) {
-      updateError( "internet" );
+    if ( unavailableError ) {
       return;
     }
 
@@ -85,7 +89,7 @@ const SpeciesNearbyChallenge = ( { challenge }: Props ) => {
         taxon_id: unobservedTaxaIds.join( "," ),
       } );
     }
-  }, [unobservedTaxaIds, coords, loading, loaded, internet, updateError] );
+  }, [unobservedTaxaIds, latitude, longitude, loading, loaded, unavailableError, updateError] );
 
   if ( percentComplete === 100 ) {
     return null;

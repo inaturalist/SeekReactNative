@@ -10,6 +10,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { viewStyles } from "../../styles/species/species";
 import styles from "../../styles/uiComponents/scrollWithHeader";
+import assertNever from "../../utility/assertNever";
 import { useInternetStatus } from "../../utility/customHooks";
 import { useCommonName } from "../../utility/customHooks/useCommonName";
 import { checkForInternet } from "../../utility/helpers";
@@ -61,7 +62,7 @@ function reducer( state: State, action: Action ) {
         selectedText: true,
       };
     default:
-      throw new Error( );
+      return assertNever( action );
   }
 }
 

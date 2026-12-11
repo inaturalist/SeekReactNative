@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from "react";
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import type { GestureResponderEvent, ViewStyle } from "react-native";
 import { TouchableOpacity } from "react-native";
 
@@ -26,13 +26,9 @@ const TouchableOpacityWithDebounce = ( {
   preventMultipleTaps = true,
 }: Props ) => {
   const [isProcessing, setIsProcessing] = useState( false );
-  const onPressRef = useRef( onPress );
-
-  onPressRef.current = onPress;
-
   const handleOnPress = ( event?: GestureResponderEvent ) => {
     if ( !preventMultipleTaps ) {
-      onPressRef.current( event );
+      onPress( event );
       return;
     }
 
@@ -40,7 +36,7 @@ const TouchableOpacityWithDebounce = ( {
 
     setIsProcessing( true );
 
-    onPressRef.current( event );
+    onPress( event );
 
     setTimeout( ( ) => {
       setIsProcessing( false );

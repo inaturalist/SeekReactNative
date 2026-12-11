@@ -49,7 +49,13 @@ We're using [Jest](https://jestjs.io/) and [React Native Testing Library](https:
 ```bash
 # Run all tests
 npm test
+
+# Run only the tests related to files changed since origin/main (including uncommitted changes); `git fetch` first
+npm run test:changed
 ```
+
+### Before pushing
+`npm run check` runs lint, the type-check, and the unit and integration tests, and fails if any of them fails. CI runs the same command, with `config.example.js` copied to `config.js` and the common-names dictionaries mocked.
 
 ### E2E tests
 We're using [Detox](https://wix.github.io/Detox/docs/19.x/) for E2E tests. If you want to run the e2e tests on your local machine (MacOS only), make sure you fulfill the RN development requirements, see above, and also follow the test-specific [environment setup](https://wix.github.io/Detox/docs/19.x/introduction/ios-dev-env/).

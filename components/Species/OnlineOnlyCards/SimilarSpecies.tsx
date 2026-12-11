@@ -6,6 +6,7 @@ import type { ApiTaxon } from "../../../api/types";
 import i18n from "../../../i18n";
 import { colors } from "../../../styles/global";
 import styles from "../../../styles/species/similarSpecies";
+import assertNever from "../../../utility/assertNever";
 import GreenText from "../../UIComponents/GreenText";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
 import SpeciesNearbyList from "../../UIComponents/SpeciesNearby/SpeciesNearbyList";
@@ -39,7 +40,7 @@ function reducer( s: State, action: Action ): State {
         loading: true,
       };
     default:
-      throw new Error();
+      return assertNever( action );
   }
 }
 const initialState = {

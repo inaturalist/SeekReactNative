@@ -11,8 +11,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: Run Tests
+  check:
+    name: check
     runs-on: ubuntu-24.04
     steps:
     - name: Check out Git repository
@@ -31,20 +31,12 @@ jobs:
     - name: Install deps
       run: npm ci
 
-    - run: npm run lint
-
-    - name: Typecheck
-      run: npm run typecheck
-
-    - name: Unit tests
-      run: npm run test:unit
-
-    - name: Integration tests
-      run: npm run test:integration
+    - name: Lint, type-check and test
+      run: npm run check
 
   notify:
     name: Notify Slack
-    needs: test
+    needs: check
     if: ${{ success() || failure() }}
     runs-on: ubuntu-24.04
     steps:

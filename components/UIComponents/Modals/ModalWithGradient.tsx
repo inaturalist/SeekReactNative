@@ -43,6 +43,8 @@ const ModalWithGradient = ( {
             : i18n.t( "results.flag" ).toLocaleUpperCase()}
         </StyledText>
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={i18n.t( "accessibility.close" )}
           onPress={closeModal}
           style={viewStyles.backButton}
         >

@@ -252,6 +252,7 @@ exports[`ChallengeScreen should render correctly 1`] = `
             }
           >
             <View
+              accessibilityRole="button"
               accessibilityState={
                 {
                   "busy": undefined,
@@ -541,6 +542,7 @@ exports[`ChallengeScreen should render correctly 1`] = `
             }
           >
             <View
+              accessibilityRole="button"
               accessibilityState={
                 {
                   "busy": undefined,
@@ -886,6 +888,7 @@ exports[`ChallengeScreen should render correctly 1`] = `
             }
           >
             <View
+              accessibilityRole="button"
               accessibilityState={
                 {
                   "busy": undefined,
@@ -1051,6 +1054,7 @@ exports[`ChallengeScreen should render correctly 1`] = `
             }
           >
             <View
+              accessibilityRole="button"
               accessibilityState={
                 {
                   "busy": undefined,
@@ -1272,6 +1276,7 @@ exports[`ChallengeScreen should render correctly 1`] = `
             }
           >
             <View
+              accessibilityRole="button"
               accessibilityState={
                 {
                   "busy": undefined,
@@ -1418,6 +1423,7 @@ exports[`ChallengeScreen should render correctly 1`] = `
             }
           >
             <View
+              accessibilityRole="button"
               accessibilityState={
                 {
                   "busy": undefined,

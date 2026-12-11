@@ -17,9 +17,7 @@ export interface SignupUser {
   data_transfer_consent: boolean;
 }
 
-// Note from the documentation:
-// The type containing the mapping must be a type alias. It cannot be an interface.
-// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- React Navigation param lists must be type aliases, not interfaces
 export type DrawerParamList = {
   Home: undefined;
   Achievements: undefined;
@@ -37,9 +35,7 @@ export type DrawerParamList = {
   Notifications: undefined;
 };
 
-// Note from the documentation:
-// The type containing the mapping must be a type alias. It cannot be an interface.
-// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- React Navigation param lists must be type aliases, not interfaces
 export type RootStackParamList = {
   Splash: undefined;
   Onboarding: undefined;
@@ -86,9 +82,9 @@ export type BackRoute = "Camera";
 
 // https://reactnavigation.org/docs/typescript/?config=dynamic#specifying-default-types-for-usenavigation-link-ref-etc
 declare global {
-  // eslint-disable-next-line @typescript-eslint/no-namespace
+  // eslint-disable-next-line @typescript-eslint/no-namespace -- React Navigation's documented global type augmentation
   namespace ReactNavigation {
-    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+    // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- the empty interface merges RootStackParamList into React Navigation's global type
     interface RootParamList extends RootStackParamList {}
   }
 }

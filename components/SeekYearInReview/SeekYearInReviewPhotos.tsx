@@ -50,6 +50,7 @@ const SeekYearInReviewPhotoItem = ( { observation, index }: PhotoItemProps ) => 
 
   return (
     <Pressable
+      accessibilityRole="button"
       key={index}
       style={viewStyles.center}
       onPress={() => navToSpecies()}

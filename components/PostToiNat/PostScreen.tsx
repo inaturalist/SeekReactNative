@@ -4,13 +4,13 @@ import { Alert, View } from "react-native";
 
 import i18n from "../../i18n";
 import styles from "../../styles/posting/postToiNat";
+import type { EditedObservation, ObservationImage, PostTaxon } from "../../types/domain";
 import assertNever from "../../utility/assertNever";
 import { useLocationName } from "../../utility/customHooks";
 import { formatGMTTimeWithTimeZone, isAndroidDateInFuture, setISOTime } from "../../utility/dateHelpers";
 import { savePostingSuccess } from "../../utility/loginHelpers";
 import { saveObservationToRealm } from "../../utility/uploadHelpers";
 import type { RootStackScreenProps } from "../Navigation/types";
-import type { ObservationImage } from "../Providers/ObservationProvider";
 import { useObservation } from "../Providers/ObservationProvider";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
 import ScrollWithHeader from "../UIComponents/Screens/ScrollWithHeader";
@@ -20,7 +20,7 @@ import DatePicker from "./Pickers/DateTimePicker";
 import GeoprivacyPicker from "./Pickers/GeoprivacyPicker";
 import LocationPickerCard from "./Pickers/LocationPickerCard";
 import PostingHeader from "./PostingHeader";
-import type { EditedObservation, PostTaxon, UpdateObservation, UpdateTaxon } from "./types";
+import type { UpdateObservation, UpdateTaxon } from "./types";
 
 interface State {
   editedObservation: EditedObservation;

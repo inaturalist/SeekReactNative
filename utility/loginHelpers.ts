@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { fetchUserMe } from "../api/users";
-import type { INatProfile } from "../components/Providers/UserLoginProvider";
+import type { INatProfile } from "../types/domain";
 import { fetchJSONWebToken } from "./tokenHelpers";
 
 const checkIsEmailValid = ( email: string ): boolean => {

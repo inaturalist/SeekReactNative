@@ -2,30 +2,8 @@ import { useNetInfo } from "@react-native-community/netinfo";
 import type { PropsWithChildren} from "react";
 import React, { useState } from "react";
 
+import type { NearbyTaxon } from "../../types/domain";
 import { useLocationName } from "../../utility/customHooks";
-
-// a taxon from the EnvConfig.apiURL/taxa/nearby query
-export interface NearbyTaxon {
-  id: number;
-  name: string;
-  iconic_taxon_id: number;
-  default_photo: {
-    medium_url: string;
-    license_code: string;
-  };
-  taxonPhotos: {
-    photo: {
-      medium_url: string;
-      license_code: string;
-    };
-  }[];
-  taxon_photos: {
-    photo: {
-      medium_url: string;
-      license_code: string;
-    };
-  }[];
-}
 
 interface SpeciesNearbyState {
   latitude: number | null;

@@ -8,6 +8,7 @@ import Modal from "react-native-modal";
 
 import type BadgeRealm from "../../models/BadgeRealm";
 import type ChallengeRealm from "../../models/ChallengeRealm";
+import type { Observation } from "../../types/domain";
 import assertNever from "../../utility/assertNever";
 import { checkForNewBadges } from "../../utility/badgeHelpers";
 import { checkForChallengesCompleted, setChallengeProgress } from "../../utility/challengeHelpers";
@@ -19,7 +20,6 @@ import FlagModal from "../Modals/FlagModal";
 import LevelModal from "../Modals/LevelModal";
 import ReplacePhotoModal from "../Modals/ReplacePhotoModal";
 import type { DrawerStackScreenProps } from "../Navigation/types";
-import type { Observation } from "../Providers/ObservationProvider";
 import { useSpeciesDetail } from "../Providers/SpeciesDetailProvider";
 import Toasts from "../Toasts/Toasts";
 import RNModal from "../UIComponents/Modals/Modal";

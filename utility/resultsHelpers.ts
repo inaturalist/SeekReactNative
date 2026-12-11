@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 
-import type { ObservationImage } from "../components/Providers/ObservationProvider";
 import { log } from "../react-native-logs.config";
+import type { ObservationImage } from "../types/domain";
 import { checkLocationPermissions } from "./androidHelpers.android";
 import type { Coords, TruncatedCoords } from "./locationHelpers";
 import { fetchTruncatedUserLocation, fetchUserLocation, truncateCoordinates } from "./locationHelpers";

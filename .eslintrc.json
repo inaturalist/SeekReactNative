@@ -66,6 +66,18 @@
     "eslint-comments/no-unused-disable": 2,
     "import/consistent-type-specifier-style": [2, "prefer-top-level"],
     "import/no-extraneous-dependencies": [2, {}],
+    "import/no-restricted-paths": [
+      2,
+      {
+        "zones": [
+          {
+            "target": "./utility",
+            "from": "./components",
+            "message": "Utility code may not import components. Move the shared type into utility or types/domain.ts."
+          }
+        ]
+      }
+    ],
     "lodash/import-scope": 2,
     "module-resolver/use-alias": 2,
     "no-restricted-syntax": [
@@ -106,7 +118,7 @@
   },
   "settings": {
     "import/resolver": {
-      "babel-module": { "allowExistingDirectories": true }
+      "babel-module": { "allowExistingDirectories": true, "extensions": [".js", ".jsx", ".ts", ".tsx"] }
     }
   },
   "overrides": [

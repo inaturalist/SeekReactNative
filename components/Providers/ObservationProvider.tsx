@@ -2,51 +2,12 @@ import type { PropsWithChildren } from "react";
 import React, { useCallback, useState } from "react";
 
 import { fetchTaxon } from "../../api/taxa";
+import type { Observation, ObservationImage, Prediction } from "../../types/domain";
 import { fetchSpeciesSeenDate } from "../../utility/dateHelpers";
 import { iconicTaxaIds } from "../../utility/dictionaries/taxonomyDicts";
 import { createLocationAlert } from "../../utility/locationHelpers";
 import { addToCollection } from "../../utility/observationHelpers";
 
-interface Prediction {
-  name: string;
-  taxon_id: number;
-  rank_level: number;
-  combined_score: number;
-  ancestor_ids: number[];
-}
-export interface ObservationImage {
-  predictions: Prediction[];
-  errorCode: number;
-  // missing or null when the photo has no location
-  latitude?: number | null;
-  longitude?: number | null;
-  // untruncated coordinates, only set for logged-in users to post to iNat
-  preciseCoords?: {
-    latitude: number | null;
-    longitude: number | null;
-    accuracy: number | null;
-  };
-  uri: string;
-  time: number;
-  // true when the photo was taken with the live camera, not picked from the gallery
-  arCamera?: boolean;
-}
-// the species or common ancestor the photo was matched to
-export interface MatchTaxon {
-  taxaId: number;
-  scientificName: string;
-  // null when the default photo could not be fetched
-  speciesSeenImage: string | null | undefined;
-  // only set for a common ancestor match
-  rank?: number;
-  // only set for a species match; null when the species is new to the user
-  seenDate?: string | null;
-}
-export interface Observation {
-  image: ObservationImage;
-  // undefined when the photo is unidentified
-  taxon?: MatchTaxon;
-}
 const ObservationContext = React.createContext<
   {
     observation: Observation | null;

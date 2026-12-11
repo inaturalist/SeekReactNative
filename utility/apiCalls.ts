@@ -1,5 +1,5 @@
-import type { NearbyTaxon } from "../components/Providers/SpeciesNearbyProvider";
 import i18n from "../i18n";
+import type { NearbyTaxon } from "../types/domain";
 import EnvConfig from "./envConfig";
 import { createJwtToken } from "./helpers";
 import createUserAgent from "./userAgent";

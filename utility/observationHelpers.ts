@@ -1,12 +1,12 @@
 import Realm from "realm";
 import * as createUUID from "uuid";
 
-import type { ObservationImage } from "../components/Providers/ObservationProvider";
 import realmConfig from "../models/index";
 import type { ObservationPOJO } from "../models/ObservationRealm";
 import ObservationRealm, { observationToPOJO } from "../models/ObservationRealm";
 import PhotoRealm from "../models/PhotoRealm";
 import TaxonRealm from "../models/TaxonRealm";
+import type { ObservationImage } from "../types/domain";
 import { checkNumberOfBadgesEarned, deleteBadges } from "./badgeHelpers";
 import { checkNumberOfChallengesCompleted, recalculateChallenges } from "./challengeHelpers";
 import { setISOTime } from "./dateHelpers";

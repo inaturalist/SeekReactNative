@@ -7,9 +7,10 @@ import {
 
 import posting from "../../assets/posting";
 import styles from "../../styles/posting/postToiNat";
+import type { PostTaxon } from "../../types/domain";
 import SpeciesCard from "../UIComponents/SpeciesCard";
 import SelectSpecies from "./SelectSpecies";
-import type { PostTaxon, UpdateTaxon } from "./types";
+import type { UpdateTaxon } from "./types";
 
 interface ImageObject {
   uri: string;

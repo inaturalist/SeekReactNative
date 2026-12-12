@@ -2,13 +2,17 @@ import { getMonth, getYear } from "date-fns";
 import { Alert } from "react-native";
 
 import i18n from "../i18n";
-import type ObservationRealm from "../models/ObservationRealm";
 import missionsDict from "./dictionaries/missionsDict";
 import { taxonDictForMissions } from "./dictionaries/taxonomyDicts";
 
+// the fields mission counting reads; a stored observation fits it
+interface SeenTaxon {
+  taxon: { iconicTaxonId: number; ancestorIds: ArrayLike<number> } | null;
+}
+
 const calculatePercent = ( seen: number, total: number ): number => Math.round( ( seen / total ) * 100 );
 
-const checkForAncestors = ( seenTaxa: ObservationRealm[], taxaId: number ): number[] => {
+const checkForAncestors = ( seenTaxa: SeenTaxon[], taxaId: number ): number[] => {
   const taxaWithAncestors = seenTaxa.filter( ( t ) => (
     t.taxon && t.taxon.ancestorIds.length > 0
   ) );
@@ -24,7 +28,7 @@ const checkForAncestors = ( seenTaxa: ObservationRealm[], taxaId: number ): numb
   return matchingAncestors;
 };
 
-const calculateTaxaSeenPerMission = ( types: string[], seenTaxa: ObservationRealm[] ): number => {
+const calculateTaxaSeenPerMission = ( types: string[], seenTaxa: SeenTaxon[] ): number => {
   let count = 0;
 
   types.forEach( ( taxa ) => {

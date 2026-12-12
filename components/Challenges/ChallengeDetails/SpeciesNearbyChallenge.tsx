@@ -5,7 +5,7 @@ import type { SpeciesNearbyParams } from "../../../api/taxa";
 import { fetchSpeciesNearby } from "../../../api/taxa";
 import i18n from "../../../i18n";
 import { fetchAllObservedTaxaIds } from "../../../localCollection/challenges";
-import type { ChallengePOJO } from "../../../models/ChallengeRealm";
+import type { ChallengePOJO } from "../../../localCollection/types";
 import { viewStyles } from "../../../styles/challenges/challengeDetails";
 import { colors } from "../../../styles/global";
 import { baseTextStyles } from "../../../styles/textStyles";

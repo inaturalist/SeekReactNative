@@ -11,8 +11,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import type { BadgePOJO } from "../../models/BadgeRealm";
-import type { ChallengePOJO } from "../../models/ChallengeRealm";
+import type { BadgePOJO, ChallengePOJO } from "../../localCollection/types";
 import { viewStyles } from "../../styles/toasts/badgeToast";
 import BadgeToast from "./BadgeToast";
 import ChallengeToast from "./ChallengeToast";

@@ -5,7 +5,7 @@ import { Image, ImageBackground, View } from "react-native";
 import backgrounds from "../../../assets/backgrounds";
 import logos from "../../../assets/logos";
 import { startChallenge } from "../../../localCollection/challenges";
-import type { ChallengePOJO } from "../../../models/ChallengeRealm";
+import type { ChallengePOJO } from "../../../localCollection/types";
 import { imageStyles, viewStyles } from "../../../styles/challenges/challengeDetails";
 import { colors } from "../../../styles/global";
 import { setChallengeDetailsButtonText } from "../../../utility/textHelpers";

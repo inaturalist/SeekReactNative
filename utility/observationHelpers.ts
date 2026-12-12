@@ -1,4 +1,4 @@
-import type { ObservationPOJO } from "../models/ObservationRealm";
+import type { ObservationPOJO } from "../localCollection/types";
 
 const sortNewestToOldest = ( observations: { data: unknown[] }[] ) => {
   observations.sort( ( a, b ) => {

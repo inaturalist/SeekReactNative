@@ -2,7 +2,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useState } from "react";
 
 import { notifications as fetchNotifications } from "../../../localCollection/notifications";
-import type { NotificationPOJO } from "../../../models/NotificationRealm";
+import type { NotificationPOJO } from "../../../localCollection/types";
 
 const useFetchNotifications = ( ) => {
   const [notifications, setNotifications] = useState<NotificationPOJO[]>( [] );

@@ -1,16 +1,16 @@
 import Realm from "realm";
 
-import realmConfig from "../models";
-import type { ChallengePOJO } from "../models/ChallengeRealm";
-import ChallengeRealm, { challengeToPOJO } from "../models/ChallengeRealm";
-import type { ObservationPOJO } from "../models/ObservationRealm";
-import ObservationRealm, { observationToPOJO } from "../models/ObservationRealm";
-import TaxonRealm from "../models/TaxonRealm";
 import { calculatePercent, calculateTaxaSeenPerMission, setChallengeDetails } from "../utility/challengeHelpers";
 import { checkIfChallengeAvailable, isDateInFuture, isWithinCurrentMonth, yearRange } from "../utility/dateHelpers";
 import { getChallengeProgress, getChallengesCompleted, setChallengeProgress, setChallengesCompleted } from "../utility/deviceSettings";
 import challengesDict from "../utility/dictionaries/challengesDict";
 import missionsDict from "../utility/dictionaries/missionsDict";
+import realmConfig from "./models";
+import type { ChallengePOJO } from "./models/ChallengeRealm";
+import ChallengeRealm, { challengeToPOJO } from "./models/ChallengeRealm";
+import type { ObservationPOJO } from "./models/ObservationRealm";
+import ObservationRealm, { observationToPOJO } from "./models/ObservationRealm";
+import TaxonRealm from "./models/TaxonRealm";
 import { createNotification, isDuplicateNotification } from "./notifications";
 
 // oldest first

@@ -15,18 +15,18 @@ import {
   startChallenge,
   watchChallenges,
 } from "../../../localCollection/challenges";
-import realmConfig from "../../../models";
-import type { ChallengePOJO } from "../../../models/ChallengeRealm";
-import ChallengeRealm from "../../../models/ChallengeRealm";
-import ObservationRealm from "../../../models/ObservationRealm";
-import TaxonRealm from "../../../models/TaxonRealm";
+import realmConfig from "../../../localCollection/models";
+import type { ChallengePOJO } from "../../../localCollection/models/ChallengeRealm";
+import ChallengeRealm from "../../../localCollection/models/ChallengeRealm";
+import ObservationRealm from "../../../localCollection/models/ObservationRealm";
+import TaxonRealm from "../../../localCollection/models/TaxonRealm";
 import { checkIfChallengeAvailable } from "../../../utility/dateHelpers";
 import { getChallengesCompleted, setChallengeProgress, setChallengesCompleted } from "../../../utility/deviceSettings";
 import challengesDict from "../../../utility/dictionaries/challengesDict";
 
 jest.unmock( "realm" );
 // the module opens the app's config, so point it at a fresh in-memory Realm for each test file
-jest.mock( "../../../models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
+jest.mock( "../../../localCollection/models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
 
 let realm: Realm;
 

@@ -1,12 +1,12 @@
 import Realm from "realm";
 
+import realmConfig from "../../../localCollection/models";
+import UserSettingsRealm from "../../../localCollection/models/UserSettingsRealm";
 import { setupUserSettings, updateUserSetting, userSettings } from "../../../localCollection/userSettings";
-import realmConfig from "../../../models";
-import UserSettingsRealm from "../../../models/UserSettingsRealm";
 
 jest.unmock( "realm" );
 // the module opens the app's config, so point it at a fresh in-memory Realm for each test file
-jest.mock( "../../../models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
+jest.mock( "../../../localCollection/models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
 
 let realm: Realm;
 

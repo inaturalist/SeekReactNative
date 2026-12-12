@@ -2,7 +2,7 @@ import React from "react";
 import { flushAnimationFrame, render, screen } from "tests/jest-utils";
 
 import NotificationsScreen from "../../../../components/Notifications/Notifications";
-import type { NotificationPOJO } from "../../../../models/NotificationRealm";
+import type { NotificationPOJO } from "../../../../localCollection/types";
 
 const mockNotifications: NotificationPOJO[] = [
   {

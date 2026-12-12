@@ -1,12 +1,12 @@
 import Realm from "realm";
 import * as createUUID from "uuid";
 
-import realmConfig from "../models";
-import type { UploadObservationPOJO } from "../models/UploadObservationRealm";
-import UploadObservationRealm, { uploadObservationToPOJO } from "../models/UploadObservationRealm";
-import type { UploadPhotoPOJO } from "../models/UploadPhotoRealm";
-import UploadPhotoRealm, { uploadPhotoToPOJO } from "../models/UploadPhotoRealm";
 import type { EditedObservation } from "../types/domain";
+import realmConfig from "./models";
+import type { UploadObservationPOJO } from "./models/UploadObservationRealm";
+import UploadObservationRealm, { uploadObservationToPOJO } from "./models/UploadObservationRealm";
+import type { UploadPhotoPOJO } from "./models/UploadPhotoRealm";
+import UploadPhotoRealm, { uploadPhotoToPOJO } from "./models/UploadPhotoRealm";
 
 // id is the iNaturalist observation id
 const saveUploadSucceeded = async ( id: number | null ): Promise<void> => {

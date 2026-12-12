@@ -1,8 +1,8 @@
 import Realm from "realm";
 
-import realmConfig from "../models";
-import UserSettingsRealm from "../models/UserSettingsRealm";
 import { getAutoCapture, getScientificNames, getSeasonality } from "../utility/deviceSettings";
+import realmConfig from "./models";
+import UserSettingsRealm from "./models/UserSettingsRealm";
 
 interface UserSettings {
   autoCapture: boolean;

@@ -11,8 +11,7 @@ import Animated, {
 
 import icons from "../../assets/icons";
 import i18n from "../../i18n";
-import type { ObservationPOJO } from "../../models/ObservationRealm";
-import type { TaxonPOJO } from "../../models/TaxonRealm";
+import type { ObservationPOJO, TaxonPOJO } from "../../localCollection/types";
 import styles from "../../styles/observations/obsCard";
 import { useUserPhoto } from "../../utility/customHooks/useUserPhoto";
 import { setRoute, StoredRoutes } from "../../utility/deviceSettings";

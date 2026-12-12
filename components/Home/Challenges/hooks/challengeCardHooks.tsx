@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { latestIncompleteChallenge } from "../../../../localCollection/challenges";
-import type { ChallengePOJO } from "../../../../models/ChallengeRealm";
+import type { ChallengePOJO } from "../../../../localCollection/types";
 
 const useLatestChallenge = ( ) => {
   const [challenge, setChallenge] = useState<ChallengePOJO | null>( null );

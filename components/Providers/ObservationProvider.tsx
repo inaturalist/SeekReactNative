@@ -2,8 +2,7 @@ import type { PropsWithChildren } from "react";
 import React, { useCallback, useState } from "react";
 
 import { fetchTaxon } from "../../api/taxa";
-import { fetchSpeciesSeenDate } from "../../localCollection/observations";
-import { addToCollection } from "../../localCollection/observations";
+import { addToCollection, fetchSpeciesSeenDate } from "../../localCollection/observations";
 import type { Observation, ObservationImage, Prediction } from "../../types/domain";
 import { iconicTaxaIds } from "../../utility/dictionaries/taxonomyDicts";
 import { createLocationAlert } from "../../utility/locationHelpers";

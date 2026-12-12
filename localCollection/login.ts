@@ -1,8 +1,8 @@
 import Realm from "realm";
 
-import realmConfig from "../models";
-import LoginRealm from "../models/LoginRealm";
 import type { INatProfile } from "../types/domain";
+import realmConfig from "./models";
+import LoginRealm from "./models/LoginRealm";
 
 interface SavedLogin {
   loginToken: string | null;

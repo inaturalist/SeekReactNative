@@ -7,7 +7,7 @@ import {
 } from "react-native";
 
 import i18n from "../../i18n";
-import type { ObservationPOJO } from "../../models/ObservationRealm";
+import type { ObservationPOJO } from "../../localCollection/types";
 import {
   imageStyles,
   textStyles,

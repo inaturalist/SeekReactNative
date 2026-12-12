@@ -2,7 +2,7 @@ import { useIsFocused } from "@react-navigation/native";
 import React, { useCallback, useEffect, useState } from "react";
 
 import { challenge as fetchChallengeByIndex } from "../../../localCollection/challenges";
-import type { ChallengePOJO } from "../../../models/ChallengeRealm";
+import type { ChallengePOJO } from "../../../localCollection/types";
 import { useChallenge } from "../../Providers/ChallengeProvider";
 import ScrollNoHeader from "../../UIComponents/Screens/ScrollNoHeader";
 import ChallengeDetailsContainer from "./ChallengeDetailsContainer";

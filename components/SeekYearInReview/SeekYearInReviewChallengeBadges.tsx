@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import { Image, TouchableOpacity, View } from "react-native";
 
 import badgeImages from "../../assets/badges";
-import type { ChallengePOJO } from "../../models/ChallengeRealm";
+import type { ChallengePOJO } from "../../localCollection/types";
 import { imageStyles, viewStyles } from "../../styles/badges/achievements";
 import { createBadgeSetList } from "../../utility/badgeHelpers";
 import BadgeContainer from "../Achievements/BadgeContainer";

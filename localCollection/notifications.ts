@@ -1,9 +1,9 @@
 import Realm from "realm";
 
-import realmConfig from "../models";
-import type { NotificationPOJO } from "../models/NotificationRealm";
-import NotificationRealm, { notificationToPOJO } from "../models/NotificationRealm";
 import notificationDict from "../utility/dictionaries/notificationDict";
+import realmConfig from "./models";
+import type { NotificationPOJO } from "./models/NotificationRealm";
+import NotificationRealm, { notificationToPOJO } from "./models/NotificationRealm";
 
 // newest first
 const notifications = async ( ): Promise<NotificationPOJO[]> => {

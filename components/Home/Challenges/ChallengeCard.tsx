@@ -4,7 +4,7 @@ import { ImageBackground, TouchableOpacity, View } from "react-native";
 
 import backgrounds from "../../../assets/backgrounds";
 import i18n from "../../../i18n";
-import type { ChallengePOJO } from "../../../models/ChallengeRealm";
+import type { ChallengePOJO } from "../../../localCollection/types";
 import { colors } from "../../../styles/global";
 import { textStyles, viewStyles } from "../../../styles/home/challenges";
 import { baseTextStyles } from "../../../styles/textStyles";

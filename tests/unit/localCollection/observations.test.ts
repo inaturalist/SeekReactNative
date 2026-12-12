@@ -1,6 +1,12 @@
 import { waitFor } from "@testing-library/react-native";
 import Realm from "realm";
 
+import realmConfig from "../../../localCollection/models";
+import BadgeRealm from "../../../localCollection/models/BadgeRealm";
+import NotificationRealm from "../../../localCollection/models/NotificationRealm";
+import ObservationRealm from "../../../localCollection/models/ObservationRealm";
+import PhotoRealm from "../../../localCollection/models/PhotoRealm";
+import TaxonRealm from "../../../localCollection/models/TaxonRealm";
 import {
   addToCollection,
   deleteObservation,
@@ -12,16 +18,10 @@ import {
   saveCommonNames,
   speciesCount,
 } from "../../../localCollection/observations";
-import realmConfig from "../../../models";
-import BadgeRealm from "../../../models/BadgeRealm";
-import NotificationRealm from "../../../models/NotificationRealm";
-import ObservationRealm from "../../../models/ObservationRealm";
-import PhotoRealm from "../../../models/PhotoRealm";
-import TaxonRealm from "../../../models/TaxonRealm";
 
 jest.unmock( "realm" );
 // the module opens the app's config, so point it at a fresh in-memory Realm for each test file
-jest.mock( "../../../models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
+jest.mock( "../../../localCollection/models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
 
 let realm: Realm;
 

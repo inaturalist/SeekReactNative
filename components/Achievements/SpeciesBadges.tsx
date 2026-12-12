@@ -5,7 +5,7 @@ import Modal from "react-native-modal";
 import badgeImages from "../../assets/badges";
 import i18n from "../../i18n";
 import { iconicTaxonBadges as fetchIconicTaxonBadges } from "../../localCollection/badges";
-import type { BadgePOJO } from "../../models/BadgeRealm";
+import type { BadgePOJO } from "../../localCollection/types";
 import { imageStyles, viewStyles } from "../../styles/badges/achievements";
 import { createBadgeSetList } from "../../utility/badgeHelpers";
 import BadgeModal from "../Modals/BadgeModal";

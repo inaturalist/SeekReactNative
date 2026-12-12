@@ -67,6 +67,7 @@
     "eslint-comments/require-description": 2,
     "eslint-comments/no-unused-disable": 2,
     "import/consistent-type-specifier-style": [2, "prefer-top-level"],
+    "import/no-duplicates": 2,
     "import/no-extraneous-dependencies": [2, {}],
     "import/no-restricted-paths": [
       2,
@@ -76,13 +77,6 @@
             "target": "./utility",
             "from": "./components",
             "message": "Utility code may not import components. Move the shared type into utility or types/domain.ts."
-          },
-          {
-            "target": ["./api", "./components", "./constants", "./e2e", "./styles", "./types", "./utility", "./index.js", "./main.tsx"],
-            "from": ["./node_modules/realm", "./models"],
-            // models/index.ts is the Realm config; the model files stay importable for their plain types and toPOJO helpers, so list a new one here
-            "except": ["./BadgeRealm.ts", "./ChallengeRealm.ts", "./CommonNamesRealm.ts", "./LoginRealm.ts", "./NotificationRealm.ts", "./ObservationRealm.ts", "./PhotoRealm.ts", "./ReviewRealm.ts", "./TaxonRealm.ts", "./UploadObservationRealm.ts", "./UploadPhotoRealm.ts", "./UserSettingsRealm.ts"],
-            "message": "Read and write the local collection through localCollection/, the only code that opens Realm."
           }
         ]
       }
@@ -115,6 +109,10 @@
           {
             "name": "jsrsasign",
             "message": "Sign JSON web tokens through api/jwt.ts."
+          },
+          {
+            "name": "realm",
+            "message": "Read and write the local collection through localCollection/, the only code that opens Realm."
           }
         ],
         "patterns": [
@@ -129,6 +127,10 @@
           {
             "group": ["jsrsasign/*"],
             "message": "Sign JSON web tokens through api/jwt.ts."
+          },
+          {
+            "group": ["realm/*", "**/localCollection/models", "**/localCollection/models/*"],
+            "message": "Read and write the local collection through localCollection/, the only code that opens Realm. Import its plain types from localCollection/types."
           }
         ]
       }
@@ -163,6 +165,8 @@
     "space-in-parens": [2, "always"]
   },
   "settings": {
+    // dependencies are not linted; parsing their exports only floods the output with Flow parse errors
+    "import/ignore": ["node_modules"],
     // without .ts here, import/no-cycle skips every TypeScript file
     "import/extensions": [".js", ".jsx", ".ts", ".tsx"],
     "import/resolver": {
@@ -199,10 +203,56 @@
         "no-restricted-imports": [
           2,
           {
+            "paths": [
+              {
+                "name": "realm",
+                "message": "Read and write the local collection through localCollection/, the only code that opens Realm."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["realm/*", "**/localCollection/models", "**/localCollection/models/*"],
+                "message": "Read and write the local collection through localCollection/, the only code that opens Realm. Import its plain types from localCollection/types."
+              },
+              {
+                "group": ["@react-native-async-storage/async-storage", "@react-native-async-storage/async-storage/*"],
+                "message": "Read and write device storage through utility/deviceSettings.ts, which owns every storage key."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // The local collection module owns Realm and its model classes; its tests seed a real in-memory Realm and the Jest setup shuts it down.
+      // Overrides replace rule options, so keep the rest of the root no-restricted-imports in sync here
+      "files": ["localCollection/**/*", "tests/unit/localCollection/**/*", "tests/helpers/inMemoryRealmConfig.ts", "tests/jest.post-setup.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          2,
+          {
+            "paths": [
+              {
+                "name": "inaturalistjs",
+                "message": "Call the iNaturalist API through the api/ module, which owns every request and the JSON web token."
+              },
+              {
+                "name": "jsrsasign",
+                "message": "Sign JSON web tokens through api/jwt.ts."
+              }
+            ],
             "patterns": [
               {
                 "group": ["@react-native-async-storage/async-storage", "@react-native-async-storage/async-storage/*"],
                 "message": "Read and write device storage through utility/deviceSettings.ts, which owns every storage key."
+              },
+              {
+                "group": ["inaturalistjs/*"],
+                "message": "Call the iNaturalist API through the api/ module, which owns every request and the JSON web token."
+              },
+              {
+                "group": ["jsrsasign/*"],
+                "message": "Sign JSON web tokens through api/jwt.ts."
               }
             ]
           }

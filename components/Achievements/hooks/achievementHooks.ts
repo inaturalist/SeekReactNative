@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { EarnedBadges } from "../../../localCollection/badges";
 import { earnedBadges } from "../../../localCollection/badges";
 import { challenges } from "../../../localCollection/challenges";
-import type { ChallengePOJO } from "../../../models/ChallengeRealm";
+import type { ChallengePOJO } from "../../../localCollection/types";
 
 // badgesEarned is null until loaded
 type AchievementState = Omit<EarnedBadges, "badgesEarned"> & { badgesEarned: number | null };

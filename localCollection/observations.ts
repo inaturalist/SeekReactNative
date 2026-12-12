@@ -1,17 +1,17 @@
 import Realm from "realm";
 import * as createUUID from "uuid";
 
-import realmConfig from "../models";
-import type { ObservationPOJO } from "../models/ObservationRealm";
-import ObservationRealm, { observationToPOJO } from "../models/ObservationRealm";
-import PhotoRealm from "../models/PhotoRealm";
-import TaxonRealm from "../models/TaxonRealm";
 import type { ObservationImage } from "../types/domain";
 import { formatShortMonthDayYear, setISOTime, yearRange } from "../utility/dateHelpers";
 import { dirPictures } from "../utility/dirStorage";
 import { createBackupUri, deleteFile } from "../utility/photoHelpers";
 import { checkNumberOfBadgesEarned, deleteBadges } from "./badges";
 import { checkNumberOfChallengesCompleted, recalculateChallenges } from "./challenges";
+import realmConfig from "./models";
+import type { ObservationPOJO } from "./models/ObservationRealm";
+import ObservationRealm, { observationToPOJO } from "./models/ObservationRealm";
+import PhotoRealm from "./models/PhotoRealm";
+import TaxonRealm from "./models/TaxonRealm";
 import { createNotification } from "./notifications";
 
 // newest first; search matches the scientific or common name, ignoring case

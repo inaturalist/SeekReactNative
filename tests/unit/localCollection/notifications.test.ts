@@ -1,6 +1,8 @@
 import { waitFor } from "@testing-library/react-native";
 import Realm from "realm";
 
+import realmConfig from "../../../localCollection/models";
+import NotificationRealm from "../../../localCollection/models/NotificationRealm";
 import {
   createNotification,
   hasUnviewedNotifications,
@@ -8,12 +10,10 @@ import {
   markNotificationsAsViewed,
   notifications,
 } from "../../../localCollection/notifications";
-import realmConfig from "../../../models";
-import NotificationRealm from "../../../models/NotificationRealm";
 
 jest.unmock( "realm" );
 // the module opens the app's config, so point it at a fresh in-memory Realm for each test file
-jest.mock( "../../../models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
+jest.mock( "../../../localCollection/models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
 
 let realm: Realm;
 

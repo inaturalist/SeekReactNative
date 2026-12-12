@@ -1,12 +1,12 @@
 import Realm from "realm";
 
-import realmConfig from "../models";
-import type { BadgePOJO } from "../models/BadgeRealm";
-import BadgeRealm, { badgeToPOJO } from "../models/BadgeRealm";
-import TaxonRealm from "../models/TaxonRealm";
 import { getBadgesEarned, setBadgesEarned } from "../utility/deviceSettings";
 import badgesDict from "../utility/dictionaries/badgesDict";
 import { taxonIds } from "../utility/dictionaries/taxonomyDicts";
+import realmConfig from "./models";
+import type { BadgePOJO } from "./models/BadgeRealm";
+import BadgeRealm, { badgeToPOJO } from "./models/BadgeRealm";
+import TaxonRealm from "./models/TaxonRealm";
 
 interface Badge {
   count: number;

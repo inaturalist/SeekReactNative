@@ -1,7 +1,7 @@
 import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
-import type { NotificationScreen } from "../utility/dictionaries/notificationDict";
+import type { NotificationScreen } from "../../utility/dictionaries/notificationDict";
 
 class NotificationRealm extends Realm.Object<NotificationRealm> {
   declare title: string;

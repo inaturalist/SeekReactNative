@@ -8,7 +8,7 @@ import LinearGradient from "react-native-linear-gradient";
 
 import badgeImages from "../../assets/badges";
 import i18n from "../../i18n";
-import type { BadgePOJO } from "../../models/BadgeRealm";
+import type { BadgePOJO } from "../../localCollection/types";
 import { imageStyles, textStyles, viewStyles } from "../../styles/badges/achievements";
 import { colors } from "../../styles/global";
 import { baseTextStyles } from "../../styles/textStyles";

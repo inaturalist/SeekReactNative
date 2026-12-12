@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { observationOfTaxon } from "../../localCollection/observations";
-import type { ObservationPOJO } from "../../models/ObservationRealm";
+import type { ObservationPOJO } from "../../localCollection/types";
 
 const useSeenTaxa = ( id: number | undefined ) => {
   // keyed by id, so a result for a previous id is never returned

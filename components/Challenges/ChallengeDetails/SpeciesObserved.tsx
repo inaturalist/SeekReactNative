@@ -1,7 +1,7 @@
 import React from "react";
 import { View } from "react-native";
 
-import type { ChallengePOJO } from "../../../models/ChallengeRealm";
+import type { ChallengePOJO } from "../../../localCollection/types";
 import { viewStyles } from "../../../styles/challenges/challengeDetails";
 import GreenText from "../../UIComponents/GreenText";
 import SpeciesNearbyList from "../../UIComponents/SpeciesNearby/SpeciesNearbyList";

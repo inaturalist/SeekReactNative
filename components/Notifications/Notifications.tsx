@@ -5,7 +5,7 @@ import React, { useEffect, useRef } from "react";
 import { View } from "react-native";
 
 import { markNotificationsAsViewed } from "../../localCollection/notifications";
-import type { NotificationPOJO } from "../../models/NotificationRealm";
+import type { NotificationPOJO } from "../../localCollection/types";
 import { viewStyles } from "../../styles/notifications";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import BottomSpacer from "../UIComponents/BottomSpacer";

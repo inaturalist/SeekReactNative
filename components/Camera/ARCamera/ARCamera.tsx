@@ -46,8 +46,7 @@ import CameraError from "../CameraError";
 import ARCameraOverlay from "./ARCameraOverlay";
 import type { ErrorMessage, ReasonMessage } from "./FrameProcessorCamera";
 import FrameProcessorCamera from "./FrameProcessorCamera";
-import { useCameraDevice } from "./helpers/visionCameraWrapper";
-import {
+import { useCameraDevice,
   useCameraPermission,
   useLocation,
   usePhotoOutput,

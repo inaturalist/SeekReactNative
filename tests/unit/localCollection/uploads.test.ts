@@ -1,5 +1,6 @@
 import Realm from "realm";
 
+import realmConfig from "../../../localCollection/models";
 import {
   checkForNumSuccessfulUploads,
   markCurrentUploadAsSeen,
@@ -10,11 +11,10 @@ import {
   saveUploadFailed,
   saveUploadSucceeded,
 } from "../../../localCollection/uploads";
-import realmConfig from "../../../models";
 
 jest.unmock( "realm" );
 // the module opens the app's config, so point it at a fresh in-memory Realm for each test file
-jest.mock( "../../../models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
+jest.mock( "../../../localCollection/models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
 
 let realm: Realm;
 

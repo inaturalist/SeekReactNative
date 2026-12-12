@@ -10,8 +10,8 @@ import Animated, {
 import icons from "../../assets/icons";
 import logos from "../../assets/logos";
 import i18n from "../../i18n";
+import type { UploadObservationPOJO } from "../../localCollection/types";
 import { markCurrentUploadAsSeen, pendingUploads } from "../../localCollection/uploads";
-import type { UploadObservationPOJO } from "../../models/UploadObservationRealm";
 import { colors } from "../../styles/global";
 import { imageStyles, textStyles, viewStyles } from "../../styles/home/uploadStatus";
 import { baseTextStyles } from "../../styles/textStyles";

@@ -10,7 +10,7 @@ import badges from "../../../assets/badges";
 import icons from "../../../assets/icons";
 import i18n from "../../../i18n";
 import { startChallenge } from "../../../localCollection/challenges";
-import type { ChallengePOJO } from "../../../models/ChallengeRealm";
+import type { ChallengePOJO } from "../../../localCollection/types";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/challenges/challengeProgress";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { formatMonthYear } from "../../../utility/dateHelpers";

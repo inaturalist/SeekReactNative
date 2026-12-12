@@ -3,8 +3,7 @@ import { Switch, View } from "react-native";
 import { RadioButton, RadioButtonInput, RadioButtonLabel } from "react-native-simple-radio-button";
 
 import i18n from "../../i18n";
-import { userSettings } from "../../localCollection/userSettings";
-import { updateUserSetting } from "../../localCollection/userSettings";
+import { updateUserSetting, userSettings } from "../../localCollection/userSettings";
 import { colors } from "../../styles/global";
 import { textStyles, viewStyles } from "../../styles/settings";
 import { baseTextStyles } from "../../styles/textStyles";

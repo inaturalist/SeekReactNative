@@ -10,15 +10,15 @@ import {
   recalculateBadges,
   setupBadges,
 } from "../../../localCollection/badges";
-import realmConfig from "../../../models";
-import BadgeRealm from "../../../models/BadgeRealm";
-import TaxonRealm from "../../../models/TaxonRealm";
+import realmConfig from "../../../localCollection/models";
+import BadgeRealm from "../../../localCollection/models/BadgeRealm";
+import TaxonRealm from "../../../localCollection/models/TaxonRealm";
 import { getBadgesEarned, setBadgesEarned } from "../../../utility/deviceSettings";
 import badgesDict from "../../../utility/dictionaries/badgesDict";
 
 jest.unmock( "realm" );
 // the module opens the app's config, so point it at a fresh in-memory Realm for each test file
-jest.mock( "../../../models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
+jest.mock( "../../../localCollection/models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
 
 const BIRDS = 3;
 const AMPHIBIANS = 20978;

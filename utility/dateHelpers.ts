@@ -50,12 +50,8 @@ import {
 import * as TimeZone from "date-fns-tz";
 import { Platform } from "react-native";
 import * as RNLocalize from "react-native-localize";
-import Realm from "realm";
 
 import i18n from "../i18n";
-import realmConfig from "../models/index";
-import ObservationRealm from "../models/ObservationRealm";
-import TaxonRealm from "../models/TaxonRealm";
 import { localeNoHyphens } from "./languageHelpers";
 
 interface GMTTimeResult {
@@ -139,24 +135,8 @@ const isWithin7Days = ( date: number ): boolean => {
 
 const formatShortMonthDayYear = ( date: Date ): string => format( date, "PP", setLocale( ) );
 
-const fetchSpeciesSeenDate = ( taxaId: number ): Promise<string | null> => (
-  new Promise( ( resolve ) => {
-    Realm.open( realmConfig )
-      .then( ( realm: Realm ) => {
-        const seenTaxaIds = realm.objects( TaxonRealm ).map( ( t ) => t.id );
-        if ( seenTaxaIds.includes( taxaId ) ) {
-          const seenTaxa = realm.objects( ObservationRealm ).filtered( `taxon.id == ${taxaId}` );
-          const { date } = seenTaxa[0];
-          // a missing date used to throw inside format() and resolve null via the catch below
-          resolve( date instanceof Date ? formatShortMonthDayYear( date ) : null );
-        } else {
-          resolve( null );
-        }
-      } ).catch( () => {
-        resolve( null );
-      } );
-  } )
-);
+// local time; the range stops at Dec 31 23:59:59, as the Year in Review always counted
+const yearRange = ( year: number ): [Date, Date] => [new Date( year, 0, 1 ), new Date( year, 11, 31, 23, 59, 59 )];
 
 const createTimestamp = (): number => getUnixTime( new Date() );
 
@@ -271,7 +251,6 @@ export {
   checkIfChallengeAvailable,
   createShortMonthsList,
   createTimestamp,
-  fetchSpeciesSeenDate,
   formatDateToDisplayShort,
   formatGMTTimeWithTimeZone,
   formatHourMonthSecond,
@@ -288,4 +267,5 @@ export {
   requiresParent,
   serverBackOnlineTime,
   setISOTime,
+  yearRange,
 };

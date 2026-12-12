@@ -1,6 +1,6 @@
 import Realm from "realm";
 
-import { userSettings } from "../../../localCollection/userSettings";
+import { setupUserSettings, updateUserSetting, userSettings } from "../../../localCollection/userSettings";
 import realmConfig from "../../../models";
 import UserSettingsRealm from "../../../models/UserSettingsRealm";
 
@@ -34,5 +34,27 @@ describe( "userSettings", () => {
       scientificNames: true,
       appVersion: "2.0.0",
     } );
+  } );
+} );
+
+describe( "setupUserSettings", () => {
+  it( "sets up the settings once and keeps them afterwards", async () => {
+    await setupUserSettings();
+    expect( await userSettings() ).toMatchObject( { autoCapture: false } );
+    await updateUserSetting( "autoCapture", true );
+
+    await setupUserSettings();
+
+    expect( realm.objects( UserSettingsRealm ) ).toHaveLength( 1 );
+    expect( await userSettings() ).toMatchObject( { autoCapture: true } );
+  } );
+} );
+
+describe( "updateUserSetting", () => {
+  it( "stores the value and returns it", async () => {
+    await setupUserSettings();
+
+    expect( await updateUserSetting( "scientificNames", true ) ).toBe( true );
+    expect( await userSettings() ).toMatchObject( { scientificNames: true } );
   } );
 } );

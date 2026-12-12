@@ -1,11 +1,17 @@
+import { waitFor } from "@testing-library/react-native";
 import Realm from "realm";
 
 import {
   challenge,
   challenges,
   challengesCompletedInYear,
+  checkForChallengesCompleted,
+  checkNumberOfChallengesCompleted,
+  fetchAllObservedTaxaIds,
   latestIncompleteChallenge,
   observationsSinceStart,
+  recalculateChallenges,
+  setupChallenges,
   startChallenge,
   watchChallenges,
 } from "../../../localCollection/challenges";
@@ -14,6 +20,9 @@ import type { ChallengePOJO } from "../../../models/ChallengeRealm";
 import ChallengeRealm from "../../../models/ChallengeRealm";
 import ObservationRealm from "../../../models/ObservationRealm";
 import TaxonRealm from "../../../models/TaxonRealm";
+import { checkIfChallengeAvailable } from "../../../utility/dateHelpers";
+import { getChallengesCompleted, setChallengeProgress, setChallengesCompleted } from "../../../utility/deviceSettings";
+import challengesDict from "../../../utility/dictionaries/challengesDict";
 
 jest.unmock( "realm" );
 // the module opens the app's config, so point it at a fresh in-memory Realm for each test file
@@ -27,6 +36,8 @@ const addChallenge = ( index: number, availableDate: Date, percentComplete = 0 )
     index,
     availableDate,
     percentComplete,
+    // a background recount divides by it
+    totalSpecies: 10,
     startedDate: percentComplete > 0 ? new Date( "2024-01-01" ) : null,
     action: "action",
     logo: "logo",
@@ -148,5 +159,72 @@ describe( "watchChallenges", () => {
     addChallenge( 4, new Date( "2024-05-01" ) );
     await startChallenge( 4 );
     expect( onChange ).toHaveBeenCalledTimes( 2 );
+  } );
+} );
+
+describe( "recalculateChallenges", () => {
+  it( "recounts a started challenge from the observations since it started", async () => {
+    // challenge 0 has one mission: 10 species of any kind
+    realm.write( () => {
+      const started = realm.objects( ChallengeRealm ).filtered( "index == 0" )[0];
+      started.percentComplete = 0;
+    } );
+    addObservation( 1, new Date( "2023-12-01" ) );
+    addObservation( 2, new Date( "2024-02-01" ) );
+    addObservation( 3, new Date( "2024-03-01" ) );
+
+    await recalculateChallenges();
+
+    expect( await challenge( 0 ) ).toMatchObject( { numbersObserved: [2], percentComplete: 20 } );
+  } );
+} );
+
+describe( "setupChallenges", () => {
+  it( "creates every challenge already available", async () => {
+    realm.write( () => realm.deleteAll() );
+
+    await setupChallenges( false );
+
+    const available = Object.values( challengesDict ).filter( ( c ) => checkIfChallengeAvailable( c.availableDate ) );
+    expect( await challenges() ).toHaveLength( available.length );
+  } );
+} );
+
+describe( "checkNumberOfChallengesCompleted", () => {
+  it( "stores the number of challenges completed", async () => {
+    setChallengesCompleted( "0" );
+
+    checkNumberOfChallengesCompleted();
+
+    await waitFor( async () => expect( await getChallengesCompleted() ).toBe( "2" ) );
+  } );
+} );
+
+describe( "checkForChallengesCompleted", () => {
+  it( "returns the plain challenge completed since the count was stored and the one in progress", async () => {
+    setChallengesCompleted( "1" );
+    await setChallengeProgress( 1 );
+
+    const { challengeComplete, challengeInProgress } = await checkForChallengesCompleted();
+
+    expect( challengeComplete?.percentComplete ).toBe( 100 );
+    expect( challengeComplete ).not.toBeInstanceOf( Realm.Object );
+    expect( challengeInProgress?.index ).toBe( 1 );
+  } );
+
+  it( "returns nothing new when no more challenges were completed", async () => {
+    setChallengesCompleted( "2" );
+    await setChallengeProgress( "none" );
+
+    expect( await checkForChallengesCompleted() ).toEqual( { challengeComplete: null, challengeInProgress: null } );
+  } );
+} );
+
+describe( "fetchAllObservedTaxaIds", () => {
+  it( "returns every taxon id in the collection", async () => {
+    addObservation( 5, new Date() );
+    addObservation( 6, new Date() );
+
+    expect( ( await fetchAllObservedTaxaIds() ).sort() ).toEqual( [5, 6] );
   } );
 } );

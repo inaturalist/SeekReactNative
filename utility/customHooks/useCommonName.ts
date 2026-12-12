@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { getTaxonCommonName } from "../commonNamesHelpers";
+import { getTaxonCommonName } from "../../localCollection/commonNames";
 
 const useCommonName = ( id?: number ): string | undefined => {
   const [commonName, setCommonName] = useState<string>( );

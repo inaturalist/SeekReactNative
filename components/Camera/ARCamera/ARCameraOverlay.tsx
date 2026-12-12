@@ -25,12 +25,12 @@ import StyledText from "../../UIComponents/StyledText";
 import ToastAnimation from "../../UIComponents/ToastAnimation";
 import ToastAnimationWithText from "../../UIComponents/ToastAnimationWithText";
 import type { SortedPrediction } from "./ARCamera";
-import { TOAST } from "./ARCamera";
 import ARCameraHeader from "./ARCameraHeader";
 import CameraFlip from "./CameraFlip";
 import Flash from "./Flash";
 import GalleryButton from "./GalleryButton";
 import Location from "./Location";
+import { TOAST } from "./toast";
 
 interface Props {
   takePicture: ( ) => void;

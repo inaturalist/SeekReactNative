@@ -5,8 +5,8 @@ const config: Config = {
   // an unrestored console.error spy would otherwise hide errors from later tests
   restoreMocks: true,
   moduleNameMapper: {
-    // commonNames dicts are gitignored; CI has no utility/commonNames/index
-    "^\\.\\./utility/commonNames$": "<rootDir>/tests/mocks/commonNames.ts",
+    // commonNames dicts are gitignored; CI has no utility/commonNames/index. Matches an import from any folder depth
+    "(^|/)utility/commonNames$": "<rootDir>/tests/mocks/commonNames.ts",
   },
   moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json", "node"],
   transformIgnorePatterns: [

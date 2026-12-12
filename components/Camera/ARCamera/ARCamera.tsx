@@ -52,6 +52,7 @@ import {
   useLocation,
   usePhotoOutput,
 } from "./helpers/visionCameraWrapper";
+import { TOAST } from "./toast";
 
 const logger = log.extend( "ARCamera.js" );
 
@@ -78,14 +79,6 @@ enum ACTION {
   RESET_STATE = "RESET_STATE",
   FILTER_TAXON = "FILTER_TAXON",
   ERROR = "ERROR"
-}
-
-export enum TOAST {
-  NONE = "NONE",
-  FLASH_OFF = "FLASH_OFF",
-  FLASH_ON = "FLASH_ON",
-  LOCATION_OFF = "LOCATION_OFF",
-  LOCATION_ON = "LOCATION_ON",
 }
 
 type Action = { type: ACTION.RESET_PREDICTIONS }

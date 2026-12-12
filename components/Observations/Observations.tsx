@@ -3,12 +3,12 @@ import React, { useCallback, useEffect, useState } from "react";
 import { BackHandler, View } from "react-native";
 import Modal from "react-native-modal";
 
+import { getTaxonCommonName } from "../../localCollection/commonNames";
 import * as localCollection from "../../localCollection/observations";
 import type { ObservationPOJO } from "../../models/ObservationRealm";
 import type { TaxonPOJO } from "../../models/TaxonRealm";
 import { colors } from "../../styles/global";
 import styles from "../../styles/observations/observations";
-import { getTaxonCommonName } from "../../utility/commonNamesHelpers";
 import { getRoute, StoredRoutes } from "../../utility/deviceSettings";
 import { resetRouter } from "../../utility/navigationHelpers";
 import { createSectionList } from "../../utility/observationHelpers";

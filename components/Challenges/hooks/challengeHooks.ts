@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { observationsSinceStart, watchChallenges } from "../../../localCollection/challenges";
+import { recalculateChallenges } from "../../../localCollection/challenges";
 import type { ChallengePOJO } from "../../../models/ChallengeRealm";
 import type { ObservationPOJO } from "../../../models/ObservationRealm";
 import type { TaxonPOJO } from "../../../models/TaxonRealm";
-import { recalculateChallenges } from "../../../utility/challengeHelpers";
 import missionsDict from "../../../utility/dictionaries/missionsDict";
 import { taxonDictForMissions } from "../../../utility/dictionaries/taxonomyDicts";
 import type { TruncatedCoords } from "../../../utility/locationHelpers";

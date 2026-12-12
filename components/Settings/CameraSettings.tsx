@@ -4,10 +4,10 @@ import { RadioButton, RadioButtonInput, RadioButtonLabel } from "react-native-si
 
 import i18n from "../../i18n";
 import { userSettings } from "../../localCollection/userSettings";
+import { updateUserSetting } from "../../localCollection/userSettings";
 import { colors } from "../../styles/global";
 import { textStyles, viewStyles } from "../../styles/settings";
 import { baseTextStyles } from "../../styles/textStyles";
-import { updateUserSetting } from "../../utility/settingsHelpers";
 import StyledText from "../UIComponents/StyledText";
 
 interface State {

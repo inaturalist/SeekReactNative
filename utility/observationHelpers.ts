@@ -1,80 +1,4 @@
-import Realm from "realm";
-import * as createUUID from "uuid";
-
-import realmConfig from "../models/index";
 import type { ObservationPOJO } from "../models/ObservationRealm";
-import ObservationRealm from "../models/ObservationRealm";
-import PhotoRealm from "../models/PhotoRealm";
-import TaxonRealm from "../models/TaxonRealm";
-import type { ObservationImage } from "../types/domain";
-import { checkNumberOfBadgesEarned } from "./badgeHelpers";
-import { checkNumberOfChallengesCompleted } from "./challengeHelpers";
-import { setISOTime } from "./dateHelpers";
-import { createNotification } from "./notificationHelpers";
-import { createBackupUri } from "./photoHelpers";
-
-const checkForPowerUsers = ( length: number, newLength: number ) => {
-  if ( length < newLength ) {
-    if ( newLength === 50 || newLength === 100 || newLength === 150 ) {
-      createNotification( "badgeEarned" );
-    }
-  }
-};
-
-const addToCollection = async ( observation: {
-  taxon: {
-    id: number;
-    name: string;
-    iconic_taxon_id: number;
-    ancestor_ids: number[];
-  };
-}, image: ObservationImage ) => {
-  const {
-    latitude,
-    longitude,
-    uri,
-    time,
-  } = image;
-  const { taxon } = observation;
-  const backupUri = await createBackupUri( uri ); // needs to happen before calculating badges
-
-  checkNumberOfBadgesEarned();
-  checkNumberOfChallengesCompleted();
-
-  Realm.open( realmConfig ).then( ( realm ) => {
-    const { length } = realm.objects( TaxonRealm );
-
-    realm.write( ( ) => {
-      let defaultPhoto;
-      if ( uri ) {
-        defaultPhoto = realm.create( PhotoRealm, {
-          // mediumUrl should probably be renamed 'originalPhoto'
-          // so as not to confuse it with medium_url from the API call
-          mediumUrl: uri,
-          backupUri,
-        } );
-      }
-      const newTaxon = realm.create( TaxonRealm, {
-        id: taxon.id,
-        name: taxon.name,
-        iconicTaxonId: taxon.iconic_taxon_id,
-        ancestorIds: taxon.ancestor_ids,
-        defaultPhoto,
-      } );
-      realm.create( ObservationRealm, {
-        uuidString: createUUID.v4(),
-        date: time ? new Date( setISOTime( time ) ) : new Date(),
-        taxon: newTaxon,
-        latitude: latitude || null,
-        longitude: longitude || null,
-      } );
-    } );
-    const newLength = realm.objects( TaxonRealm ).length;
-    checkForPowerUsers( length, newLength );
-  } ).catch( ( e ) => {
-    console.log( e, "error adding to collection" );
-  } );
-};
 
 const sortNewestToOldest = ( observations: { data: unknown[] }[] ) => {
   observations.sort( ( a, b ) => {
@@ -128,7 +52,6 @@ const hasLocation = ( observation: ObservationPOJO ): observation is LocatedObse
   !!observation.latitude && !!observation.longitude;
 
 export {
-  addToCollection,
   createSectionList,
   hasLocation,
 };

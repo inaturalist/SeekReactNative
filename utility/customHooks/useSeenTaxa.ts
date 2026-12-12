@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 
-import realmConfig from "../../models";
-import ObservationRealm from "../../models/ObservationRealm";
+import { observationOfTaxon } from "../../localCollection/observations";
+import type { ObservationPOJO } from "../../models/ObservationRealm";
 
 const useSeenTaxa = ( id: number | undefined ) => {
   // keyed by id, so a result for a previous id is never returned
-  const [result, setResult] = useState<{ id: number; seen: ObservationRealm | null } | null>( null );
+  const [result, setResult] = useState<{ id: number; seen: ObservationPOJO | null } | null>( null );
 
   useEffect( () => {
     if ( id === undefined ) {
@@ -13,13 +13,9 @@ const useSeenTaxa = ( id: number | undefined ) => {
     }
     let isCurrent = true;
 
-    Realm.open( realmConfig ).then( ( realm ) => {
-      const observations = realm.objects( ObservationRealm );
-      const seen = observations.filtered( `taxon.id == ${id}` )[0];
-
-      // seen is undefined when filtered realm is empty
+    observationOfTaxon( id ).then( ( seen ) => {
       if ( isCurrent ) {
-        setResult( { id, seen: seen ?? null } );
+        setResult( { id, seen } );
       }
     } ).catch( ( e ) => console.log( "[DEBUG] Failed to open realm, error: ", e ) );
 

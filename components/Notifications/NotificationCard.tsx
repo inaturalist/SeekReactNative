@@ -11,11 +11,11 @@ import {
 import badges from "../../assets/badges";
 import notifications from "../../assets/notifications";
 import i18n from "../../i18n";
+import { markNotificationAsSeen } from "../../localCollection/notifications";
 import type { NotificationPOJO } from "../../models/NotificationRealm";
 import { imageStyles, textStyles, viewStyles } from "../../styles/notifications";
 import { baseTextStyles } from "../../styles/textStyles";
 import challengesDict from "../../utility/dictionaries/challengesDict";
-import { markNotificationAsSeen } from "../../utility/notificationHelpers";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useChallenge } from "../Providers/ChallengeProvider";
 import StyledText from "../UIComponents/StyledText";

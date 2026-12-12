@@ -6,9 +6,9 @@ import React, {
 } from "react";
 import { BackHandler } from "react-native";
 
+import { checkForNumSuccessfulUploads, markUploadsAsSeen, pendingUploads } from "../../localCollection/uploads";
 import { checkIfCardShown } from "../../utility/deviceSettings";
 import { cleanupLogFiles } from "../../utility/logManagementHelpers";
-import { checkForNumSuccessfulUploads, checkForUploads, markUploadsAsSeen } from "../../utility/uploadHelpers";
 import GetStarted from "../Modals/GetStarted";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import DonateCard from "../UIComponents/Cards/DonateCard";
@@ -69,11 +69,10 @@ const HomeScreen = ( ) => {
         setShowUploadCard( true );
         setSuccessfulUploads( numUnseenUploads );
       } else {
-        const allUploads = await checkForUploads( );
-        const pendingUploads = allUploads.filtered( "photo.uploadSucceeded == false AND photo.uploadFailed == false" ).length;
-        if ( pendingUploads > 0 ) {
+        const numPending = ( await pendingUploads( ) ).length;
+        if ( numPending > 0 ) {
           setShowUploadCard( true );
-          setNumPendingUploads( pendingUploads );
+          setNumPendingUploads( numPending );
         }
       }
     };

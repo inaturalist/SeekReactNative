@@ -1,8 +1,9 @@
 import type { PropsWithChildren } from "react";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
+import { setupChallenges } from "../../localCollection/challenges";
 import { deleteLogin, saveLogin } from "../../localCollection/login";
-import { setupChallenges } from "../../utility/challengeHelpers";
+import { showAdminAlert } from "../../utility/challengeHelpers";
 import { fetchAccessToken } from "../../utility/deviceSettings";
 import { fetchUserProfile } from "../../utility/loginHelpers";
 
@@ -48,7 +49,10 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
         isAdmin: savedLogin.isAdmin,
       };
       setUserProfile( profileObj );
-      setupChallenges( savedLogin.isAdmin );
+      setupChallenges( savedLogin.isAdmin ).then( ( upcomingAdded ) => {
+        // lets admins know to expect the newest challenge before the start of the month
+        if ( upcomingAdded ) { showAdminAlert( ); }
+      } );
       setLogin( savedLogin.loginToken );
     }
   } ), [] );

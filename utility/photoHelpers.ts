@@ -1,25 +1,18 @@
 import ImageResizer from "@bam.tech/react-native-image-resizer";
 import {
   appendFile,
-  ExternalStorageDirectoryPath,
   mkdir,
   moveFile,
   stat,
   unlink,
 } from "@dr.pogodin/react-native-fs";
-import Realm from "realm";
 
 import i18n from "../i18n";
-import realmConfig from "../models/index";
-import ObservationRealm from "../models/ObservationRealm";
-import PhotoRealm from "../models/PhotoRealm";
 import { dimensions } from "../styles/global";
-import { checkSavePermissions } from "./androidHelpers.android";
 import {
   formatHourMonthSecond,
   formatYearMonthDay,
   namePhotoByTime,
-  setISOTime,
 } from "./dateHelpers";
 import { dirPictures } from "./dirStorage";
 import {
@@ -30,13 +23,6 @@ import {
 interface Location {
   latitude?: number;
   longitude?: number;
-}
-
-interface Image {
-  latitude?: number | null;
-  longitude?: number | null;
-  uri: string;
-  time?: number;
 }
 
 const writeToDebugLog = ( newLine: string ): void => {
@@ -179,129 +165,11 @@ const createBackupUri = async ( uri: string, uuid?: string | null ): Promise<str
   }
 };
 
-const moveFileAndUpdateRealm = async ( timestamp: string, photo: PhotoRealm, realm: Realm ): Promise<void> => {
-  const oldAndroidDir = `${ExternalStorageDirectoryPath}/Seek/Pictures`;
-  const oldFile = `${oldAndroidDir}/${timestamp}`;
-  const newFile = `${dirPictures}/${timestamp}`;
-
-  const imageMoved = await movePhotoToAppStorage( oldFile, newFile );
-
-  if ( imageMoved ) {
-    realm.write( () => {
-      photo.backupUri = newFile;
-    } );
-  }
-};
-
 const deleteFile = ( filepath: string ): Promise<void> => {
   return unlink( filepath ).then( () => {
     console.log( "unused backup filepath deleted: ", filepath );
   } ).catch( ( err ) => {
     console.log( err.message );
-  } );
-};
-
-const getThumbnailName = ( thumbnail: string | null ): string | null => {
-  if ( thumbnail === null ) { // some photos were added before we started implementing backups
-    return null;
-  }
-  const uri = thumbnail.split( "Pictures/" )[1]; // should work for both iOS and Android
-  return uri;
-};
-
-const findDuplicates = <T>( list: T[] ): T[] => {
-  const sorted = list.slice().sort();
-
-  const duplicates: T[] = [];
-  for ( let i = 0; i < sorted.length - 1; i += 1 ) {
-    if ( sorted[i + 1] === sorted[i] && sorted[i] !== null ) {
-      if ( !duplicates.includes( sorted[i] ) ) {
-        duplicates.push( sorted[i] );
-      }
-    }
-  }
-  return duplicates;
-};
-
-const updateRealmThumbnails = (): void => {
-  Realm.open( realmConfig )
-    .then( ( realm ) => {
-      const databasePhotos = realm.objects( PhotoRealm );
-      const backups = databasePhotos.map( ( photo ) => getThumbnailName( photo.backupUri ) );
-      // check out backup names in realm
-
-      const duplicates = findDuplicates( backups );
-
-      const filtered = databasePhotos.filtered( 'backupUri CONTAINS "/Pictures/"' ); // eslint-disable-line quotes -- the Realm query string contains double quotes
-
-      filtered.forEach( ( photo ) => {
-        const { backupUri } = photo;
-        // unreachable after the CONTAINS filter; narrows the nullable field
-        if ( !backupUri ) {
-          return;
-        }
-        const thumbnail = backupUri.split( "/Pictures/" )[1];
-
-        if ( !duplicates.includes( thumbnail ) ) {
-          moveFileAndUpdateRealm( thumbnail, photo, realm );
-        }
-      } );
-    } ).catch( ( e ) => console.log( e, "error checking for database photos" ) );
-};
-
-const checkForDirectory = async ( dir: string ): Promise<boolean> => {
-  try {
-    const exists = await stat( dir );
-    if ( exists ) {
-      return true;
-    }
-    return false;
-  } catch ( e ) {
-    console.log( e, "directory does not exist: ", dir );
-    return false;
-  }
-};
-
-const moveAndroidFilesToInternalStorage = async (): Promise<void> => {
-  const oldAndroidDir = `${ExternalStorageDirectoryPath}/Seek/Pictures`;
-  const dirExists = await checkForDirectory( oldAndroidDir );
-
-  if ( dirExists ) {
-    const permission = await checkSavePermissions();
-    if ( permission === true ) {
-      updateRealmThumbnails();
-    }
-  }
-};
-
-const replacePhoto = async ( id: number, image: Image ): Promise<void> => {
-  const {
-    latitude,
-    longitude,
-    uri,
-    time,
-  } = image;
-  const backupUri = await createBackupUri( uri );
-  // edit realm photo object attached to observation
-  // using id, create a new backup photo URI and save new cameraroll uri
-  Realm.open( realmConfig ).then( ( realm ) => {
-    realm.write( () => {
-      const obsToEdit = realm.objects( ObservationRealm ).filtered( `taxon.id == ${id}` )[0];
-      const photoToEdit = obsToEdit?.taxon?.defaultPhoto;
-      // previously threw here and aborted the write; returning also leaves realm untouched
-      if ( !photoToEdit ) {
-        return;
-      }
-
-      obsToEdit.latitude = latitude || null;
-      obsToEdit.longitude = longitude || null;
-
-      photoToEdit.backupUri = backupUri;
-      photoToEdit.mediumUrl = uri;
-      photoToEdit.lastUpdated = time ? new Date( setISOTime( time ) ) : new Date();
-    } );
-  } ).catch( ( e ) => {
-    console.log( e, "error editing photo object" );
   } );
 };
 
@@ -325,16 +193,13 @@ const checkPhotoSize = async ( file: string ): Promise<string> => {
 };
 
 export {
-  checkForDirectory,
   checkForPhotoMetaData,
   checkPhotoSize,
   createBackupUri,
   deleteFile,
   localizeAttributions,
   localizeAttributionsLandscape,
-  moveAndroidFilesToInternalStorage,
   movePhotoToAppStorage,
-  replacePhoto,
   resizeImage,
   writeToDebugLog,
 };

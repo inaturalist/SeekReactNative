@@ -1,10 +1,7 @@
 import NetInfo from "@react-native-community/netinfo";
 import * as RNLocalize from "react-native-localize";
-import Realm from "realm";
 
 import i18n from "../i18n";
-import realmConfig from "../models/index";
-import TaxonRealm from "../models/TaxonRealm";
 
 const checkForInternet = ( ): Promise<string | null> => (
   new Promise( ( resolve ) => {
@@ -37,18 +34,6 @@ const shuffleList = <T>( list: T[] ): T[] => {
   return newList;
 };
 
-const fetchNumberSpeciesSeen = ( ): Promise<number> => (
-  new Promise( ( resolve ) => {
-    Realm.open( realmConfig )
-      .then( ( realm ) => {
-        const { length } = realm.objects( TaxonRealm );
-        resolve( length );
-      } ).catch( ( ) => {
-        resolve( 0 );
-      } );
-  } )
-);
-
 const localizeNumber = ( number: number ): string => {
   const { decimalSeparator, groupingSeparator } = RNLocalize.getNumberFormatSettings();
   // formatNumber applies no defaults; these are the values it fell back to when they were omitted
@@ -71,7 +56,6 @@ const localizePercentage = ( number: number ): string => i18n.numberToPercentage
 export {
   capitalizeNames,
   checkForInternet,
-  fetchNumberSpeciesSeen,
   localizeNumber,
   localizePercentage,
   shuffleList,

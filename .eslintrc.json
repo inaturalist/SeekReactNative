@@ -87,6 +87,7 @@
         ]
       }
     ],
+    "import/no-cycle": [2, { "ignoreExternal": true }],
     "lodash/import-scope": 2,
     "module-resolver/use-alias": 2,
     "no-restricted-syntax": [
@@ -162,6 +163,8 @@
     "space-in-parens": [2, "always"]
   },
   "settings": {
+    // without .ts here, import/no-cycle skips every TypeScript file
+    "import/extensions": [".js", ".jsx", ".ts", ".tsx"],
     "import/resolver": {
       "babel-module": { "allowExistingDirectories": true, "extensions": [".js", ".jsx", ".ts", ".tsx"] }
     }
@@ -207,34 +210,25 @@
       }
     },
     {
-      // Still open Realm directly until their migration ticket moves them to localCollection/; remove a file here once it no longer does
-      "files": [
-        "utility/badgeHelpers.ts",
-        "utility/challengeHelpers.ts",
-        "utility/commonNamesHelpers.ts",
-        "utility/customHooks.ts",
-        "utility/customHooks/useSeenTaxa.ts",
-        "utility/dateHelpers.ts",
-        "utility/helpers.ts",
-        "utility/notificationHelpers.ts",
-        "utility/observationHelpers.ts",
-        "utility/photoHelpers.ts",
-        "utility/reviewHelpers.ts",
-        "utility/settingsHelpers.ts",
-        "utility/uploadHelpers.ts"
-      ],
+      "files": ["localCollection/**/*.ts"],
       "rules": {
-        // drops only the Realm zone; keep in step with the components zone above
-        "import/no-restricted-paths": [
+        // an operation resolves once its write is done; a deliberate fire-and-forget says so with void
+        "@typescript-eslint/no-floating-promises": 2,
+        "no-void": [2, { "allowAsStatement": true }],
+        // repeats the base selector, which an override replaces; keep in step
+        "no-restricted-syntax": [
           2,
           {
-            "zones": [
-              {
-                "target": "./utility",
-                "from": "./components",
-                "message": "Utility code may not import components. Move the shared type into utility or types/domain.ts."
-              }
-            ]
+            "selector": "TSAsExpression > TSAsExpression[typeAnnotation.type='TSUnknownKeyword']",
+            "message": "`as unknown as` turns off type checking. Build a typed value or adapter that fits the target type instead."
+          },
+          {
+            "selector": "CallExpression[callee.property.name='filtered'] > TemplateLiteral.arguments[expressions.length>0]",
+            "message": "Pass query values as $0 parameters: filtered( \"id == $0\", id )."
+          },
+          {
+            "selector": "ImportDeclaration[source.value='react-native'] > ImportSpecifier[imported.name='Alert']",
+            "message": "The local collection stores data; return a value and let the caller show the alert."
           }
         ]
       }

@@ -1,9 +1,9 @@
 import * as StoreReview from "react-native-store-review";
 import Realm from "realm";
 
-import realmConfig from "../models/index";
+import realmConfig from "../models";
 import ReviewRealm from "../models/ReviewRealm";
-import { isWithinPastYear } from "./dateHelpers";
+import { isWithinPastYear } from "../utility/dateHelpers";
 
 const updateReviews = ( realm: Realm, reviews: Realm.Results<ReviewRealm> ): void => {
   realm.write( ( ) => {

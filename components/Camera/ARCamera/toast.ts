@@ -1,0 +1,7 @@
+export enum TOAST {
+  NONE = "NONE",
+  FLASH_OFF = "FLASH_OFF",
+  FLASH_ON = "FLASH_ON",
+  LOCATION_OFF = "LOCATION_OFF",
+  LOCATION_ON = "LOCATION_ON",
+}

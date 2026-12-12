@@ -1,6 +1,6 @@
 import Realm from "realm";
 
-import { deleteLogin, saveLogin } from "../../../localCollection/login";
+import { deleteLogin, saveLogin, saveObservationCount } from "../../../localCollection/login";
 import realmConfig from "../../../models";
 import LoginRealm from "../../../models/LoginRealm";
 
@@ -57,5 +57,18 @@ describe( "deleteLogin", () => {
     await deleteLogin();
 
     expect( realm.objects( LoginRealm ) ).toHaveLength( 0 );
+  } );
+} );
+
+describe( "saveObservationCount", () => {
+  it( "stores the count on the login and returns it", async () => {
+    await saveLogin( profile, "token-1" );
+
+    expect( await saveObservationCount( 12 ) ).toBe( 12 );
+    expect( realm.objects( LoginRealm )[0].observationCount ).toBe( 12 );
+  } );
+
+  it( "throws with no login stored", async () => {
+    await expect( saveObservationCount( 12 ) ).rejects.toThrow();
   } );
 } );

@@ -48,8 +48,22 @@ const deleteLogin = async ( ): Promise<void> => {
   } );
 };
 
+// stores the user's count of observations uploaded from Seek and returns it; throws when no login is stored
+const saveObservationCount = async ( count: number ): Promise<number> => {
+  const realm = await Realm.open( realmConfig );
+  const saved = realm.objects( LoginRealm );
+
+  if ( saved[0].observationCount !== count ) {
+    realm.write( () => {
+      saved[0].observationCount = count;
+    } );
+  }
+  return saved[0].observationCount;
+};
+
 export type { SavedLogin };
 export {
   deleteLogin,
   saveLogin,
+  saveObservationCount,
 };

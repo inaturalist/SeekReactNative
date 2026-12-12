@@ -1,8 +1,20 @@
+import { waitFor } from "@testing-library/react-native";
 import Realm from "realm";
 
-import { deleteObservation, observations, observationsInYear, saveCommonNames } from "../../../localCollection/observations";
+import {
+  addToCollection,
+  deleteObservation,
+  fetchSpeciesSeenDate,
+  observationOfTaxon,
+  observations,
+  observationsInYear,
+  replacePhoto,
+  saveCommonNames,
+  speciesCount,
+} from "../../../localCollection/observations";
 import realmConfig from "../../../models";
 import BadgeRealm from "../../../models/BadgeRealm";
+import NotificationRealm from "../../../models/NotificationRealm";
 import ObservationRealm from "../../../models/ObservationRealm";
 import PhotoRealm from "../../../models/PhotoRealm";
 import TaxonRealm from "../../../models/TaxonRealm";
@@ -106,5 +118,67 @@ describe( "observationsInYear", () => {
     expect( result.map( ( o ) => o.taxon?.id ).sort() ).toEqual( [1, 2] );
     expect( result[0] ).not.toBeInstanceOf( Realm.Object );
     expect( ( await observationsInYear( 2023 ) ).map( ( o ) => o.taxon?.id ) ).toEqual( [3] );
+  } );
+} );
+
+describe( "observationOfTaxon", () => {
+  it( "returns the taxon's plain observation, or null when it is not in the collection", async () => {
+    const seen = await observationOfTaxon( 1 );
+
+    expect( seen?.taxon?.name ).toBe( "Quercus alba" );
+    expect( seen ).not.toBeInstanceOf( Realm.Object );
+    expect( await observationOfTaxon( 99 ) ).toBeNull();
+  } );
+} );
+
+describe( "speciesCount", () => {
+  it( "counts the taxa in the collection", async () => {
+    expect( await speciesCount() ).toBe( 2 );
+  } );
+} );
+
+describe( "fetchSpeciesSeenDate", () => {
+  it( "formats the date the taxon was seen, or null when it was not", async () => {
+    expect( await fetchSpeciesSeenDate( 1 ) ).toMatch( /2024/ );
+    expect( await fetchSpeciesSeenDate( 99 ) ).toBeNull();
+  } );
+} );
+
+describe( "addToCollection", () => {
+  const observation = { taxon: { id: 3, name: "Pinus strobus", iconic_taxon_id: 47126, ancestor_ids: [47126] } };
+  const image = { predictions: [], errorCode: 0, uri: "file:///new.jpg", latitude: 10, longitude: 20, time: 1700000000 };
+
+  it( "adds the observation with its taxon, photo, date and location", async () => {
+    await addToCollection( observation, image );
+
+    await waitFor( async () => expect( await observationOfTaxon( 3 ) ).not.toBeNull() );
+    const added = await observationOfTaxon( 3 );
+    expect( added?.date ).toEqual( new Date( 1700000000 * 1000 ) );
+    expect( added?.latitude ).toBe( 10 );
+    expect( added?.taxon?.ancestorIds ).toEqual( [47126] );
+    expect( added?.taxon?.defaultPhoto?.mediumUrl ).toBe( "file:///new.jpg" );
+  } );
+
+  it( "notifies a power user at the 50th species", async () => {
+    realm.write( () => {
+      for ( let id = 100; id < 147; id += 1 ) {
+        realm.create( TaxonRealm, { id, name: `taxon-${id}`, iconicTaxonId: 3, ancestorIds: [] } );
+      }
+    } );
+
+    await addToCollection( observation, image );
+
+    await waitFor( () => expect( realm.objects( NotificationRealm ).filtered( "title == $0", "notifications.earned_badges" ) ).toHaveLength( 1 ) );
+  } );
+} );
+
+describe( "replacePhoto", () => {
+  it( "swaps in the new photo and location for the taxon's observation", async () => {
+    await replacePhoto( 1, { uri: "file:///new.jpg", latitude: 10, longitude: 20 } );
+
+    await waitFor( async () => expect( ( await observationOfTaxon( 1 ) )?.taxon?.defaultPhoto?.mediumUrl ).toBe( "file:///new.jpg" ) );
+    const replaced = await observationOfTaxon( 1 );
+    expect( replaced?.latitude ).toBe( 10 );
+    expect( replaced?.longitude ).toBe( 20 );
   } );
 } );

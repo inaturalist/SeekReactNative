@@ -1,6 +1,7 @@
 import * as React from "react";
 import { AppState } from "react-native";
 
+import { setupCommonNames } from "../../localCollection/commonNames";
 import { getLanguage } from "../../utility/deviceSettings";
 import { handleLocalizationChange, loadUserLanguagePreference } from "../../utility/languageHelpers";
 
@@ -26,6 +27,10 @@ const LanguageProvider = ( { children }: React.PropsWithChildren ) => {
   React.useEffect( ( ) => {
     // wait until check for stored language is completed
     if ( !preferredLanguage ) { return; }
+    // do not wait for commonNames setup to complete. It could take a while to
+    // add all names to Realm and we don't want to hold up the UI as names
+    // are not needed immediately
+    setTimeout( ( ) => setupCommonNames( preferredLanguage ), 5000 );
     loadUserLanguagePreference( preferredLanguage );
   }, [preferredLanguage] );
 

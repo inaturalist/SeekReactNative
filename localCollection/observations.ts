@@ -1,13 +1,18 @@
 import Realm from "realm";
+import * as createUUID from "uuid";
 
 import realmConfig from "../models";
 import type { ObservationPOJO } from "../models/ObservationRealm";
 import ObservationRealm, { observationToPOJO } from "../models/ObservationRealm";
+import PhotoRealm from "../models/PhotoRealm";
 import TaxonRealm from "../models/TaxonRealm";
-import { deleteBadges } from "../utility/badgeHelpers";
-import { recalculateChallenges } from "../utility/challengeHelpers";
+import type { ObservationImage } from "../types/domain";
+import { formatShortMonthDayYear, setISOTime, yearRange } from "../utility/dateHelpers";
 import { dirPictures } from "../utility/dirStorage";
-import { deleteFile } from "../utility/photoHelpers";
+import { createBackupUri, deleteFile } from "../utility/photoHelpers";
+import { checkNumberOfBadgesEarned, deleteBadges } from "./badges";
+import { checkNumberOfChallengesCompleted, recalculateChallenges } from "./challenges";
+import { createNotification } from "./notifications";
 
 // newest first; search matches the scientific or common name, ignoring case
 const observations = async ( search: string = "" ): Promise<ObservationPOJO[]> => {
@@ -18,9 +23,6 @@ const observations = async ( search: string = "" ): Promise<ObservationPOJO[]> =
   }
   return results.sorted( "date", true ).map( observationToPOJO );
 };
-
-// local time; the range stops at Dec 31 23:59:59, as the Year in Review always counted
-const yearRange = ( year: number ): [Date, Date] => [new Date( year, 0, 1 ), new Date( year, 11, 31, 23, 59, 59 )];
 
 // in collection order
 const observationsInYear = async ( year: number ): Promise<ObservationPOJO[]> => {
@@ -73,10 +75,148 @@ const deleteObservation = async ( taxonId: number ): Promise<void> => {
   }
 };
 
+// the observation of a taxon, or null when the taxon is not in the collection
+const observationOfTaxon = async ( taxonId: number ): Promise<ObservationPOJO | null> => {
+  const realm = await Realm.open( realmConfig );
+  const seen = realm.objects( ObservationRealm ).filtered( "taxon.id == $0", taxonId )[0];
+  return seen ? observationToPOJO( seen ) : null;
+};
+
+// the number of species in the collection
+const speciesCount = async ( ): Promise<number> => {
+  const realm = await Realm.open( realmConfig );
+  return realm.objects( TaxonRealm ).length;
+};
+
+// the date the taxon was seen, for display; null when not seen or on any failure
+const fetchSpeciesSeenDate = ( taxaId: number ): Promise<string | null> => (
+  new Promise( ( resolve ) => {
+    Realm.open( realmConfig )
+      .then( ( realm: Realm ) => {
+        const seenTaxaIds = realm.objects( TaxonRealm ).map( ( t ) => t.id );
+        if ( seenTaxaIds.includes( taxaId ) ) {
+          const seenTaxa = realm.objects( ObservationRealm ).filtered( "taxon.id == $0", taxaId );
+          const { date } = seenTaxa[0];
+          // a missing date used to throw inside format() and resolve null via the catch below
+          resolve( date instanceof Date ? formatShortMonthDayYear( date ) : null );
+        } else {
+          resolve( null );
+        }
+      } ).catch( () => {
+        resolve( null );
+      } );
+  } )
+);
+
+const checkForPowerUsers = ( length: number, newLength: number ) => {
+  if ( length < newLength ) {
+    if ( newLength === 50 || newLength === 100 || newLength === 150 ) {
+      createNotification( "badgeEarned" );
+    }
+  }
+};
+
+// returns before the observation is written
+const addToCollection = async ( observation: {
+  taxon: {
+    id: number;
+    name: string;
+    iconic_taxon_id: number;
+    ancestor_ids: number[];
+  };
+}, image: ObservationImage ) => {
+  const {
+    latitude,
+    longitude,
+    uri,
+    time,
+  } = image;
+  const { taxon } = observation;
+  const backupUri = await createBackupUri( uri ); // needs to happen before calculating badges
+
+  checkNumberOfBadgesEarned();
+  checkNumberOfChallengesCompleted();
+
+  Realm.open( realmConfig ).then( ( realm ) => {
+    const { length } = realm.objects( TaxonRealm );
+
+    realm.write( ( ) => {
+      let defaultPhoto;
+      if ( uri ) {
+        defaultPhoto = realm.create( PhotoRealm, {
+          // mediumUrl should probably be renamed 'originalPhoto'
+          // so as not to confuse it with medium_url from the API call
+          mediumUrl: uri,
+          backupUri,
+        } );
+      }
+      const newTaxon = realm.create( TaxonRealm, {
+        id: taxon.id,
+        name: taxon.name,
+        iconicTaxonId: taxon.iconic_taxon_id,
+        ancestorIds: taxon.ancestor_ids,
+        defaultPhoto,
+      } );
+      realm.create( ObservationRealm, {
+        uuidString: createUUID.v4(),
+        date: time ? new Date( setISOTime( time ) ) : new Date(),
+        taxon: newTaxon,
+        latitude: latitude || null,
+        longitude: longitude || null,
+      } );
+    } );
+    const newLength = realm.objects( TaxonRealm ).length;
+    checkForPowerUsers( length, newLength );
+  } ).catch( ( e ) => {
+    console.log( e, "error adding to collection" );
+  } );
+};
+
+// swaps in a new photo and location for the taxon's observation; returns before the write
+const replacePhoto = async ( id: number, image: {
+  latitude?: number | null;
+  longitude?: number | null;
+  uri: string;
+  time?: number;
+} ): Promise<void> => {
+  const {
+    latitude,
+    longitude,
+    uri,
+    time,
+  } = image;
+  const backupUri = await createBackupUri( uri );
+  // edit realm photo object attached to observation
+  // using id, create a new backup photo URI and save new cameraroll uri
+  Realm.open( realmConfig ).then( ( realm ) => {
+    realm.write( () => {
+      const obsToEdit = realm.objects( ObservationRealm ).filtered( "taxon.id == $0", id )[0];
+      const photoToEdit = obsToEdit?.taxon?.defaultPhoto;
+      // previously threw here and aborted the write; returning also leaves realm untouched
+      if ( !photoToEdit ) {
+        return;
+      }
+
+      obsToEdit.latitude = latitude || null;
+      obsToEdit.longitude = longitude || null;
+
+      photoToEdit.backupUri = backupUri;
+      photoToEdit.mediumUrl = uri;
+      photoToEdit.lastUpdated = time ? new Date( setISOTime( time ) ) : new Date();
+    } );
+  } ).catch( ( e ) => {
+    console.log( e, "error editing photo object" );
+  } );
+};
+
 export {
+  addToCollection,
   deleteObservation,
+  fetchSpeciesSeenDate,
+  observationOfTaxon,
   observations,
   observationsInYear,
+  replacePhoto,
   saveCommonNames,
-  yearRange,
+  speciesCount,
 };

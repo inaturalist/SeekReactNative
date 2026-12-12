@@ -10,14 +10,15 @@ import Animated, {
 import icons from "../../assets/icons";
 import logos from "../../assets/logos";
 import i18n from "../../i18n";
-import type UploadObservationRealm from "../../models/UploadObservationRealm";
+import { markCurrentUploadAsSeen, pendingUploads } from "../../localCollection/uploads";
+import type { UploadObservationPOJO } from "../../models/UploadObservationRealm";
 import { colors } from "../../styles/global";
 import { imageStyles, textStyles, viewStyles } from "../../styles/home/uploadStatus";
 import { baseTextStyles } from "../../styles/textStyles";
 import { useInternetStatus } from "../../utility/customHooks";
 import { resetRouter } from "../../utility/navigationHelpers";
 import type { UploadError } from "../../utility/uploadHelpers";
-import { checkForUploads, markCurrentUploadAsSeen, uploadObservation } from "../../utility/uploadHelpers";
+import { uploadObservation } from "../../utility/uploadHelpers";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
 import StyledText from "../UIComponents/StyledText";
@@ -83,7 +84,7 @@ const UploadStatus = ( {
     let currentUploads = 0;
     const tick = 100 / numPendingUploads;
 
-    const beginUpload = async ( observation: UploadObservationRealm ) => {
+    const beginUpload = async ( observation: UploadObservationPOJO ) => {
       const upload = await uploadObservation( observation );
 
       if ( upload === true ) {
@@ -102,10 +103,8 @@ const UploadStatus = ( {
     };
 
     const checkUploads = async ( ) => {
-      const allUploads = await checkForUploads( );
-      const pendingUploads = allUploads.filter( observation => observation.photo.uploadSucceeded === false
-        && observation.photo.uploadFailed === false );
-      pendingUploads.forEach( observation => beginUpload( observation ) );
+      const pending = await pendingUploads( );
+      pending.forEach( observation => beginUpload( observation ) );
     };
 
     if ( numPendingUploads > 0 && !uploadStarted.current ) {

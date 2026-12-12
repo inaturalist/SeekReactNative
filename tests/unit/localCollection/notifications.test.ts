@@ -1,6 +1,13 @@
+import { waitFor } from "@testing-library/react-native";
 import Realm from "realm";
 
-import { hasUnviewedNotifications, notifications } from "../../../localCollection/notifications";
+import {
+  createNotification,
+  hasUnviewedNotifications,
+  markNotificationAsSeen,
+  markNotificationsAsViewed,
+  notifications,
+} from "../../../localCollection/notifications";
 import realmConfig from "../../../models";
 import NotificationRealm from "../../../models/NotificationRealm";
 
@@ -48,5 +55,40 @@ describe( "hasUnviewedNotifications", () => {
     expect( await hasUnviewedNotifications() ).toBe( false );
     addNotification( 1, false );
     expect( await hasUnviewedNotifications() ).toBe( true );
+  } );
+} );
+
+describe( "createNotification", () => {
+  it( "adds an unseen, unviewed notification of the type after the others", async () => {
+    addNotification( 0, true );
+
+    createNotification( "challengeCompleted", 4 );
+
+    await waitFor( async () => expect( await notifications() ).toHaveLength( 2 ) );
+    const [created] = await notifications();
+    expect( created ).toMatchObject( { index: 1, challengeIndex: 4, seen: false, viewed: false } );
+    expect( await hasUnviewedNotifications() ).toBe( true );
+  } );
+} );
+
+describe( "markNotificationAsSeen", () => {
+  it( "marks only that notification seen", async () => {
+    addNotification( 0, false );
+    addNotification( 1, false );
+
+    markNotificationAsSeen( 1 );
+
+    await waitFor( async () => expect( ( await notifications() ).map( ( n ) => n.seen ) ).toEqual( [true, false] ) );
+  } );
+} );
+
+describe( "markNotificationsAsViewed", () => {
+  it( "marks every notification viewed", async () => {
+    addNotification( 0, false );
+    addNotification( 1, false );
+
+    markNotificationsAsViewed();
+
+    await waitFor( async () => expect( await hasUnviewedNotifications() ).toBe( false ) );
   } );
 } );

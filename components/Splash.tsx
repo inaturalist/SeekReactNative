@@ -4,12 +4,12 @@ import { Image, ImageBackground } from "react-native";
 
 import backgrounds from "../assets/backgrounds";
 import logos from "../assets/logos";
+import { setupBadges } from "../localCollection/badges";
+import { setupUserSettings } from "../localCollection/userSettings";
 import styles from "../styles/splash";
-import { setupBadges } from "../utility/badgeHelpers";
 import { addARCameraFiles } from "../utility/cameraFilesHelpers";
 import { checkIfFirstLaunch, clearSpeciesNearbyLocation, setCameraLaunched } from "../utility/deviceSettings";
 import { checkForColdStarts, checkForHotStarts, setQuickActions } from "../utility/navigationHelpers";
-import { setupUserSettings } from "../utility/settingsHelpers";
 import type { RootStackParamList, RootStackScreenProps } from "./Navigation/types";
 import { useAppOrientation } from "./Providers/AppOrientationProvider";
 

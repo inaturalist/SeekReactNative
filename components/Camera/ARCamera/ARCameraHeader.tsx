@@ -3,10 +3,10 @@ import { Image, View } from "react-native";
 
 import icons from "../../../assets/icons";
 import i18n from "../../../i18n";
+import { getTaxonCommonName } from "../../../localCollection/commonNames";
 import { textStyles, viewStyles } from "../../../styles/camera/arCameraHeader";
 import { colors } from "../../../styles/global";
 import { baseTextStyles } from "../../../styles/textStyles";
-import { getTaxonCommonName } from "../../../utility/commonNamesHelpers";
 import { useFetchUserSettings } from "../../../utility/customHooks/useFetchUserSettings";
 import { ranks } from "../../../utility/dictionaries/taxonomyDicts";
 import { useAppOrientation } from "../../Providers/AppOrientationProvider";

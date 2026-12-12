@@ -2,11 +2,11 @@ import type { PropsWithChildren } from "react";
 import React, { useCallback, useState } from "react";
 
 import { fetchTaxon } from "../../api/taxa";
+import { fetchSpeciesSeenDate } from "../../localCollection/observations";
+import { addToCollection } from "../../localCollection/observations";
 import type { Observation, ObservationImage, Prediction } from "../../types/domain";
-import { fetchSpeciesSeenDate } from "../../utility/dateHelpers";
 import { iconicTaxaIds } from "../../utility/dictionaries/taxonomyDicts";
 import { createLocationAlert } from "../../utility/locationHelpers";
-import { addToCollection } from "../../utility/observationHelpers";
 
 const ObservationContext = React.createContext<
   {

@@ -1,15 +1,12 @@
-import Realm from "realm";
-import * as createUUID from "uuid";
-
 import type { TokenError } from "../api/jwt";
 import { fetchJSONWebToken } from "../api/jwt";
 import { createObservationPhoto } from "../api/observationPhotos";
 import { createObservation } from "../api/observations";
 import { fetchTaxon } from "../api/taxa";
 import i18n from "../i18n";
-import realmConfig from "../models/index";
-import UploadObservationRealm from "../models/UploadObservationRealm";
-import UploadPhotoRealm from "../models/UploadPhotoRealm";
+import { saveObservationId, saveUpload, saveUploadFailed, saveUploadSucceeded } from "../localCollection/uploads";
+import type { UploadObservationPOJO } from "../models/UploadObservationRealm";
+import type { UploadPhotoPOJO } from "../models/UploadPhotoRealm";
 import { log } from "../react-native-logs.config";
 import type { EditedObservation } from "../types/domain";
 import { fetchAccessToken } from "./deviceSettings";
@@ -25,32 +22,6 @@ const logger = log.extend( "uploadHelpers.js" );
 //     )
 // ] );
 
-const saveUploadSucceeded = async ( id: number | null ): Promise<void> => {
-  const realm = await Realm.open( realmConfig );
-  const photo = realm.objects( UploadPhotoRealm ).filtered( `id == ${id}` )[0];
-
-  try {
-    realm.write( ( ) => {
-      photo.uploadSucceeded = true;
-    } );
-  } catch ( e ) {
-    console.log( "couldn't set succeeded status: ", e );
-  }
-};
-
-const saveUploadFailed = async ( id: number | null ): Promise<void> => {
-  const realm = await Realm.open( realmConfig );
-  const photo = realm.objects( UploadPhotoRealm ).filtered( `id == ${id}` )[0];
-
-  try {
-    realm.write( ( ) => {
-      photo.uploadFailed = true;
-    } );
-  } catch ( e ) {
-    console.log( "couldn't set failed status: ", e );
-  }
-};
-
 const resizeImageForUpload = async ( uri: string, outputPath?: string ): Promise<string> => {
   return await resizeImage( uri, 2048, 2048, outputPath );
 };
@@ -65,7 +36,7 @@ export type UploadError = TokenError | {
 const errorMessage = ( e: unknown ): string | undefined => ( e as { message?: string } ).message;
 
 const appendPhotoToObservation = async (
-  photo: UploadPhotoRealm,
+  photo: UploadPhotoPOJO,
   token: string,
   uri: string,
 ): Promise<boolean | UploadError | undefined> => {
@@ -103,7 +74,7 @@ const appendPhotoToObservation = async (
   }
 };
 
-const uploadPhoto = async ( photo: UploadPhotoRealm, token: string ): Promise<boolean | UploadError | undefined> => {
+const uploadPhoto = async ( photo: UploadPhotoPOJO, token: string ): Promise<boolean | UploadError | undefined> => {
   const { uri, id } = photo;
 
   // const alreadyResized = uri.includes( "/SeekUploads" );
@@ -132,15 +103,6 @@ const uploadPhoto = async ( photo: UploadPhotoRealm, token: string ): Promise<bo
   return photoUpload;
 };
 
-// a failed write rejects, and uploadObservation reports it as an observation error
-const saveObservationId = async ( id: number, photo: UploadPhotoRealm ): Promise<UploadPhotoRealm> => {
-  const realm = await Realm.open( realmConfig );
-  realm.write( ( ) => {
-    photo.id = id;
-  } );
-  return photo;
-};
-
 const checkInactiveTaxonIds = async ( id: number | null ): Promise<number | null> => {
   if ( id === null ) { return id; }
   try {
@@ -164,7 +126,7 @@ const checkInactiveTaxonIds = async ( id: number | null ): Promise<number | null
 };
 
 const uploadObservation = async (
-  observation: UploadObservationRealm,
+  observation: UploadObservationPOJO,
 ): Promise<boolean | UploadError | undefined> => {
   const login = await fetchAccessToken( );
   logger.debug( `login: ${login}` );
@@ -206,7 +168,8 @@ const uploadObservation = async (
       const { id } = response[0];
       logger.debug( `id: ${id}` );
 
-      const photo = await saveObservationId( id, observation.photo );
+      // a failed write rejects, and is reported as an observation error below
+      const photo = await saveObservationId( observation.uuid, id );
       return await uploadPhoto( photo, token );
     } else {
       // don't try to create an observation which has already been uploaded to
@@ -237,94 +200,16 @@ const saveObservationToRealm = async (
   observation: EditedObservation,
   uri: string,
 ): Promise<boolean | UploadError | undefined> => {
-  const realm = await Realm.open( realmConfig );
-  const obsUUID = createUUID.v4();
-  const photoUUID = createUUID.v4();
-
-  // I'm not sure how much hidden space this will take up on a user's device
-  // but we probably need to delete photos from this directory regularly after they have been uploaded
-  // const outputPath = Platform.OS === "ios"
-    // ? `${dirPhotosForUpload}/${photoUUID}`
-    // for whatever reason, the resize library doesn't return anything if I add the photoUUID
-    // but we can at least store these uris in the SeekUploads folder on Android
-    // : `${dirPhotosForUpload}`;
-  // const resizedPhoto = await resizeImageForUpload( uri, outputPath );
-
   try {
-    realm.write( ( ) => {
-      const photo = realm.create( UploadPhotoRealm, {
-        uri,
-        uploadSucceeded: false,
-        uuid: photoUUID,
-        notificationShown: false,
-      } );
-      realm.create( UploadObservationRealm, {
-        ...observation,
-        uuid: obsUUID,
-        photo,
-      }, true );
-    } );
-
-    const latestObs = realm.objects( UploadObservationRealm ).filtered( `uuid == '${obsUUID}'` )[0];
-    return uploadObservation( latestObs );
+    const saved = await saveUpload( observation, uri );
+    return uploadObservation( saved );
   } catch ( e ) {
     console.log( "couldn't save observation to UploadObservationRealm", e );
     logger.debug( `saveObservationToRealm error: ${e}` );
   }
 };
 
-const checkForNumSuccessfulUploads = async ( ): Promise<number> => {
-  const realm = await Realm.open( realmConfig );
-
-  return realm.objects( UploadPhotoRealm )
-    .filtered( "uploadSucceeded == true AND notificationShown == false" ).length;
-};
-
-const markUploadsAsSeen = async ( ): Promise<void> => {
-  const realm = await Realm.open( realmConfig );
-  const uploads = realm.objects( UploadPhotoRealm );
-
-  try {
-    uploads.forEach( upload => {
-      if ( upload.uploadSucceeded === true && upload.notificationShown === false ) {
-        realm.write( ( ) => {
-          upload.notificationShown = true;
-        } );
-      }
-    } );
-  } catch ( e ) {
-    console.log( "couldn't mark uploads as seen in UploadPhotoRealm", e );
-  }
-};
-
-const markCurrentUploadAsSeen = async ( upload: {
-  photo: {
-    notificationShown: boolean;
-  };
-} ): Promise<void> => {
-  const realm = await Realm.open( realmConfig );
-
-  try {
-    if ( upload.photo.notificationShown === false ) {
-      realm.write( ( ) => {
-        upload.photo.notificationShown = true;
-      } );
-    }
-  } catch ( e ) {
-    console.log( "couldn't mark current upload as seen", e );
-  }
-};
-
-const checkForUploads = async ( ) => {
-  const realm = await Realm.open( realmConfig );
-  return realm.objects( UploadObservationRealm );
-};
-
 export {
-  checkForNumSuccessfulUploads,
-  checkForUploads,
-  markCurrentUploadAsSeen,
-  markUploadsAsSeen,
   resizeImageForUpload,
   saveObservationToRealm,
   uploadObservation,

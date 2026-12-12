@@ -4,9 +4,9 @@ import { FlashList } from "@shopify/flash-list";
 import React, { useEffect, useRef } from "react";
 import { View } from "react-native";
 
+import { markNotificationsAsViewed } from "../../localCollection/notifications";
 import type { NotificationPOJO } from "../../models/NotificationRealm";
 import { viewStyles } from "../../styles/notifications";
-import { markNotificationsAsViewed } from "../../utility/notificationHelpers";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import BottomSpacer from "../UIComponents/BottomSpacer";
 import EmptyState from "../UIComponents/EmptyState";

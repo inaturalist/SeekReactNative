@@ -1,13 +1,9 @@
 import { isRateLimited, withRateLimitRetry } from "../../../utility/apiRetry";
 
-const apiError = ( status, headers = {} ) => {
-  const error = new Error( "API error" );
-  error.response = {
-    status,
-    headers: { get: ( name ) => headers[name] ?? null },
-  };
-  return error;
-};
+const apiError = ( status: number, headers: Record<string, string> = {} ) => Object.assign(
+  new Error( "API error" ),
+  { response: { status, headers: { get: ( name: string ) => headers[name] ?? null } } },
+);
 
 describe( "isRateLimited", () => {
   it( "is true for a 429 response", () => {
@@ -31,14 +27,14 @@ describe( "withRateLimitRetry", () => {
   } );
 
   it( "returns the result without retrying when the request succeeds", async () => {
-    const request = jest.fn().mockResolvedValue( "ok" );
+    const request = jest.fn<Promise<string>, []>().mockResolvedValue( "ok" );
 
     await expect( withRateLimitRetry( request ) ).resolves.toBe( "ok" );
     expect( request ).toHaveBeenCalledTimes( 1 );
   } );
 
   it( "retries with backoff after a 429 and resolves once the request succeeds", async () => {
-    const request = jest.fn()
+    const request = jest.fn<Promise<string>, []>()
       .mockRejectedValueOnce( apiError( 429 ) )
       .mockRejectedValueOnce( apiError( 429 ) )
       .mockResolvedValue( "ok" );
@@ -55,7 +51,7 @@ describe( "withRateLimitRetry", () => {
   } );
 
   it( "waits for the Retry-After header when the API sends one", async () => {
-    const request = jest.fn()
+    const request = jest.fn<Promise<string>, []>()
       .mockRejectedValueOnce( apiError( 429, { "Retry-After": "3" } ) )
       .mockResolvedValue( "ok" );
 
@@ -70,10 +66,10 @@ describe( "withRateLimitRetry", () => {
 
   it( "gives up and rethrows after the maximum number of retries", async () => {
     const error = apiError( 429 );
-    const request = jest.fn().mockRejectedValue( error );
+    const request = jest.fn<Promise<string>, []>().mockRejectedValue( error );
 
     // catch right away so the rejection is handled while timers advance
-    const result = withRateLimitRetry( request, 2 ).catch( ( e ) => e );
+    const result = withRateLimitRetry( request, 2 ).catch( ( e: unknown ) => e );
     await jest.advanceTimersByTimeAsync( 1000 + 2000 );
     expect( await result ).toBe( error );
     expect( request ).toHaveBeenCalledTimes( 3 );
@@ -81,7 +77,7 @@ describe( "withRateLimitRetry", () => {
 
   it( "rethrows other errors right away", async () => {
     const error = apiError( 500 );
-    const request = jest.fn().mockRejectedValue( error );
+    const request = jest.fn<Promise<string>, []>().mockRejectedValue( error );
 
     await expect( withRateLimitRetry( request ) ).rejects.toBe( error );
     expect( request ).toHaveBeenCalledTimes( 1 );

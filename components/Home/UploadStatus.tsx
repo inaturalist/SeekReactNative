@@ -134,7 +134,7 @@ const UploadStatus = ( {
           onPress={closeCard}
           style={viewStyles.closeButton}
         >
-          <Image source={icons.closeWhite} />
+          <Image source={icons.closeWhite} style={imageStyles.closeIcon} />
         </Pressable>
       )}
       <View style={viewStyles.containerPadding}>

@@ -13,6 +13,7 @@
 ## Setup files
 1. Go to `android/app/src/main/res/values` and rename `config.example.xml` to `config.xml` (and change its values to match your API keys)
 2. Rename `config.example.ts` to `config.ts` and change the JWT secret and OAuth credentials.
+   - If you have a `config.js` from before the TypeScript switch, move its values into `config.ts` and delete `config.js`. Metro resolves `config.js` before `config.ts`, so the app keeps loading the old file while the type-check reads the new one.
    - **Debug builds** (`npm run ios` / `npm run android`) connect to **iNaturalist staging** automatically.
    - Add optional `stagingJwtSecret`, `stagingAppId`, and `stagingAppSecret` in `config.ts` for staging login and anonymous API access. If omitted, the production values are used as a fallback.
    - **Release builds** always use production (`jwtSecret`, `appId`, `appSecret`).

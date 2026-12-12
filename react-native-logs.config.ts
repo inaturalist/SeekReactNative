@@ -24,12 +24,15 @@ RNFS.exists( logFileDirectory ).then( exists => ( exists
 // tests, use console.log
 type LogFS = NonNullable<Parameters<typeof fileAsyncTransport>[0]["options"]>["FS"];
 
-// react-native-logs types its RNFS branch with keys typed `never` that no real
-// module has; on that branch it only reads DocumentDirectoryPath and calls appendFile
-const logFS = {
+// react-native-logs types its RNFS branch with Expo keys typed `never`/`undefined`
+// that no real module has; on that branch it only reads DocumentDirectoryPath and
+// calls appendFile, so only the Expo key is asserted and appendFile stays type-checked
+const logFS: Extract<LogFS, { DocumentDirectoryPath: string }> = {
   DocumentDirectoryPath: RNFS.DocumentDirectoryPath,
   appendFile: ( filepath: string, contents: string ) => RNFS.appendFile( filepath, contents, "utf8" ),
-} as LogFS;
+  documentDirectory: undefined as never,
+  writeAsStringAsync: undefined,
+};
 
 const transport = [];
 if ( process?.env?.NODE_ENV !== "test" ) {

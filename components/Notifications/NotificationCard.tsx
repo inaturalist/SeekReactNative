@@ -11,7 +11,7 @@ import {
 import badges from "../../assets/badges";
 import notifications from "../../assets/notifications";
 import i18n from "../../i18n";
-import type NotificationRealm from "../../models/NotificationRealm";
+import type { NotificationPOJO } from "../../models/NotificationRealm";
 import { imageStyles, textStyles, viewStyles } from "../../styles/notifications";
 import { baseTextStyles } from "../../styles/textStyles";
 import challengesDict from "../../utility/dictionaries/challengesDict";
@@ -21,7 +21,7 @@ import { useChallenge } from "../Providers/ChallengeProvider";
 import StyledText from "../UIComponents/StyledText";
 
 interface Props {
-  readonly item: NotificationRealm;
+  readonly item: NotificationPOJO;
 }
 
 const NotificationCard = ( { item }: Props ) => {

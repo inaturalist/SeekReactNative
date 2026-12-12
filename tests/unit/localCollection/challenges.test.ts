@@ -3,6 +3,7 @@ import Realm from "realm";
 import {
   challenge,
   challenges,
+  challengesCompletedInYear,
   latestIncompleteChallenge,
   observationsSinceStart,
   startChallenge,
@@ -56,6 +57,22 @@ describe( "challenges", () => {
     const result = await challenges();
 
     expect( result.map( ( c ) => c.index ) ).toEqual( [0, 1, 2] );
+    expect( result[0] ).not.toBeInstanceOf( Realm.Object );
+  } );
+} );
+
+describe( "challengesCompletedInYear", () => {
+  it( "returns plain challenges completed in the year, oldest first", async () => {
+    realm.write( () => {
+      const byIndex = ( index: number ) => realm.objects( ChallengeRealm ).filtered( "index == $0", index )[0];
+      byIndex( 2 ).completedDate = new Date( 2024, 4, 1 );
+      byIndex( 0 ).completedDate = new Date( 2024, 2, 1 );
+      byIndex( 1 ).completedDate = new Date( 2025, 0, 1 );
+    } );
+
+    const result = await challengesCompletedInYear( 2024 );
+
+    expect( result.map( ( c ) => c.index ) ).toEqual( [0, 2] );
     expect( result[0] ).not.toBeInstanceOf( Realm.Object );
   } );
 } );

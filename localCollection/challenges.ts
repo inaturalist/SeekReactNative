@@ -5,6 +5,7 @@ import type { ChallengePOJO } from "../models/ChallengeRealm";
 import ChallengeRealm, { challengeToPOJO } from "../models/ChallengeRealm";
 import type { ObservationPOJO } from "../models/ObservationRealm";
 import ObservationRealm, { observationToPOJO } from "../models/ObservationRealm";
+import { yearRange } from "./observations";
 
 // oldest first
 const challenges = async ( ): Promise<ChallengePOJO[]> => {
@@ -59,6 +60,15 @@ const observationsSinceStart = async ( { startedDate }: { startedDate: Date | nu
     .map( observationToPOJO );
 };
 
+// oldest first
+const challengesCompletedInYear = async ( year: number ): Promise<ChallengePOJO[]> => {
+  const realm = await Realm.open( realmConfig );
+  return realm.objects( ChallengeRealm )
+    .filtered( "completedDate >= $0 && completedDate < $1", ...yearRange( year ) )
+    .sorted( "availableDate" )
+    .map( challengeToPOJO );
+};
+
 // resolves once the challenge is started with no progress
 const startChallenge = async ( index: number ): Promise<void> => {
   try {
@@ -77,6 +87,7 @@ const startChallenge = async ( index: number ): Promise<void> => {
 export {
   challenge,
   challenges,
+  challengesCompletedInYear,
   latestIncompleteChallenge,
   observationsSinceStart,
   startChallenge,

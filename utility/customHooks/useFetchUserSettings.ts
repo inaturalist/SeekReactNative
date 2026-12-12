@@ -1,24 +1,18 @@
 import { useEffect, useState } from "react";
 
-import realmConfig from "../../models";
-import UserSettingsRealm from "../../models/UserSettingsRealm";
+import type { UserSettings } from "../../localCollection/userSettings";
+import { userSettings } from "../../localCollection/userSettings";
 
 const useFetchUserSettings = ( ) => {
-  const [settings, setSettings] = useState<{
-    autoCapture?: boolean;
-    localSeasonality?: boolean;
-    scientificNames?: boolean;
-    appVersion?: string;
-  }>( { } );
+  const [settings, setSettings] = useState<Partial<UserSettings>>( { } );
 
   useEffect( ( ) => {
     let isCurrent = true;
 
     const fetchUserSettings = async ( ) => {
-      const realm = await Realm.open( realmConfig );
-      const userSettings = realm.objects( UserSettingsRealm );
-      if ( isCurrent ) {
-        setSettings( userSettings[0] );
+      const saved = await userSettings( );
+      if ( isCurrent && saved ) {
+        setSettings( saved );
       }
     };
 

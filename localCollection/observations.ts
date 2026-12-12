@@ -19,6 +19,15 @@ const observations = async ( search: string = "" ): Promise<ObservationPOJO[]> =
   return results.sorted( "date", true ).map( observationToPOJO );
 };
 
+// local time; the range stops at Dec 31 23:59:59, as the Year in Review always counted
+const yearRange = ( year: number ): [Date, Date] => [new Date( year, 0, 1 ), new Date( year, 11, 31, 23, 59, 59 )];
+
+// in collection order
+const observationsInYear = async ( year: number ): Promise<ObservationPOJO[]> => {
+  const realm = await Realm.open( realmConfig );
+  return realm.objects( ObservationRealm ).filtered( "date >= $0 && date < $1", ...yearRange( year ) ).map( observationToPOJO );
+};
+
 const saveCommonNames = async ( names: [taxonId: number, name: string | null][] ): Promise<void> => {
   const realm = await Realm.open( realmConfig );
   realm.write( ( ) => {
@@ -67,5 +76,7 @@ const deleteObservation = async ( taxonId: number ): Promise<void> => {
 export {
   deleteObservation,
   observations,
+  observationsInYear,
   saveCommonNames,
+  yearRange,
 };

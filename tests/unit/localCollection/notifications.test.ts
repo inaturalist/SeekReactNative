@@ -1,0 +1,52 @@
+import Realm from "realm";
+
+import { hasUnviewedNotifications, notifications } from "../../../localCollection/notifications";
+import realmConfig from "../../../models";
+import NotificationRealm from "../../../models/NotificationRealm";
+
+jest.unmock( "realm" );
+// the module opens the app's config, so point it at a fresh in-memory Realm for each test file
+jest.mock( "../../../models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
+
+let realm: Realm;
+
+const addNotification = ( index: number, viewed: boolean ) => realm.write( () => {
+  realm.create( NotificationRealm, {
+    title: `title-${index}`,
+    message: "message",
+    nextScreen: "iNatStats",
+    index,
+    seen: false,
+    viewed,
+  } );
+} );
+
+beforeEach( async () => {
+  // holding the realm open keeps the in-memory data alive between module calls
+  realm = await Realm.open( realmConfig );
+  realm.write( () => realm.deleteAll() );
+} );
+
+afterAll( () => realm.close() );
+
+describe( "notifications", () => {
+  it( "returns plain notifications, newest first", async () => {
+    addNotification( 0, true );
+    addNotification( 1, true );
+
+    const result = await notifications();
+
+    expect( result.map( ( n ) => n.index ) ).toEqual( [1, 0] );
+    expect( result[0] ).not.toBeInstanceOf( Realm.Object );
+  } );
+} );
+
+describe( "hasUnviewedNotifications", () => {
+  it( "is true only while a notification is unviewed", async () => {
+    expect( await hasUnviewedNotifications() ).toBe( false );
+    addNotification( 0, true );
+    expect( await hasUnviewedNotifications() ).toBe( false );
+    addNotification( 1, false );
+    expect( await hasUnviewedNotifications() ).toBe( true );
+  } );
+} );

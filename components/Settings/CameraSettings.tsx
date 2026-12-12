@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Switch, View } from "react-native";
 import { RadioButton, RadioButtonInput, RadioButtonLabel } from "react-native-simple-radio-button";
-import Realm from "realm";
 
 import i18n from "../../i18n";
-import realmConfig from "../../models";
-import UserSettingsRealm from "../../models/UserSettingsRealm";
+import { userSettings } from "../../localCollection/userSettings";
 import { colors } from "../../styles/global";
 import { textStyles, viewStyles } from "../../styles/settings";
 import { baseTextStyles } from "../../styles/textStyles";
@@ -53,10 +51,9 @@ const CameraSettings = ( ) => {
     let isCurrent = true;
 
     const fetchUserSettings = async ( ) => {
-      const realm = await Realm.open( realmConfig );
-      const userSettings = realm.objects( UserSettingsRealm );
-      if ( isCurrent ) {
-        setSettings( userSettings[0] );
+      const saved = await userSettings( );
+      if ( isCurrent && saved ) {
+        setSettings( saved );
       }
     };
     fetchUserSettings( );

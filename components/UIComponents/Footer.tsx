@@ -7,14 +7,12 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Realm from "realm";
 
 import backgrounds from "../../assets/backgrounds";
 import icons from "../../assets/icons";
 import logos from "../../assets/logos";
 import i18n from "../../i18n";
-import realmConfig from "../../models";
-import NotificationRealm from "../../models/NotificationRealm";
+import { hasUnviewedNotifications } from "../../localCollection/notifications";
 import { colors } from "../../styles/global";
 import { imageStyles, viewStyles } from "../../styles/uiComponents/footer";
 import type { DrawerParamList, DrawerStackScreenProps } from "../Navigation/types";
@@ -32,14 +30,9 @@ const Footer = () => {
   useEffect( () => {
     let isCurrent = true;
     const fetchNotifications = () => {
-      Realm.open( realmConfig ).then( ( realm ) => {
-        const newNotifications = realm.objects( NotificationRealm ).filtered( "viewed == false" ).length;
+      hasUnviewedNotifications( ).then( ( unviewed ) => {
         if ( !isCurrent ) { return; }
-        if ( newNotifications > 0 ) {
-          setNotifications( true );
-        } else {
-          setNotifications( false );
-        }
+        setNotifications( unviewed );
       } ).catch( () => {
         console.log( "[DEBUG] Failed to fetch notifications: " );
       } );

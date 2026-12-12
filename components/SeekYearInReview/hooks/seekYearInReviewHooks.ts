@@ -1,13 +1,11 @@
 import { addMonths, isEqual } from "date-fns";
 import { useEffect, useState } from "react";
-import Realm from "realm";
 
-import realmConfig from "../../../models";
+import { earnedBadges } from "../../../localCollection/badges";
+import { challengesCompletedInYear } from "../../../localCollection/challenges";
+import { observationsInYear } from "../../../localCollection/observations";
 import type { BadgePOJO } from "../../../models/BadgeRealm";
-import BadgeRealm, { badgeToPOJO } from "../../../models/BadgeRealm";
-import ChallengeRealm from "../../../models/ChallengeRealm";
 import type { ObservationPOJO } from "../../../models/ObservationRealm";
-import ObservationRealm, { observationToPOJO } from "../../../models/ObservationRealm";
 import { recalculateChallenges } from "../../../utility/challengeHelpers";
 
 // a species badge with the count of observations contributing to it this year
@@ -44,19 +42,7 @@ const useCountObservationsForYear = ( year: number ): number | null => {
   useEffect( () => {
     const fetchCount = async () => {
       try {
-        const firstOfYear = () => new Date( year, 0, 1, 0, 0, 0, 0 );
-        const lastOfYear = () => new Date( year, 11, 31, 23, 59, 59 );
-
-        const realm = await Realm.open( realmConfig );
-        const observations = realm.objects( ObservationRealm );
-        const observationsThisYear = observations.filtered(
-          "date >= $0 && date < $1",
-          firstOfYear(),
-          lastOfYear()
-        );
-        // TODO: Refactor this count out of this hook into seperate hook, because needed in home screen as well
-        const count = observationsThisYear.length;
-        setCountObservationsThisYear( count );
+        setCountObservationsThisYear( ( await observationsInYear( year ) ).length );
       } catch ( e ) {
         console.log( e, "couldn't open realm for counting observations for year" );
       }
@@ -72,17 +58,7 @@ const useObservationsForYear = ( year: number ): ObservationPOJO[] | null => {
   useEffect( () => {
     const fetchObservations = async () => {
       try {
-        const firstOfYear = () => new Date( year, 0, 1, 0, 0, 0, 0 );
-        const lastOfYear = () => new Date( year, 11, 31, 23, 59, 59 );
-
-        const realm = await Realm.open( realmConfig );
-        const observations = realm.objects( ObservationRealm );
-        const observationsYear = observations.filtered(
-          "date >= $0 && date < $1",
-          firstOfYear(),
-          lastOfYear()
-        );
-        setObservationsThisYear( observationsYear.map( observationToPOJO ) );
+        setObservationsThisYear( await observationsInYear( year ) );
       } catch ( e ) {
         console.log( e, "couldn't open realm for fetching observations for year" );
       }
@@ -113,18 +89,7 @@ const useFetchStats = ( year: number ): StatsState => {
   useEffect( () => {
     const fetchStatsFromRealm = async () => {
       try {
-        const firstOfYear = () => new Date( year, 0, 1, 0, 0, 0, 0 );
-        const lastOfYear = () => new Date( year, 11, 31, 23, 59, 59 );
-
-        const realm = await Realm.open( realmConfig );
-
-        // TODO: get observations from above useObservationsForYear hook
-        const observations = realm.objects( ObservationRealm );
-        const observationsThisYear = observations.filtered(
-          "date >= $0 && date < $1",
-          firstOfYear(),
-          lastOfYear()
-        ).map( observationToPOJO );
+        const observationsThisYear = await observationsInYear( year );
         const countObservationsThisYear = observationsThisYear.length;
 
         function getRandom<T>( arr: T[], n: number ): T[] {
@@ -166,31 +131,16 @@ const useFetchStats = ( year: number ): StatsState => {
           .sort( ( a, b ) => reduced[b] - reduced[a] )
           .slice( 0, 3 );
 
-        const _badges: TopSpeciesBadge[] = [];
-        const badges = realm.objects( BadgeRealm );
-        topThreeIconicTaxonIds.forEach( ( id ) => {
-          if ( id === null ) {
-            return;
-          }
-          const highestEarned = badges
-            .filtered( `iconicTaxonName != null AND iconicTaxonId == ${id}` )
-            .sorted( "index", true )
-            .sorted( "earned", true );
-          const highestEarnedBadge = highestEarned[0];
-          if ( !highestEarnedBadge ) {
-            return;
-          }
+        const { speciesBadges, level } = await earnedBadges( );
+        const _badges: TopSpeciesBadge[] = topThreeIconicTaxonIds.flatMap( ( id ) => {
+          const highestEarnedBadge = speciesBadges.find( ( badge ) => badge.iconicTaxonId === Number( id ) );
           // Add the number of observations for this year to the badge info
-          _badges.push( { ...badgeToPOJO( highestEarnedBadge ), observationsThisYear: reduced[id] } );
+          return highestEarnedBadge ? [{ ...highestEarnedBadge, observationsThisYear: reduced[id] }] : [];
         } );
 
         const topThreeSpeciesBadges = _badges
           .sort( ( a, b ) => b.count - a.count )
           .sort( ( a, b ) => b.observationsThisYear - a.observationsThisYear );
-
-        const levelsEarned = badges
-          .filtered( "iconicTaxonName == null AND earned == true" )
-          .sorted( "count", true );
 
         // Get histogram data
         const histogram = observationsThisYear.reduce( ( data: MonthlyCount[], observation: ObservationPOJO ) => {
@@ -204,9 +154,8 @@ const useFetchStats = ( year: number ): StatsState => {
           }
         }
 
-        const highestLevel = levelsEarned[0];
         setState( {
-          level: highestLevel ? badgeToPOJO( highestLevel ) : null,
+          level,
           observationsThisYear,
           topThreeSpeciesBadges,
           randomObservations,
@@ -267,20 +216,7 @@ const useFetchChallengesForYear = ( year: number ): { challengeBadges: YearChall
 
     const fetchChallenges = async () => {
       try {
-        // TODO: refactor into useCallbacks
-        const firstOfYear = () => new Date( year, 0, 1, 0, 0, 0, 0 );
-        const lastOfYear = () => new Date( year, 11, 31, 23, 59, 59 );
-
-        const realm = await Realm.open( realmConfig );
-        const challenges = realm
-          .objects( ChallengeRealm )
-          .filtered(
-            "completedDate >= $0 && completedDate < $1",
-            firstOfYear(),
-            lastOfYear()
-          )
-          .sorted( "availableDate", false );
-        const badges: YearChallengeBadge[] = challenges.map( ( challenge ) => challenge );
+        const badges: YearChallengeBadge[] = await challengesCompletedInYear( year );
         setChallengeCount( badges.length );
         const badgesWithPlaceholders = createPlaceholderBadges( badges );
         setChallengeBadges( badgesWithPlaceholders );

@@ -1,10 +1,7 @@
 import type { PropsWithChildren } from "react";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import Realm from "realm";
 
-import realmConfig from "../../models";
-import LoginRealm from "../../models/LoginRealm";
-import type { INatProfile } from "../../types/domain";
+import { deleteLogin, saveLogin } from "../../localCollection/login";
 import { setupChallenges } from "../../utility/challengeHelpers";
 import { fetchAccessToken } from "../../utility/deviceSettings";
 import { fetchUserProfile } from "../../utility/loginHelpers";
@@ -29,84 +26,32 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
   const [login, setLogin] = useState<string | null>( null );
   const [userProfile, setUserProfile] = useState<UserProfile | null>( null );
 
-  const checkINatAdminStatus = ( profile: INatProfile ) => {
-    if ( profile.roles?.includes( "admin" ) ) {
-      return true;
-    }
-    return false;
-  };
-
-  // profile is null when offline
-  const updateSavedLogin = useCallback( async ( profile: INatProfile | null, token: string ) => {
-    try {
-      const realm = await Realm.open( realmConfig );
-      const savedLogin = realm.objects( LoginRealm );
-
-      if ( profile === null ) {
-        return savedLogin;
-      }
-
-      if ( savedLogin.length === 0 || !savedLogin[0] ) {
-        realm.write( ( ) => {
-          realm.create( LoginRealm, {
-            loginToken: token,
-            username: profile.login,
-            profilePhoto: profile.icon_url,
-            isAdmin: checkINatAdminStatus( profile ),
-          } );
-        } );
-      } else if (
-        savedLogin[0].username !== profile.login
-        || savedLogin[0].profilePhoto !== profile.icon_url
-        || savedLogin[0].loginToken !== token
-        || savedLogin[0].isAdmin !== checkINatAdminStatus( profile )
-      ) {
-        realm.write( ( ) => {
-          savedLogin[0].username = profile.login;
-          savedLogin[0].profilePhoto = profile.icon_url;
-          savedLogin[0].isAdmin = checkINatAdminStatus( profile );
-          savedLogin[0].loginToken = token;
-        } );
-      }
-      return savedLogin;
-    } catch ( e ) {
-      console.log( e, "can't fetch saved login" );
-    }
-  }, [] );
-
-  const deleteSavedLogin = async ( ) => {
-    try {
-      const realm = await Realm.open( realmConfig );
-      const savedLogin = realm.objects( LoginRealm );
-      realm.write( ( ) => {
-        realm.delete( savedLogin );
-      } );
-    } catch ( e ) {
-      console.log( e, "can't delete saved login" );
-    }
-  };
-
   const getLoggedIn = useCallback( ( ) => fetchAccessToken( ).then( async ( token ) => {
     if ( !token ) {
       setupChallenges( false );
-      await deleteSavedLogin( );
+      await deleteLogin( ).catch( ( e ) => console.log( e, "can't delete saved login" ) );
       setLogin( null );
     } else {
       // profile is null when no internet
       const profile = await fetchUserProfile( token );
-      const savedLogin = ( await updateSavedLogin( profile, token ) )!;
+      const savedLogin = await saveLogin( profile, token ).catch( ( e ) => {
+        console.log( e, "can't fetch saved login" );
+        return null;
+      } );
+      // offline with nothing stored: stay logged out until the next update
+      if ( !savedLogin ) { return; }
 
       const profileObj = {
-        login: savedLogin[0].username,
+        login: savedLogin.username,
         // icon_url is higher resolution than icon
-        icon: savedLogin[0].profilePhoto,
-        isAdmin: savedLogin[0].isAdmin,
+        icon: savedLogin.profilePhoto,
+        isAdmin: savedLogin.isAdmin,
       };
       setUserProfile( profileObj );
-      setupChallenges( savedLogin[0].isAdmin );
-      setLogin( savedLogin[0].loginToken );
+      setupChallenges( savedLogin.isAdmin );
+      setLogin( savedLogin.loginToken );
     }
-  } ), [updateSavedLogin] );
+  } ), [] );
 
   useEffect( ( ) => {
     getLoggedIn( );

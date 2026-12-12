@@ -1,6 +1,6 @@
 import Realm from "realm";
 
-import { deleteObservation, observations, saveCommonNames } from "../../../localCollection/observations";
+import { deleteObservation, observations, observationsInYear, saveCommonNames } from "../../../localCollection/observations";
 import realmConfig from "../../../models";
 import BadgeRealm from "../../../models/BadgeRealm";
 import ObservationRealm from "../../../models/ObservationRealm";
@@ -93,5 +93,18 @@ describe( "deleteObservation", () => {
     await deleteObservation( 99 );
 
     expect( await observations() ).toHaveLength( 2 );
+  } );
+} );
+
+describe( "observationsInYear", () => {
+  it( "returns plain observations from Jan 1 up to the last second of the year", async () => {
+    addObservation( 3, "Pinus strobus", new Date( 2023, 11, 31, 23, 59, 58 ) );
+    addObservation( 4, "Betula nigra", new Date( 2025, 0, 1 ) );
+
+    const result = await observationsInYear( 2024 );
+
+    expect( result.map( ( o ) => o.taxon?.id ).sort() ).toEqual( [1, 2] );
+    expect( result[0] ).not.toBeInstanceOf( Realm.Object );
+    expect( ( await observationsInYear( 2023 ) ).map( ( o ) => o.taxon?.id ) ).toEqual( [3] );
   } );
 } );

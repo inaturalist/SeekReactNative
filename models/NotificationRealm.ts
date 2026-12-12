@@ -31,4 +31,19 @@ class NotificationRealm extends Realm.Object<NotificationRealm> {
   };
 }
 
+const notificationToPOJO = ( notification: NotificationRealm ) => ( {
+  title: notification.title,
+  message: notification.message,
+  iconName: notification.iconName,
+  nextScreen: notification.nextScreen,
+  challengeIndex: notification.challengeIndex,
+  index: notification.index,
+  seen: notification.seen,
+  viewed: notification.viewed,
+} );
+
+type NotificationPOJO = ReturnType<typeof notificationToPOJO>;
+
 export default NotificationRealm;
+export type { NotificationPOJO };
+export { notificationToPOJO };

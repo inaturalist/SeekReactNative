@@ -4,13 +4,11 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import Realm from "realm";
 
 import badges from "../../assets/badges";
 import icons from "../../assets/icons";
 import i18n from "../../i18n";
-import BadgeRealm from "../../models/BadgeRealm";
-import realmConfig from "../../models/index";
+import { iconicTaxonBadges } from "../../localCollection/badges";
 import { colors } from "../../styles/global";
 import styles from "../../styles/observations/sectionHeader";
 import { baseTextStyles } from "../../styles/textStyles";
@@ -38,11 +36,8 @@ const SectionHeader = ( { id, dataLength, open, toggleSection }: Props ) => {
   }
 
   const fetchBadgeCount = useCallback( () => {
-    Realm.open( realmConfig ).then( ( realm ) => {
-      const count = realm.objects( BadgeRealm )
-        .filtered( `iconicTaxonId == ${id} AND earned == true` ).length;
-
-      setBadgeCount( count );
+    iconicTaxonBadges( id ).then( ( { badges: taxonBadges } ) => {
+      setBadgeCount( taxonBadges.filter( ( b ) => b.earned ).length );
     } );
   }, [id] );
 

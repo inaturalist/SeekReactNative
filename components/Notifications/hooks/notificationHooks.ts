@@ -1,25 +1,24 @@
-import { useEffect, useState } from "react";
-import Realm from "realm";
+import { useFocusEffect } from "@react-navigation/native";
+import { useCallback, useState } from "react";
 
-import realmConfig from "../../../models";
-import NotificationRealm from "../../../models/NotificationRealm";
+import { notifications as fetchNotifications } from "../../../localCollection/notifications";
+import type { NotificationPOJO } from "../../../models/NotificationRealm";
 
 const useFetchNotifications = ( ) => {
-  const [notifications, setNotifications] = useState<NotificationRealm[]>( [] );
+  const [notifications, setNotifications] = useState<NotificationPOJO[]>( [] );
 
-  useEffect( ( ) => {
-    const fetchNotifications = async ( ) => {
-      try {
-        const realm = await Realm.open( realmConfig );
-        // Kept as live objects, not POJOs: tapping a card marks it seen in Realm and the dot reads item.seen.
-        const notificationList = realm.objects( NotificationRealm ).sorted( "index", true );
-        setNotifications( Array.from( notificationList ) );
-      } catch ( e ) {
-        console.log( e, "couldn't open realm: notifications" );
-      }
+  // refetched on focus so a notification tapped (and marked seen) loses its dot when the user comes back
+  useFocusEffect( useCallback( ( ) => {
+    let isCurrent = true;
+    fetchNotifications( ).then( ( list ) => {
+      if ( isCurrent ) { setNotifications( list ); }
+    } ).catch( ( e ) => {
+      console.log( e, "couldn't open realm: notifications" );
+    } );
+    return ( ) => {
+      isCurrent = false;
     };
-    fetchNotifications( );
-  }, [] );
+  }, [] ) );
 
   return notifications;
 };

@@ -1,11 +1,10 @@
 import React from "react";
-import type { Unmanaged } from "realm";
 import { flushAnimationFrame, render, screen } from "tests/jest-utils";
 
 import NotificationsScreen from "../../../../components/Notifications/Notifications";
-import type NotificationRealm from "../../../../models/NotificationRealm";
+import type { NotificationPOJO } from "../../../../models/NotificationRealm";
 
-const mockNotifications: Unmanaged<NotificationRealm>[] = [
+const mockNotifications: NotificationPOJO[] = [
   {
     challengeIndex: 37,
     iconName: "badge_empty",

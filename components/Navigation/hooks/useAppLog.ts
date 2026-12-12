@@ -1,14 +1,11 @@
 import { useEffect } from "react";
-import Realm from "realm";
 
 import { LogLevels, logToApi } from "../../../api/log";
-import BadgeRealm from "../../../models/BadgeRealm";
-import ChallengeRealm from "../../../models/ChallengeRealm";
-import realmConfig from "../../../models/index";
-import ObservationRealm from "../../../models/ObservationRealm";
+import { earnedBadges } from "../../../localCollection/badges";
+import { challenges } from "../../../localCollection/challenges";
+import { observations } from "../../../localCollection/observations";
 import type { MonthlyLog } from "../../../utility/deviceSettings";
 import { getLastRunMonth, saveLastRunMonth } from "../../../utility/deviceSettings";
-import { taxonIds } from "../../../utility/dictionaries/taxonomyDicts";
 
 const executeInNewMonth = async ( callback: () => void, log: MonthlyLog ) => {
   try {
@@ -32,25 +29,14 @@ function useAppLog() {
   useEffect( ( ) => {
     // For every badge the user has earned, we log the index, and earned date
     const logBadgesAppState = async () => {
-      const realm = await Realm.open( realmConfig );
-      const badges = realm.objects( BadgeRealm );
-
-      const iconicTaxonIds = Object.keys( taxonIds ).map( id => taxonIds[id] );
-      const speciesBadges: { index: unknown; earnedDate: unknown }[] = [];
-      iconicTaxonIds.forEach( ( id ) => {
-        if ( id === null ) { return; }
-        const highestEarned = badges
-          .filtered( `iconicTaxonName != null AND iconicTaxonId == ${id} and earned == true` )
-          .sorted( "index", true );
-        if ( highestEarned.length <= 0 ) { return; }
-        const badge = highestEarned[0];
-        speciesBadges.push( { index: badge.index, earnedDate: badge.earnedDate } );
-      } );
-
-      const levelsEarned = badges.filtered( "iconicTaxonName == null AND earned == true" ).sorted( "count", true );
+      const earned = await earnedBadges( );
+      // earned badges sort first, so an iconic taxon's badge here is earned only when it is its highest earned one
+      const speciesBadges = earned.speciesBadges
+        .filter( ( badge ) => badge.earned )
+        .map( ( { index, earnedDate } ) => ( { index, earnedDate } ) );
       const level = {
-        earnedDate: levelsEarned[0]?.earnedDate,
-        index: levelsEarned[0]?.index,
+        earnedDate: earned.level?.earnedDate,
+        index: earned.level?.index,
       };
 
       const achievementsLogState = {
@@ -70,11 +56,9 @@ function useAppLog() {
   useEffect( ( ) => {
     // For every challenge that has been started, we log the name, started date, percent complete, and completed date
     const logChallengesAppState = async () => {
-      const realm = await Realm.open( realmConfig );
-
       // Challenges that have been started
-      const challenges = realm.objects( ChallengeRealm ).filtered( "startedDate != null" );
-      const challengesLogState = challenges.map( challenge => ( {
+      const started = ( await challenges( ) ).filter( ( challenge ) => challenge.startedDate !== null );
+      const challengesLogState = started.map( challenge => ( {
         name: challenge.name,
         startedDate: challenge.startedDate,
         percentComplete: challenge.percentComplete,
@@ -94,18 +78,11 @@ function useAppLog() {
   useEffect( ( ) => {
     // For every observation the user has, we log the date and the taxonID
     const logChallengesAppState = async () => {
-      const realm = await Realm.open( realmConfig );
-
-      const observations = realm.objects( ObservationRealm );
-      const observationsLogState = observations.map( ( observation ) => {
-        // taxon is optional in the schema
-        const taxon = typeof observation.taxon === "object" ? observation.taxon : null;
-        return {
-          date: observation.date,
-          taxonID: taxon && "id" in taxon ? taxon.id : undefined,
-          iconicTaxonId: taxon && "iconicTaxonId" in taxon ? taxon.iconicTaxonId : undefined,
-        };
-      } );
+      const observationsLogState = ( await observations( ) ).map( ( { date, taxon } ) => ( {
+        date,
+        taxonID: taxon?.id,
+        iconicTaxonId: taxon?.iconicTaxonId,
+      } ) );
 
       await logToApi( {
         level: LogLevels.INFO,

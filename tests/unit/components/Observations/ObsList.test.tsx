@@ -3,6 +3,11 @@ import { flushAnimationFrame, render, screen } from "tests/jest-utils";
 
 import ObsList from "../../../../components/Observations/ObsList";
 
+// the section headers read badge counts from the local collection; no badges earned yet
+jest.mock( "../../../../localCollection/badges", () => ( {
+  iconicTaxonBadges: jest.fn( () => Promise.resolve( { badges: [], speciesCount: 0 } ) ),
+} ) );
+
 const mockObservations = [
   { data: [
     {

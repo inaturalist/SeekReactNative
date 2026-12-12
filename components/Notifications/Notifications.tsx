@@ -4,7 +4,7 @@ import { FlashList } from "@shopify/flash-list";
 import React, { useEffect, useRef } from "react";
 import { View } from "react-native";
 
-import type NotificationRealm from "../../models/NotificationRealm";
+import type { NotificationPOJO } from "../../models/NotificationRealm";
 import { viewStyles } from "../../styles/notifications";
 import { markNotificationsAsViewed } from "../../utility/notificationHelpers";
 import type { DrawerStackScreenProps } from "../Navigation/types";
@@ -17,7 +17,7 @@ import NotificationCard from "./NotificationCard";
 
 const NotificationsScreen = ( ) => {
   const navigation = useNavigation<DrawerStackScreenProps<"Notifications">["navigation"]>( );
-  const scrollView = useRef<FlashListRef<NotificationRealm>>( null );
+  const scrollView = useRef<FlashListRef<NotificationPOJO>>( null );
   const notifications = useFetchNotifications( );
 
   useScrollToTop( scrollView );
@@ -30,7 +30,7 @@ const NotificationsScreen = ( ) => {
     return unsubscribe;
   }, [navigation] );
 
-  const renderItem = ( { item }: { item: NotificationRealm } ) => <NotificationCard item={item} />;
+  const renderItem = ( { item }: { item: NotificationPOJO } ) => <NotificationCard item={item} />;
   const showEmptyList = ( ) => <EmptyState />;
   const renderItemSeparator = ( ) => <View style={viewStyles.divider} />;
   const renderFooter = ( ) => (
@@ -39,7 +39,7 @@ const NotificationsScreen = ( ) => {
       <BottomSpacer />
     </>
   );
-  const extractKey = ( item: NotificationRealm, index: number ) => String( item ) + index;
+  const extractKey = ( item: NotificationPOJO, index: number ) => String( item ) + index;
 
   return (
     <ViewWithHeader testID="notifications-screen-container" header="notifications.header">

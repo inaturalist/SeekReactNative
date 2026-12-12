@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import { Image, TouchableOpacity, View } from "react-native";
 
 import badgeImages from "../../assets/badges";
-import type ChallengeRealm from "../../models/ChallengeRealm";
+import type { ChallengePOJO } from "../../models/ChallengeRealm";
 import { imageStyles, viewStyles } from "../../styles/badges/achievements";
 import { createBadgeSetList } from "../../utility/badgeHelpers";
 import BadgeContainer from "../Achievements/BadgeContainer";
@@ -65,8 +65,8 @@ const SeekYearInReviewChallengeBadges = ( { challengeBadges }: Props ) => {
             isCompletedChallenge ? (
               <ChallengeModal
                 // only completed challenges open this modal, and those are always real
-                // ChallengeRealm records (never placeholders), so the challenge fields are present
-                challenge={selectedChallenge as ChallengeRealm}
+                // stored challenges (never placeholders), so the challenge fields are present
+                challenge={selectedChallenge as ChallengePOJO}
                 closeModal={closeModal}
               />
             ) : null

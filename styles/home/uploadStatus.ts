@@ -23,10 +23,6 @@ const viewStyles = StyleSheet.create( {
     paddingVertical: 19,
     zIndex: 1,
   },
-  closeIcon: {
-    height: 13,
-    width: 13,
-  },
   container: {
     flex: 1,
     justifyContent: "center",
@@ -70,6 +66,10 @@ const textStyles = StyleSheet.create( {
 } );
 
 const imageStyles = StyleSheet.create( {
+  closeIcon: {
+    height: 13,
+    width: 13,
+  },
   checkmark: {
     width: 15.8,
     height: 11,

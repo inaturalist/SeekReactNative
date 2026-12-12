@@ -1,5 +1,6 @@
 import { fetchObservationsHistogram } from "../api/observations";
 import type { ApiHistogramResponse, ApiObservationsHistogramParams } from "../api/types";
+import { withRateLimitRetry } from "./apiRetry";
 
 interface HistogramDataPoint {
   month: number;
@@ -34,7 +35,7 @@ const fetchHistogram = async ( id: number, region?: Region ): Promise<HistogramD
   }
 
   try {
-    const { results } = await fetchObservationsHistogram( params );
+    const { results } = await withRateLimitRetry( ( ) => fetchObservationsHistogram( params ) );
     return createHistogramChartData( results );
   } catch ( _e ) {
     return [];

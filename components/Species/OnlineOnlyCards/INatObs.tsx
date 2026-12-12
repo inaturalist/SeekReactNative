@@ -11,6 +11,7 @@ import logos from "../../../assets/logos";
 import i18n from "../../../i18n";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/species/iNatObs";
 import { baseTextStyles } from "../../../styles/textStyles";
+import { withRateLimitRetry } from "../../../utility/apiRetry";
 import type { MaybeRegion } from "../../../utility/customHooks/useRegion";
 import { localizeNumber } from "../../../utility/helpers";
 import type { DrawerStackScreenProps } from "../../Navigation/types";
@@ -39,7 +40,7 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
         taxon_id: id,
       };
 
-      fetchSpeciesCounts( params ).then( ( { results } ) => {
+      withRateLimitRetry( ( ) => fetchSpeciesCounts( params ) ).then( ( { results } ) => {
         if ( isFocused ) {
           setNearbySpeciesCount( results.length > 0 ? results[0].count : 0 );
         }

@@ -4,10 +4,10 @@ import { Image, ImageBackground, View } from "react-native";
 
 import backgrounds from "../../../assets/backgrounds";
 import logos from "../../../assets/logos";
+import { startChallenge } from "../../../localCollection/challenges";
 import type { ChallengePOJO } from "../../../models/ChallengeRealm";
 import { imageStyles, viewStyles } from "../../../styles/challenges/challengeDetails";
 import { colors } from "../../../styles/global";
-import { startChallenge } from "../../../utility/challengeHelpers";
 import { setChallengeDetailsButtonText } from "../../../utility/textHelpers";
 import ChallengeEarnedModal from "../../Modals/ChallengeEarnedModal";
 import type { DrawerStackScreenProps } from "../../Navigation/types";
@@ -31,8 +31,8 @@ const ChallengeDetailsHeader = ( { challenge, showMission }: Props ) => {
 
   const handlePress = ( ) => {
     if ( !challenge.startedDate ) {
-      startChallenge( challenge.index );
-      showMission( challenge.index );
+      // show the mission once it is started
+      startChallenge( challenge.index ).then( ( ) => showMission( challenge.index ) );
     } else if ( challenge.startedDate && challenge.percentComplete < 100 ) {
       navigation.navigate( "Camera" );
     } else if ( challenge.startedDate && challenge.percentComplete === 100 ) {

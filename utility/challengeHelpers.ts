@@ -150,21 +150,6 @@ const recalculateChallenges = (): Promise<void> => {
   } );
 };
 
-const startChallenge = ( index: number ): void => {
-  Realm.open( realmConfig ).then( ( realm ) => {
-    const challenges = realm.objects( ChallengeRealm ).filtered( `index == ${index}` );
-
-    challenges.forEach( ( challenge ) => {
-      realm.write( () => {
-        challenge.startedDate = new Date();
-        challenge.numbersObserved.splice( 0, challenge.numbersObserved.length, 0, 0, 0, 0, 0 );
-      } );
-    } );
-  } ).catch( ( err ) => {
-    console.log( "[DEBUG] Failed to start challenge: ", err );
-  } );
-};
-
 const setChallengeDetails = ( date: Date ): {
   logo: string;
   secondLogo: string;
@@ -361,9 +346,7 @@ export {
   checkForChallengesCompleted,
   checkNumberOfChallengesCompleted,
   fetchAllObservedTaxaIds,
-  fetchObservationsAfterChallengeStarted,
   fetchUnobservedChallengeTaxaIds,
   recalculateChallenges,
   setupChallenges,
-  startChallenge,
 };

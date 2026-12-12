@@ -8,7 +8,7 @@ import LinearGradient from "react-native-linear-gradient";
 
 import badgeImages from "../../assets/badges";
 import i18n from "../../i18n";
-import type BadgeRealm from "../../models/BadgeRealm";
+import type { BadgePOJO } from "../../models/BadgeRealm";
 import { imageStyles, textStyles, viewStyles } from "../../styles/badges/achievements";
 import { colors } from "../../styles/global";
 import { baseTextStyles } from "../../styles/textStyles";
@@ -17,7 +17,7 @@ import Modal from "../UIComponents/Modals/Modal";
 import StyledText from "../UIComponents/StyledText";
 
 interface Props {
-  level: BadgeRealm | null;
+  level: BadgePOJO | null;
   nextLevelCount: number;
   speciesCount?: number;
 }

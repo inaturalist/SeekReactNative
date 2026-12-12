@@ -95,7 +95,10 @@ small_export_tax.json
 utility/commonNames/*
 
 #realm
-db.realm*
+*.realm
+*.realm.lock
+*.realm.management/
+*.realm.note
 
 # Eslint cache
 .eslintcache

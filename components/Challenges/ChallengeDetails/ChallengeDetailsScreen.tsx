@@ -1,10 +1,8 @@
 import { useIsFocused } from "@react-navigation/native";
 import React, { useCallback, useEffect, useState } from "react";
-import Realm from "realm";
 
-import realmConfig from "../../../models";
+import { challenge as fetchChallengeByIndex } from "../../../localCollection/challenges";
 import type { ChallengePOJO } from "../../../models/ChallengeRealm";
-import ChallengeRealm, { challengeToPOJO } from "../../../models/ChallengeRealm";
 import { useChallenge } from "../../Providers/ChallengeProvider";
 import ScrollNoHeader from "../../UIComponents/Screens/ScrollNoHeader";
 import ChallengeDetailsContainer from "./ChallengeDetailsContainer";
@@ -16,11 +14,10 @@ const ChallengeDetailsScreen = ( ) => {
   const [challenge, setChallenge] = useState<ChallengePOJO | null>( null );
 
   const fetchChallenge = ( index: number | null ) => {
-    Realm.open( realmConfig )
-      .then( ( realm ) => {
-        const fetched = realm.objects( ChallengeRealm ).filtered( `index == ${String( index )}` )[0];
-        setChallenge( fetched ? challengeToPOJO( fetched ) : null );
-      } ).catch( ( err ) => {
+    // no challenge chosen shows nothing
+    ( index === null ? Promise.resolve( null ) : fetchChallengeByIndex( index ) )
+      .then( setChallenge )
+      .catch( ( err ) => {
         console.log( "[DEBUG] Failed to open realm, error: ", err );
       } );
   };

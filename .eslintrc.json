@@ -80,6 +80,20 @@
         ]
       }
     ],
+    "import/no-restricted-paths": [
+      2,
+      {
+        "zones": [
+          {
+            "target": ["./api", "./components", "./constants", "./e2e", "./styles", "./types", "./utility", "./index.js", "./main.tsx"],
+            "from": ["./node_modules/realm", "./models"],
+            // models/index.ts is the Realm config; the model files stay importable for their plain types and toPOJO helpers, so list a new one here
+            "except": ["./BadgeRealm.ts", "./ChallengeRealm.ts", "./CommonNamesRealm.ts", "./LoginRealm.ts", "./NotificationRealm.ts", "./ObservationRealm.ts", "./PhotoRealm.ts", "./ReviewRealm.ts", "./TaxonRealm.ts", "./UploadObservationRealm.ts", "./UploadPhotoRealm.ts", "./UserSettingsRealm.ts"],
+            "message": "Read and write the local collection through localCollection/, the only code that opens Realm."
+          }
+        ]
+      }
+    ],
     "lodash/import-scope": 2,
     "module-resolver/use-alias": 2,
     "no-restricted-syntax": [
@@ -197,6 +211,37 @@
             ]
           }
         ]
+      }
+    },
+    {
+      // Still open Realm directly until their migration ticket moves them to localCollection/; remove a file here once it no longer does
+      "files": [
+        "components/Navigation/hooks/useAppLog.ts",
+        "components/Notifications/hooks/notificationHooks.ts",
+        "components/Observations/SectionHeader.tsx",
+        "components/Providers/UserLoginProvider.tsx",
+        "components/SeekYearInReview/hooks/seekYearInReviewHooks.ts",
+        "components/Settings/CameraSettings.tsx",
+        "components/Settings/SpeciesDetail.tsx",
+        "components/Species/hooks/speciesDetailHooks.ts",
+        "components/UIComponents/Footer.tsx",
+        "utility/badgeHelpers.ts",
+        "utility/challengeHelpers.ts",
+        "utility/commonNamesHelpers.ts",
+        "utility/customHooks.ts",
+        "utility/customHooks/useFetchUserSettings.ts",
+        "utility/customHooks/useSeenTaxa.ts",
+        "utility/dateHelpers.ts",
+        "utility/helpers.ts",
+        "utility/notificationHelpers.ts",
+        "utility/observationHelpers.ts",
+        "utility/photoHelpers.ts",
+        "utility/reviewHelpers.ts",
+        "utility/settingsHelpers.ts",
+        "utility/uploadHelpers.ts"
+      ],
+      "rules": {
+        "import/no-restricted-paths": "off"
       }
     },
     {

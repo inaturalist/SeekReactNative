@@ -1,19 +1,13 @@
 import { addMonths, isEqual } from "date-fns";
 import { useEffect, useState } from "react";
-import Realm from "realm";
 
-import realmConfig from "../../../models";
-import BadgeRealm from "../../../models/BadgeRealm";
+import type { EarnedBadges } from "../../../localCollection/badges";
+import { earnedBadges } from "../../../localCollection/badges";
+import { challenges } from "../../../localCollection/challenges";
 import type { ChallengePOJO } from "../../../models/ChallengeRealm";
-import ChallengeRealm, { challengeToPOJO } from "../../../models/ChallengeRealm";
-import { taxonIds } from "../../../utility/dictionaries/taxonomyDicts";
 
-interface AchievementState {
-  speciesBadges: BadgeRealm[];
-  level: BadgeRealm | null;
-  nextLevelCount: number;
-  badgesEarned: number | null;
-}
+// badgesEarned is null until loaded
+type AchievementState = Omit<EarnedBadges, "badgesEarned"> & { badgesEarned: number | null };
 
 const useFetchAchievements = ( ): AchievementState => {
   const [state, setState] = useState<AchievementState>( {
@@ -26,31 +20,7 @@ const useFetchAchievements = ( ): AchievementState => {
   useEffect( ( ) => {
     const fetchAchievements = async ( ) => {
       try {
-        const realm = await Realm.open( realmConfig );
-        const badges = realm.objects( BadgeRealm );
-        const badgesEarned = badges.filtered( "iconicTaxonName != null AND earned == true" ).length;
-        const iconicTaxonIds = Object.keys( taxonIds ).map( id => taxonIds[id] );
-
-        const speciesBadges: BadgeRealm[] = [];
-
-        iconicTaxonIds.forEach( ( id ) => {
-          if ( id === null ) { return; }
-          const highestEarned = badges
-            .filtered( `iconicTaxonName != null AND iconicTaxonId == ${id}` )
-            .sorted( "index", true )
-            .sorted( "earned", true );
-          speciesBadges.push( highestEarned[0] );
-        } );
-
-        const levelsEarned = badges.filtered( "iconicTaxonName == null AND earned == true" ).sorted( "count", true );
-        const nextLevel = badges.filtered( "iconicTaxonName == null AND earned == false" ).sorted( "index" );
-
-        setState( {
-          speciesBadges,
-          level: levelsEarned[0],
-          nextLevelCount: nextLevel[0] ? nextLevel[0].count : 0,
-          badgesEarned,
-        } );
+        setState( await earnedBadges( ) );
       } catch ( e ) {
         console.log( e, "couldn't open realm: achievements" );
       }
@@ -114,9 +84,7 @@ const useFetchChallenges = ( ): ChallengeBadge[] => {
 
     const fetchChallenges = async ( ) => {
       try {
-        const realm = await Realm.open( realmConfig );
-        const challenges = realm.objects( ChallengeRealm ).sorted( "availableDate", false );
-        const badges: ChallengeBadge[] = challenges.map( challengeToPOJO );
+        const badges: ChallengeBadge[] = await challenges( );
         const badgesWithPlaceholders = createPlaceholderBadges( badges );
         setChallengeBadges( badgesWithPlaceholders );
       } catch ( e ) {

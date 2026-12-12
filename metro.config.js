@@ -19,7 +19,7 @@ const config = {
   resolver: {
     sourceExts:
       process.env.MOCK_MODE === "e2e"
-        ? ["e2e-mock.js", ...sourceExts]
+        ? ["e2e-mock.ts", ...sourceExts]
         : sourceExts,
     assetExts: [
       "tflite",

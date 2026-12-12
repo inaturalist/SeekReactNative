@@ -19,7 +19,7 @@ jobs:
       uses: actions/checkout@v6
 
     - name: Setup repo
-      run: cp config.example.js config.js
+      run: cp config.example.ts config.ts
       shell: bash
 
     - name: Install Node.js, NPM and Yarn

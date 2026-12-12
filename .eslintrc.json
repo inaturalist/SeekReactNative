@@ -68,6 +68,13 @@
     "import/no-extraneous-dependencies": [2, {}],
     "lodash/import-scope": 2,
     "module-resolver/use-alias": 2,
+    "no-restricted-syntax": [
+      2,
+      {
+        "selector": "TSAsExpression > TSAsExpression[typeAnnotation.type='TSUnknownKeyword']",
+        "message": "`as unknown as` turns off type checking. Build a typed value or adapter that fits the target type instead."
+      }
+    ],
     "no-shadow": "off",
     "prettier/prettier": 0,
     "quotes": [2, "double"],
@@ -104,9 +111,7 @@
   },
   "overrides": [
     {
-      "files": ["*.ts", "*.tsx"],
-      // mocks are outside tsconfig, so they cannot be linted with type information
-      "excludedFiles": ["**/__mocks__/**"],
+      "files": ["*.ts", "*.tsx", "*.mts"],
       "parserOptions": { "projectService": true },
       "rules": {
         "@typescript-eslint/switch-exhaustiveness-check": [
@@ -119,15 +124,10 @@
       }
     },
     {
-      "files": ["*.js", "*.jsx"],
+      // Metro loads its config with require(); the file stays CommonJS
+      "files": ["metro.config.js"],
       "rules": {
-        "@typescript-eslint/consistent-type-definitions": "off",
-        "@typescript-eslint/consistent-type-imports": "off",
-        "@typescript-eslint/no-require-imports": "off",
-        "@typescript-eslint/no-unsafe-function-type": "off",
-        "@typescript-eslint/no-wrapper-object-types": "off",
-        "@stylistic/member-delimiter-style": "off",
-        "import/consistent-type-specifier-style": "off"
+        "@typescript-eslint/no-require-imports": "off"
       }
     },
     {
@@ -139,6 +139,17 @@
     {
       "files": ["tests/**/*", "__mocks__/**/*", "e2e/**/*"],
       "env": { "jest": true }
+    },
+    {
+      // jest.fn() passes `any` into mock callbacks, which noImplicitAny misses
+      "files": ["tests/**/*.ts", "tests/**/*.tsx", "__mocks__/**/*.ts", "__mocks__/**/*.tsx"],
+      "rules": {
+        "@typescript-eslint/no-unsafe-argument": 2,
+        "@typescript-eslint/no-unsafe-assignment": 2,
+        "@typescript-eslint/no-unsafe-call": 2,
+        "@typescript-eslint/no-unsafe-member-access": 2,
+        "@typescript-eslint/no-unsafe-return": 2
+      }
     },
     {
       "files": ["tests/**/*"],

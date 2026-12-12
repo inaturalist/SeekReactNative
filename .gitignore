@@ -83,6 +83,7 @@ yarn-error.log
 
 # config
 config.js
+config.ts
 taxonomy_data.csv
 # e.g. taxonomy.csv
 **/assets/**/*.csv

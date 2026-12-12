@@ -1,4 +1,4 @@
-// A switch that misses a case on purpose. tests/unit/utility/exhaustiveSwitch.test.js
+// A switch that misses a case on purpose. tests/unit/utility/exhaustiveSwitch.test.ts
 // lints this file without inline disables and expects the exhaustiveness error.
 // The eslint-disable below keeps `npm run check` green; that test ignores it.
 import assertNever from "../../../../utility/assertNever";

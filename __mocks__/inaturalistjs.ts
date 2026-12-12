@@ -10,7 +10,7 @@ const inatjs = {
     dismiss: jest.fn( () => Promise.resolve( {} ) ),
   },
   observations: {
-    search: jest.fn( () => Promise.resolve( {
+    search: jest.fn( ( _params?: { year?: number } ) => Promise.resolve( {
       total_results: 42,
       results: [],
     } ) ),

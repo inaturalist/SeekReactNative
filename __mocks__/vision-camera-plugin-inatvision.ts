@@ -1,3 +1,5 @@
+import type * as InatVision from "vision-camera-plugin-inatvision";
+
 export const getPredictionsForImage = jest.fn( () => Promise.resolve( {
   predictions: [],
   commonAncestor: undefined,
@@ -5,7 +7,7 @@ export const getPredictionsForImage = jest.fn( () => Promise.resolve( {
 export const getPredictionsForLocation = jest.fn( () => Promise.resolve( { predictions: [] } ) );
 export const removeLogListener = jest.fn( );
 export const resetStoredResults = jest.fn( );
-export const getCellLocation = jest.fn( location => ( {
+export const getCellLocation = jest.fn( ( location: Parameters<typeof InatVision.getCellLocation>[0] ) => ( {
   ...location,
   elevation: 12,
 } ) );

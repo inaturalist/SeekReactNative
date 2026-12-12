@@ -14,7 +14,7 @@ const LanguageContext = React.createContext<
 const LanguageProvider = ( { children }: React.PropsWithChildren ) => {
   const [preferredLanguage, setLanguage] = React.useState<string | null>( null );
 
-  const getLanguagePreference = async ( ) => setLanguage( await getLanguage( ) );
+  const getLanguagePreference = ( ) => getLanguage( ).then( setLanguage );
   const toggleLanguagePreference = ( ) => getLanguagePreference( );
 
   const handleAppStateChange = React.useCallback( () => {

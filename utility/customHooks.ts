@@ -99,6 +99,12 @@ const useLocationPermission = (): boolean | null => {
 
 const useTruncatedUserCoords = ( granted: boolean | null ): TruncatedCoords | null => {
   const [coords, setCoords] = useState<TruncatedCoords | null>( null );
+  const locationDenied = Platform.OS === "android" && !granted;
+
+  // reset while rendering when Android location permission is missing
+  if ( locationDenied && coords ) {
+    setCoords( null );
+  }
 
   useEffect( ( ) => {
     let isCurrent = true;
@@ -118,18 +124,15 @@ const useTruncatedUserCoords = ( granted: boolean | null ): TruncatedCoords | nu
       }
     };
 
-    if ( Platform.OS === "android" && !granted ) {
-      if ( coords && isCurrent ) {
-        setCoords( null );
-      }
-    } else {
+    // granted stays a dependency so coords are fetched again when the permission changes
+    if ( !locationDenied ) {
       fetchCoords( );
     }
 
     return ( ) => {
       isCurrent = false;
     };
-  }, [granted, coords] );
+  }, [granted, locationDenied, coords] );
 
   return coords;
 };

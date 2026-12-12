@@ -26,6 +26,7 @@ const BadgeToast = ( { badge }: Props ) => {
 
   return (
     <TouchableOpacity
+      accessibilityRole="button"
       onPress={() => navigation.navigate( "Achievements" )}
       style={viewStyles.row}
     >

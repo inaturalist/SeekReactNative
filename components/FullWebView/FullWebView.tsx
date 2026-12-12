@@ -9,6 +9,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 
 import icons from "../../assets/icons";
+import i18n from "../../i18n";
 import { textStyles, viewStyles } from "../../styles/fullWebView/fullWebView";
 import { baseTextStyles } from "../../styles/textStyles";
 import { fetchAccessToken, removeAccessToken } from "../../utility/loginHelpers";
@@ -102,7 +103,12 @@ const FullWebView = ( { navigation, headerText, uri, loggedIn }: Props ) => {
     <SafeAreaView style={viewStyles.container} edges={["top"]}>
       <View style={viewStyles.header}>
         <StyledText style={[baseTextStyles.button, textStyles.text]}>{headerText}</StyledText>
-        <TouchableOpacity onPress={navBack} style={viewStyles.back}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={i18n.t( "accessibility.close" )}
+          onPress={navBack}
+          style={viewStyles.back}
+        >
           <Image source={icons.closeWhite} />
         </TouchableOpacity>
       </View>

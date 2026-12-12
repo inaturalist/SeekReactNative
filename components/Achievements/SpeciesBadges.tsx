@@ -51,6 +51,7 @@ const SpeciesBadges = ( { speciesBadges }: Props ) => {
     }
     return (
       <TouchableOpacity
+        accessibilityRole="button"
         onPress={() => fetchBadgesByIconicId( item.iconicTaxonId )}
       >
         <Image

@@ -41,6 +41,7 @@ Seek is an open source React Native application, so if you're familiar with Reac
 1. Fork the repo.
 1. Make an issue-specific branch in your repo starting with the issue number, so something like `1234-animation-timing` if the work concerns the timing of an animation. This helps us know what issue a pull request is supposed to fix.
 1. Work on the issue in your branch.
+1. Commit as usual. A pre-commit hook runs `eslint --fix` on your staged files, so formatting is fixed for you; anything it can't fix blocks the commit with the lint message. ESLint is our only formatter, so don't run Prettier.
 1. Make a pull request. We'll try and review it within a week or two.
 
 We can't guarantee that we'll merge all code, and how quickly we can review PRs depends on what other things we're working on. Thanks for your patience and understanding.

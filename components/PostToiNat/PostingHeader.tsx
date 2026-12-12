@@ -45,6 +45,7 @@ const PostingHeader = ( {
         />
       </Modal>
       <TouchableOpacity
+        accessibilityRole="button"
         onPress={openModal}
         style={styles.card}
       >

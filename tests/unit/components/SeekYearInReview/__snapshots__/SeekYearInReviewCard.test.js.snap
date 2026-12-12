@@ -71,6 +71,7 @@ exports[`SeekYearInReviewCard should render in December with observations 1`] = 
     }
   />
   <View
+    accessibilityRole="button"
     accessibilityState={
       {
         "busy": undefined,
@@ -220,6 +221,7 @@ exports[`SeekYearInReviewCard should render in January with observations 1`] = `
     }
   />
   <View
+    accessibilityRole="button"
     accessibilityState={
       {
         "busy": undefined,

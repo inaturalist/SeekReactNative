@@ -27,11 +27,14 @@ const ChallengeDetailsScreen = ( ) => {
 
   const setupScreen = useCallback( ( ) => fetchChallenge( challengeIndex ), [challengeIndex] );
 
+  // reset while rendering, necessary for race condition on iOS
+  if ( !isFocused && challenge !== null ) {
+    setChallenge( null );
+  }
+
   useEffect( ( ) => {
     if ( isFocused ) { // need this for screens where challenge index must change
       setupScreen( );
-    } else {
-      setChallenge( null ); // reset necessary for race condition on iOS
     }
   }, [setupScreen, isFocused] );
 

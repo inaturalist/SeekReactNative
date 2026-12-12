@@ -40,6 +40,7 @@ const DatePicker = ( { dateToDisplay, handleDatePicked }: Props ) => {
         toggleDateTimePicker={closeModal}
       />
       <TouchableOpacity
+        accessibilityRole="button"
         onPress={openModal}
         style={styles.thinCard}
       >

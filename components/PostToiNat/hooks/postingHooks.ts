@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { autocompleteTaxa } from "../../../api/taxa";
 import i18n from "../../../i18n";
@@ -49,11 +49,11 @@ const useSearchSpecies = ( speciesName: string | null ) => {
 
 const useFetchUserLocation = ( ) => {
   const [userCoords, setUserCoords] = useState<Coords | null>( null );
-  const [fetching, setFetching] = useState( false );
+  const fetchStarted = useRef( false );
 
   useEffect( ( ) => {
-    if ( !userCoords && !fetching ) {
-      setFetching( true );
+    if ( !userCoords && !fetchStarted.current ) {
+      fetchStarted.current = true;
       fetchUserLocation( true ).then( ( coords ) => {
         setUserCoords( coords );
       } ).catch( ( err ) => {
@@ -64,7 +64,7 @@ const useFetchUserLocation = ( ) => {
         }
       } );
     }
-  }, [userCoords, fetching] );
+  }, [userCoords] );
 
   return userCoords;
 };

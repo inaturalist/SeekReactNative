@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Realm from "realm";
 
 import realmConfig from "../../../models";
@@ -131,18 +131,10 @@ const useFetchChallenges = ( ): ChallengeListItem[] => {
 };
 
 const useFetchMissions = ( challenge: ChallengePOJO ): Mission[] => {
-  const [missions, setMissions] = useState<Mission[]>( [] );
-
-  useEffect( ( ) => {
-    const newMissions = challenge.missions.map( ( mission, i ) => ( {
-      mission,
-      observations: challenge.numbersObserved[i],
-    } ) );
-
-    setMissions( newMissions );
-  }, [challenge] );
-
-  return missions;
+  return useMemo( ( ) => challenge.missions.map( ( mission, i ) => ( {
+    mission,
+    observations: challenge.numbersObserved[i],
+  } ) ), [challenge] );
 };
 
 const fetchMatchingAncestors = ( seenTaxa: ObservationRealm[], taxaForMission: number[] ): ObservationRealm[] => {

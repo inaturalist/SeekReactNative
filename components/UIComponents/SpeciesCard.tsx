@@ -34,6 +34,7 @@ const SpeciesCard = ( {
 
   return (
     <TouchableOpacity
+      accessibilityRole="button"
       onPress={handlePress}
       style={[
         !handlePress ? viewStyles.notTouchable : viewStyles.touchableArea,

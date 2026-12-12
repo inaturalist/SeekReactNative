@@ -19,6 +19,7 @@ interface Props {
 const SpeciesError = ( { seenTaxa, checkForInternet }: Props ) => (
   <View style={viewStyles.background}>
     <TouchableOpacity
+      accessibilityRole="button"
       onPress={checkForInternet}
       style={[viewStyles.errorContainer, viewStyles.center, viewStyles.row]}
     >

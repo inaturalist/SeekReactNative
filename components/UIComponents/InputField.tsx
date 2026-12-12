@@ -32,6 +32,7 @@ const InputField = ( {
     <TextInput
       // don't use accessibility label here because screen reader
       // should read the text value (editable content) instead
+      accessible
       autoCapitalize="none"
       autoCorrect={false}
       // spellCheck off is required for iOS 15

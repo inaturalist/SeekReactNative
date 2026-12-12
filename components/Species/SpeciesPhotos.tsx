@@ -32,6 +32,11 @@ const SpeciesPhotos = ( { loading, photos, id }: Props ) => {
   const seenTaxa = useSeenTaxa( id );
   const userPhoto = useUserPhoto( seenTaxa );
   const [photoList, setPhotoList] = useState<React.JSX.Element[]>( [] );
+  // starts empty so the first render builds the list
+  const [prevInputs, setPrevInputs] = useState<{ photos: Photo[] | null; userPhoto: typeof userPhoto | null }>( {
+    photos: null,
+    userPhoto: null,
+  } );
   const [error, setError] = useState( false );
 
   const renderPhoto = ( photo: Photo ) => {
@@ -44,6 +49,7 @@ const SpeciesPhotos = ( { loading, photos, id }: Props ) => {
       <View key={`image${photo.medium_url}`}>
         <Image source={{ uri: photo.medium_url }} style={imageStyles.image} />
         <TouchableOpacity
+          accessibilityRole="button"
           onPress={showLicense}
           style={viewStyles.ccButton}
         >
@@ -57,12 +63,7 @@ const SpeciesPhotos = ( { loading, photos, id }: Props ) => {
     );
   };
 
-  useEffect( ( ) => {
-    // show user photo instead of loading wheel when internet down
-    if ( photos.length === 0 && !userPhoto ) {
-      return;
-    }
-
+  const buildPhotoList = ( ) => {
     const list = [];
 
     if ( userPhoto ) {
@@ -79,8 +80,17 @@ const SpeciesPhotos = ( { loading, photos, id }: Props ) => {
       }
     } );
 
-    setPhotoList( list );
-  }, [photos, userPhoto] );
+    return list;
+  };
+
+  // rebuild while rendering when the inputs change; with no photos at all the previous list is kept,
+  // so the user photo shows instead of the loading wheel when internet is down
+  if ( prevInputs.photos !== photos || prevInputs.userPhoto !== userPhoto ) {
+    setPrevInputs( { photos, userPhoto } );
+    if ( photos.length > 0 || userPhoto ) {
+      setPhotoList( buildPhotoList( ) );
+    }
+  }
 
   useEffect( ( ) => {
     const errorState = setTimeout( ( ) => setError( true ), 1500 );

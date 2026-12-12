@@ -19,6 +19,7 @@ const Button = ( { index }: Props ) => {
 
   return (
     <TouchableOpacity
+      accessibilityRole="button"
       onPress={navToHome}
       style={[viewStyles.buttonContainer, viewStyles.center]}
     >

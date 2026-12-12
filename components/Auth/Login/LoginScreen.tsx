@@ -124,6 +124,7 @@ const LoginScreen = ( ) => {
         type="password"
       />
       <TouchableOpacity
+        accessibilityRole="button"
         onPress={navToForgotPassword}
         style={styles.rightTextContainer}
       >

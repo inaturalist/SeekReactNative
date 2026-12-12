@@ -44,11 +44,11 @@ const HorizontalScroll = ( { photoList }: Props ) => {
   const scrollRight = () => scroll( nextIndex );
   const scrollLeft = () => scroll( prevIndex );
 
-  const onViewRef = useRef( ( { changed }: { changed: ViewToken<React.JSX.Element>[]} ) => {
+  const onViewableItemsChanged = useCallback( ( { changed }: { changed: ViewToken<React.JSX.Element>[]} ) => {
     const { index } = changed[0];
     if ( !index ) { return; }
     setScrollIndex( index );
-  } );
+  }, [] );
 
   const renderPhoto = useCallback( ( { item }: { item: React.JSX.Element } ) => item, [] );
 
@@ -65,7 +65,7 @@ const HorizontalScroll = ( { photoList }: Props ) => {
         testID="horizontal-scroll"
         ref={flashList}
         bounces={false}
-        onViewableItemsChanged={onViewRef.current}
+        onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         contentContainerStyle={contentContainerStyle}
         data={photoList}

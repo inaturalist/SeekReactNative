@@ -7,6 +7,7 @@ import i18n from "../../../i18n";
 import { colors } from "../../../styles/global";
 import { viewStyles } from "../../../styles/home/speciesNearby";
 import { baseTextStyles } from "../../../styles/textStyles";
+import assertNever from "../../../utility/assertNever";
 import { useLocationPermission } from "../../../utility/customHooks";
 import { taxonIds } from "../../../utility/dictionaries/taxonomyDicts";
 import EnvConfig from "../../../utility/envConfig";
@@ -67,7 +68,7 @@ function reducer( state: State, action: Action ) {
       case ACTION_TYPE.SET_FETCHING:
         return { ...state, fetching: true };
       default:
-        throw new Error( );
+        return assertNever( action );
     }
 }
 

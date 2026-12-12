@@ -26,7 +26,9 @@ const Flash = ( {
       testID = "flash-button-label-flash";
       accessibilityHint = i18n.t( "accessibility.disable_flash" );
       break;
-    default: // default to off if no flash
+    case "off":
+    case "auto":
+    case undefined: // auto has no icon of its own, so it shows as off, like no flash mode
       source = icons.flash_off;
       testID = "flash-button-label-flash-off";
       accessibilityHint = i18n.t( "accessibility.enable_flash" );

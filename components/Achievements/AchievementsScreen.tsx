@@ -32,6 +32,7 @@ const AchievementsScreen = ( ) => {
 
   const renderStats = ( disabled: boolean, headerText: string, text: number | null ) => (
     <TouchableOpacity
+      accessibilityRole="button"
       onPress={navToObservations}
       style={viewStyles.secondHeaderText}
       disabled={disabled}

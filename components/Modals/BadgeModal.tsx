@@ -36,13 +36,14 @@ interface Props {
 // iconic taxon badges always set earnedIconName; a null name gets no image, as indexing with null did
 const earnedImage = ( name: string | null ) => ( name ? badgeImages[name] : undefined );
 
+const viewabilityConfig = {
+  waitForInteraction: true,
+  viewAreaCoveragePercentThreshold: 95,
+};
+
 const BadgeModal = ( { badges, iconicSpeciesCount, closeModal }: Props ) => {
   const flatList = useRef<FlatList>( null );
   const [scrollIndex, setScrollIndex] = useState( 0 );
-  const viewConfigRef = useRef( {
-    waitForInteraction: true,
-    viewAreaCoveragePercentThreshold: 95,
-  } );
 
   const scroll = ( index: number ) => {
     setScrollIndex( index );
@@ -75,13 +76,13 @@ const BadgeModal = ( { badges, iconicSpeciesCount, closeModal }: Props ) => {
   const scrollRight = ( ) => scroll( nextIndex );
   const scrollLeft = ( ) => scroll( prevIndex );
 
-  const onViewRef = useRef( ( { changed }: { changed: ViewToken[] } ) => {
+  const onViewableItemsChanged = useCallback( ( { changed }: { changed: ViewToken[] } ) => {
     const { index } = changed[0];
     if ( index === null || index === undefined ) {
       return;
     }
     setScrollIndex( index );
-  } );
+  }, [] );
 
   const renderLeftArrow = ( ) => (
     <TouchableOpacity
@@ -107,6 +108,8 @@ const BadgeModal = ( { badges, iconicSpeciesCount, closeModal }: Props ) => {
 
   const renderBulletsAndSmallImages = ( ) => [0, 1, 2].map( ( item, index ) => (
     <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel={i18n.t( badges[item].intlName )}
       key={item}
       onPress={() => scroll( index )}
     >
@@ -163,8 +166,8 @@ const BadgeModal = ( { badges, iconicSpeciesCount, closeModal }: Props ) => {
       />
       <FlatList
         ref={flatList}
-        viewabilityConfig={viewConfigRef.current}
-        onViewableItemsChanged={onViewRef.current}
+        viewabilityConfig={viewabilityConfig}
+        onViewableItemsChanged={onViewableItemsChanged}
         data={badges}
         keyExtractor={extractKey}
         horizontal

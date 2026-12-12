@@ -50,6 +50,7 @@ const SectionHeader = ( { id, dataLength, open, toggleSection }: Props ) => {
 
   return (
     <TouchableOpacity
+      accessibilityRole="button"
       onPress={() => toggleSection( id )}
       style={[styles.header, styles.row]}
     >

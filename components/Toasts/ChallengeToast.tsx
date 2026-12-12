@@ -32,6 +32,7 @@ const ChallengeToast = ( { challenge }: Props ) => {
 
   return (
     <TouchableOpacity
+      accessibilityRole="button"
       onPress={navToChallenge}
       style={viewStyles.row}
     >

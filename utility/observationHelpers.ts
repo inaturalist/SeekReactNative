@@ -3,16 +3,15 @@ import * as createUUID from "uuid";
 
 import realmConfig from "../models/index";
 import type { ObservationPOJO } from "../models/ObservationRealm";
-import ObservationRealm, { observationToPOJO } from "../models/ObservationRealm";
+import ObservationRealm from "../models/ObservationRealm";
 import PhotoRealm from "../models/PhotoRealm";
 import TaxonRealm from "../models/TaxonRealm";
 import type { ObservationImage } from "../types/domain";
-import { checkNumberOfBadgesEarned, deleteBadges } from "./badgeHelpers";
-import { checkNumberOfChallengesCompleted, recalculateChallenges } from "./challengeHelpers";
+import { checkNumberOfBadgesEarned } from "./badgeHelpers";
+import { checkNumberOfChallengesCompleted } from "./challengeHelpers";
 import { setISOTime } from "./dateHelpers";
-import { dirPictures } from "./dirStorage";
 import { createNotification } from "./notificationHelpers";
-import { createBackupUri, deleteFile } from "./photoHelpers";
+import { createBackupUri } from "./photoHelpers";
 
 const checkForPowerUsers = ( length: number, newLength: number ) => {
   if ( length < newLength ) {
@@ -77,36 +76,6 @@ const addToCollection = async ( observation: {
   } );
 };
 
-const removeFromCollection = ( id: number ): Promise<void> => {
-  return Realm.open( realmConfig ).then( ( realm ) => {
-    realm.write( ( ) => {
-      const obsToDelete = realm.objects( ObservationRealm ).filtered( `taxon.id == ${id}` );
-      const taxonToDelete = obsToDelete[0]?.taxon;
-      const photoObjToDelete = taxonToDelete?.defaultPhoto;
-      // previously threw here and aborted the write; returning also leaves realm untouched
-      if ( !taxonToDelete || !photoObjToDelete ) {
-        return;
-      }
-
-      const { backupUri } = photoObjToDelete;
-
-      if ( backupUri !== null ) { // for simulators and pre-backup observations
-        const uri = backupUri.split( "Pictures/" ); // should work for both iOS and Android
-        const backupFilepath = `${dirPictures}/${uri[1]}`;
-        deleteFile( backupFilepath );
-      }
-
-      realm.delete( photoObjToDelete );
-      realm.delete( obsToDelete );
-      realm.delete( taxonToDelete );
-      deleteBadges();
-      recalculateChallenges();
-    } );
-  } ).catch( ( e ) => {
-    console.log( e, "error removing from collection" );
-  } );
-};
-
 const sortNewestToOldest = ( observations: { data: unknown[] }[] ) => {
   observations.sort( ( a, b ) => {
     if ( a.data.length > b.data.length ) {
@@ -116,8 +85,9 @@ const sortNewestToOldest = ( observations: { data: unknown[] }[] ) => {
   } );
 };
 
+// species arrive newest first, as the local collection returns them
 const createSectionList = (
-  species: Realm.Results<ObservationRealm>,
+  species: ObservationPOJO[],
   hideSections: boolean
 ): { id: number; data: ObservationPOJO[] }[] => {
   const obs: { id: number; data: ObservationPOJO[] }[] = [];
@@ -125,7 +95,7 @@ const createSectionList = (
   const taxaList = [47126, 20978, 47170, 47178, 26036, 47119, 3, 47158, 47115, 40151];
 
   taxaList.forEach( ( id ) => {
-    const data = species.filtered( `taxon.iconicTaxonId == ${id}` ).sorted( "date", true ).map( observationToPOJO );
+    const data = species.filter( ( { taxon } ) => taxon?.iconicTaxonId === id );
 
     if ( hideSections ) {
       if ( data.length > 0 ) {
@@ -138,10 +108,7 @@ const createSectionList = (
 
   sortNewestToOldest( obs );
 
-  const otherData = species
-    .filtered( "taxon.iconicTaxonId == 1 OR taxon.iconicTaxonId == 47686 OR taxon.iconicTaxonId == 48222" )
-    .sorted( "date", true )
-    .map( observationToPOJO );
+  const otherData = species.filter( ( { taxon } ) => [1, 47686, 48222].includes( taxon?.iconicTaxonId ?? 0 ) );
   // added protozoans here because they weren't saving with iconicTaxonId == 1 on iOS
 
   if ( hideSections ) {
@@ -164,5 +131,4 @@ export {
   addToCollection,
   createSectionList,
   hasLocation,
-  removeFromCollection,
 };

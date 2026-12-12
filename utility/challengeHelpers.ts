@@ -123,8 +123,8 @@ const calculateTaxaSeenPerMission = ( types: string[], seenTaxa: ObservationReal
   return count;
 };
 
-const recalculateChallenges = (): void => {
-  Realm.open( realmConfig ).then( ( realm ) => {
+const recalculateChallenges = (): Promise<void> => {
+  return Realm.open( realmConfig ).then( ( realm ) => {
     const incompleteChallenges = fetchIncompleteChallenges( realm );
 
     incompleteChallenges.forEach( ( challenge ) => {

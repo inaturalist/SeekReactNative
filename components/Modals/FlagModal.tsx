@@ -2,11 +2,11 @@ import * as React from "react";
 import { View } from "react-native";
 
 import i18n from "../../i18n";
+import { deleteObservation } from "../../localCollection/observations";
 import { colors } from "../../styles/global";
 import { textStyles, viewStyles } from "../../styles/modals/flagModal";
 import { baseTextStyles } from "../../styles/textStyles";
 import type { MatchTaxon } from "../../types/domain";
-import { removeFromCollection } from "../../utility/observationHelpers";
 import { useObservation } from "../Providers/ObservationProvider";
 import Button from "../UIComponents/Buttons/Button";
 import ModalWithGradient from "../UIComponents/Modals/ModalWithGradient";
@@ -37,7 +37,7 @@ const FlagModal = ( {
 
   const handlePress = () => {
     if ( !seenDate && taxaId !== undefined ) {
-      removeFromCollection( taxaId );
+      deleteObservation( taxaId );
     }
     closeModal( true );
   };

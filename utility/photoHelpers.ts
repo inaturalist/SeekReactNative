@@ -193,8 +193,8 @@ const moveFileAndUpdateRealm = async ( timestamp: string, photo: PhotoRealm, rea
   }
 };
 
-const deleteFile = ( filepath: string ): void => {
-  unlink( filepath ).then( () => {
+const deleteFile = ( filepath: string ): Promise<void> => {
+  return unlink( filepath ).then( () => {
     console.log( "unused backup filepath deleted: ", filepath );
   } ).catch( ( err ) => {
     console.log( err.message );

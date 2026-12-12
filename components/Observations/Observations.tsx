@@ -2,17 +2,16 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import React, { useCallback, useEffect, useState } from "react";
 import { BackHandler, View } from "react-native";
 import Modal from "react-native-modal";
-import Realm from "realm";
 
-import realmConfig from "../../models";
-import ObservationRealm from "../../models/ObservationRealm";
+import * as localCollection from "../../localCollection/observations";
+import type { ObservationPOJO } from "../../models/ObservationRealm";
 import type { TaxonPOJO } from "../../models/TaxonRealm";
 import { colors } from "../../styles/global";
 import styles from "../../styles/observations/observations";
 import { getTaxonCommonName } from "../../utility/commonNamesHelpers";
 import { getRoute, StoredRoutes } from "../../utility/deviceSettings";
 import { resetRouter } from "../../utility/navigationHelpers";
-import { createSectionList, removeFromCollection } from "../../utility/observationHelpers";
+import { createSectionList } from "../../utility/observationHelpers";
 import DeleteModal from "../Modals/DeleteModal";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import LoadingWheel from "../UIComponents/LoadingWheel";
@@ -61,55 +60,33 @@ const Observations = ( ) => {
 
   const closeModal = ( ) => setModal( false );
 
-  const setupObsList = ( species: Realm.Results<ObservationRealm>, hideSections: boolean = false ) => {
+  const setupObsList = ( species: ObservationPOJO[], hideSections: boolean = false ) => {
     const obs = createSectionList( species, hideSections );
     setObservations( obs );
     setLoading( false );
   };
 
-  const fetchCommonNames = ( realm: Realm, species: Realm.Results<ObservationRealm> ) => {
-    const commonNames: Promise<void>[] = [];
-
-    species.forEach( ( { taxon } ) => {
-      if ( !taxon ) {
-        return;
-      }
-      const { id } = taxon;
-      commonNames.push(
-        getTaxonCommonName( id ).then( ( taxonName ) => {
-          realm.write( ( ) => {
-            taxon.preferredCommonName = taxonName;
-          } );
-        } )
-      );
-    } );
-
-    // wait until all commonNames are fetched before setting up obsList
-    Promise.all( commonNames ).then( ( ) => {
-      setupObsList( species );
-    } );
-  };
-
-  const fetchObservations = ( ) => {
-    Realm.open( realmConfig ).then( ( realm ) => {
-      const species = realm.objects( ObservationRealm );
-
+  const fetchObservations = async ( ) => {
+    try {
+      const species = await localCollection.observations( );
       if ( species.length === 0 ) {
         setLoading( false );
-      } else {
-        fetchCommonNames( realm, species );
+        return;
       }
-    } ).catch( ( ) => {
+      const names = await Promise.all( species.flatMap( ( { taxon } ) => ( taxon
+        ? [getTaxonCommonName( taxon.id ).then( ( name ): [number, string | null] => [taxon.id, name] )]
+        : [] ) ) );
+      await localCollection.saveCommonNames( names );
+      // wait until all commonNames are saved before setting up obsList
+      setupObsList( await localCollection.observations( ) );
+    } catch {
       // console.log( "Err: ", err )
-    } );
+    }
   };
 
   const resetObservations = useCallback( ( ) => {
-    Realm.open( realmConfig ).then( ( realm ) => {
-      const species = realm.objects( ObservationRealm );
-      setupObsList( species );
-    } ).catch( ( ) => {
-        // console.log( "Err: ", err )
+    localCollection.observations( ).then( ( species ) => setupObsList( species ) ).catch( ( ) => {
+      // console.log( "Err: ", err )
     } );
   }, [] );
 
@@ -118,10 +95,7 @@ const Observations = ( ) => {
 
     // otherwise hard to use search in languages with characters
     if ( text.length >= 1 ) {
-      Realm.open( realmConfig ).then( ( realm ) => {
-        const species = realm.objects( ObservationRealm ).filtered( `taxon.name CONTAINS[c] '${text}' OR taxon.preferredCommonName CONTAINS[c] '${text}'` );
-        setupObsList( species, true );
-      } ).catch( ( ) => {
+      localCollection.observations( text ).then( ( species ) => setupObsList( species, true ) ).catch( ( ) => {
         // console.log( "Err: ", err )
       } );
     } else {
@@ -148,7 +122,7 @@ const Observations = ( ) => {
   } );
 
   const deleteObservation = async ( id: number ) => {
-    await removeFromCollection( id );
+    await localCollection.deleteObservation( id );
     setObservations( [] );
     fetchObservations( );
   };

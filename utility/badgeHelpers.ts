@@ -70,8 +70,8 @@ const recalculateBadges = async ( ): Promise<void> => {
   }
 };
 
-const deleteBadges = (): void => {
-  Realm.open( realmConfig )
+const deleteBadges = (): Promise<void> => {
+  return Realm.open( realmConfig )
     .then( ( realm: Realm ) => {
       const collectedTaxa = realm.objects( TaxonRealm );
       const earnedBadges = realm.objects( BadgeRealm ).filtered( "earned == true" );

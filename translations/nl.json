@@ -670,7 +670,10 @@
     "use_other_camera": "Gebruik de andere camera van het apparaat.",
     "location": "Locatie",
     "disable_location": "Locatie uitschakelen",
-    "enable_location": "Locatie inschakelen"
+    "enable_location": "Locatie inschakelen",
+    "close": "Close",
+    "delete_species": "Delete species",
+    "clear_search": "Clear search"
   },
   "review": {
     "title": "Beoordeel deze app",

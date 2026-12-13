@@ -670,7 +670,10 @@
     "use_other_camera": "Usa l'altra fotocamera del dispositivo.",
     "location": "Posizione",
     "disable_location": "Disabilita posizione",
-    "enable_location": "Attiva posizione"
+    "enable_location": "Attiva posizione",
+    "close": "Chiudi",
+    "delete_species": "Elimina specie",
+    "clear_search": "Cancella ricerca"
   },
   "review": {
     "title": "Valuta quest'app",

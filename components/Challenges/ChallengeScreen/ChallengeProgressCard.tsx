@@ -9,10 +9,10 @@ import {
 import badges from "../../../assets/badges";
 import icons from "../../../assets/icons";
 import i18n from "../../../i18n";
-import type { ChallengePOJO } from "../../../models/ChallengeRealm";
+import { startChallenge } from "../../../localCollection/challenges";
+import type { ChallengePOJO } from "../../../localCollection/types";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/challenges/challengeProgress";
 import { baseTextStyles } from "../../../styles/textStyles";
-import { startChallenge } from "../../../utility/challengeHelpers";
 import { formatMonthYear } from "../../../utility/dateHelpers";
 import type { DrawerStackScreenProps } from "../../Navigation/types";
 import { useChallenge } from "../../Providers/ChallengeProvider";

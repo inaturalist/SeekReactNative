@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 
+import { fetchSpeciesNearby } from "../../api/taxa";
 import i18n from "../../i18n";
 import { colors } from "../../styles/global";
 import { textStyles, viewStyles } from "../../styles/match/speciesNearby";
 import { baseTextStyles } from "../../styles/textStyles";
-import { fetchSpeciesNearby } from "../../utility/apiCalls";
-import type { NearbyTaxon } from "../Providers/SpeciesNearbyProvider";
+import type { NearbyTaxon } from "../../types/domain";
 import LoadingWheel from "../UIComponents/LoadingWheel";
 import SpeciesNearbyList from "../UIComponents/SpeciesNearby/SpeciesNearbyList";
 import TapToLoad from "../UIComponents/SpeciesNearby/TapToLoad";

@@ -3,7 +3,6 @@ import * as RNLocalize from "react-native-localize";
 import RNRestart from "react-native-restart";
 
 import i18n from "../i18n";
-import { setupCommonNames } from "./commonNamesHelpers";
 import languages from "./dictionaries/languageDict";
 
 const deviceLanguageSupported = ( ): boolean => {
@@ -23,7 +22,7 @@ const setLanguageCodeOrFallback = ( ): string => {
 
 const localeNoHyphens = ( locale: string ): string => {
   if ( locale === "pt-BR" || locale === "es-MX" || locale === "zh-CN" || locale === "zh-TW" ) {
-    return locale.replace( "-","" );
+    return locale.replace( "-", "" );
   } else {
     return locale.split( "-" )[0];
   }
@@ -40,13 +39,13 @@ const checkRTLSettings = async ( ) => {
     // we might want to switch to simply storing this in Context, eventually
     // https://stackoverflow.com/questions/62768878/react-native-app-ltr-to-rtl-change-without-restarting-the-app
     if ( ( locale === "he" || locale === "ar" ) && !isRTL ) {
-      await forceRTL( true );
+      forceRTL( true );
       // this seems more necessary for RTL languages,
       // as a way to not need to restart the device before the language
       // will switch
       RNRestart.restart();
     } else if ( isRTL ) {
-      await forceRTL( false );
+      forceRTL( false );
     }
   } catch ( e ) {
     console.log( "couldn't switch RTL settings:", e );
@@ -62,10 +61,6 @@ const handleLocalizationChange = ( ) => {
 };
 
 const loadUserLanguagePreference = ( preferredLanguage: string ) => {
-  setTimeout( ( ) => setupCommonNames( preferredLanguage ), 5000 );
-  // do not wait for commonNames setup to complete. It could take a while to
-  // add all names to Realm and we don't want to hold up the UI as names
-  // are not needed immediately
   if ( preferredLanguage !== "device" ) {
     i18n.locale = preferredLanguage;
     checkRTLSettings( );

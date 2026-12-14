@@ -18,6 +18,7 @@ import type { CapturePhotoSettings } from "react-native-vision-camera";
 import { CommonResolutions } from "react-native-vision-camera";
 import type { Prediction } from "vision-camera-plugin-inatvision";
 
+import { LogLevels, logToApi } from "../../../api/log";
 import icons from "../../../assets/icons";
 import i18n from "../../../i18n";
 import { log } from "../../../react-native-logs.config";
@@ -26,15 +27,13 @@ import { colors } from "../../../styles/global";
 import {
   checkSavePermissions,
 } from "../../../utility/androidHelpers.android";
-import { LogLevels, logToApi } from "../../../utility/apiCalls";
 import assertNever from "../../../utility/assertNever";
 import {
   handleLog,
   showCameraSaveFailureAlert,
 } from "../../../utility/cameraHelpers";
 import { createTimestamp } from "../../../utility/dateHelpers";
-import { checkIfCameraLaunched } from "../../../utility/helpers";
-import { savePostingSuccess } from "../../../utility/loginHelpers";
+import { checkIfCameraLaunched, savePostingSuccess } from "../../../utility/deviceSettings";
 import { resetRouter } from "../../../utility/navigationHelpers";
 import { fetchImageLocationOrErrorCode } from "../../../utility/resultsHelpers";
 import WarningModal from "../../Modals/WarningModal";
@@ -47,12 +46,12 @@ import CameraError from "../CameraError";
 import ARCameraOverlay from "./ARCameraOverlay";
 import type { ErrorMessage, ReasonMessage } from "./FrameProcessorCamera";
 import FrameProcessorCamera from "./FrameProcessorCamera";
-import { useCameraDevice } from "./helpers/visionCameraWrapper";
-import {
+import { useCameraDevice,
   useCameraPermission,
   useLocation,
   usePhotoOutput,
 } from "./helpers/visionCameraWrapper";
+import { TOAST } from "./toast";
 
 const logger = log.extend( "ARCamera.js" );
 
@@ -79,14 +78,6 @@ enum ACTION {
   RESET_STATE = "RESET_STATE",
   FILTER_TAXON = "FILTER_TAXON",
   ERROR = "ERROR"
-}
-
-export enum TOAST {
-  NONE = "NONE",
-  FLASH_OFF = "FLASH_OFF",
-  FLASH_ON = "FLASH_ON",
-  LOCATION_OFF = "LOCATION_OFF",
-  LOCATION_ON = "LOCATION_ON",
 }
 
 type Action = { type: ACTION.RESET_PREDICTIONS }

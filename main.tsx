@@ -5,20 +5,14 @@ import "react-native-gesture-handler";
 // https://www.npmjs.com/package/uuid#react-native--expo
 import "react-native-get-random-values";
 
-import inatjs from "inaturalistjs";
 import * as React from "react";
 import { AppRegistry } from "react-native";
 
+import { configureApi } from "./api/setup";
 import { name as appName } from "./app.json";
 import SeekApp from "./components/App";
-import EnvConfig from "./utility/envConfig";
-import createUserAgent from "./utility/userAgent";
 
-inatjs.setConfig( {
-  apiURL: EnvConfig.apiURL,
-  writeApiURL: EnvConfig.writeApiURL,
-  userAgent: createUserAgent( ),
-} );
+configureApi( );
 
 const App = ( ) => (
   <SeekApp />

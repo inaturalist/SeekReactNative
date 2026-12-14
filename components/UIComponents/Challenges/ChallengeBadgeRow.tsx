@@ -4,7 +4,7 @@ import { Image, View } from "react-native";
 
 import badges from "../../../assets/badges";
 import i18n from "../../../i18n";
-import type { ChallengePOJO } from "../../../models/ChallengeRealm";
+import type { ChallengePOJO } from "../../../localCollection/types";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/uiComponents/challenges";
 import StyledText from "../../UIComponents/StyledText";

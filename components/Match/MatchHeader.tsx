@@ -3,9 +3,9 @@ import { Image, View } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 
 import styles from "../../styles/match/match";
+import type { Observation } from "../../types/domain";
 import { setGradients } from "../../utility/matchHelpers";
 import { useAppOrientation } from "../Providers/AppOrientationProvider";
-import type { Observation } from "../Providers/ObservationProvider";
 import CustomBackArrow from "../UIComponents/Buttons/CustomBackArrow";
 
 interface Props {

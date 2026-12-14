@@ -5,7 +5,7 @@ jest.mock( "realm", () => ( {
   Object: class {},
 } ) );
 
-jest.mock( "../../../models/index", () => ( {} ) );
+jest.mock( "../../../localCollection/models/index", () => ( {} ) );
 
 jest.mock( "../../../i18n", () => ( {
   __esModule: true,

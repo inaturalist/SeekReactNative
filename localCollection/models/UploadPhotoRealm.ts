@@ -25,4 +25,17 @@ class UploadPhotoRealm extends Realm.Object<UploadPhotoRealm> {
   };
 }
 
+const uploadPhotoToPOJO = ( photo: UploadPhotoRealm ) => ( {
+  id: photo.id,
+  uri: photo.uri,
+  uploadSucceeded: photo.uploadSucceeded,
+  uuid: photo.uuid,
+  notificationShown: photo.notificationShown,
+  uploadFailed: photo.uploadFailed,
+} );
+
+type UploadPhotoPOJO = ReturnType<typeof uploadPhotoToPOJO>;
+
 export default UploadPhotoRealm;
+export type { UploadPhotoPOJO };
+export { uploadPhotoToPOJO };

@@ -1,6 +1,6 @@
 import React from "react";
 import { Text, View } from "react-native";
-import { render, screen } from "tests/jest-utils";
+import { flushAnimationFrame, render, screen } from "tests/jest-utils";
 
 import HorizontalScroll from "../../../../components/UIComponents/HorizontalScroll";
 
@@ -21,13 +21,14 @@ const containerTestId = "horizontal-scroll";
 describe( "HorizontalScroll", () => {
   test( "should render correctly", async () => {
     render( <HorizontalScroll photoList={mockPhotoList} /> );
-    await screen.findByTestId( containerTestId );
+    await flushAnimationFrame( );
+    expect( screen.getByTestId( containerTestId ) ).toBeTruthy( );
     expect( screen ).toMatchSnapshot();
   } );
 
   test( "should display the first item in props", async () => {
     render( <HorizontalScroll photoList={mockPhotoList} /> );
-    const item1 = await screen.findByText( "Item 1" );
-    expect( item1 ).toBeTruthy();
+    await flushAnimationFrame( );
+    expect( screen.getByText( "Item 1" ) ).toBeTruthy();
   } );
 } );

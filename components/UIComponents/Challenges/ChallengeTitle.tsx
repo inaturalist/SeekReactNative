@@ -1,7 +1,7 @@
 import React from "react";
 
 import i18n from "../../../i18n";
-import type { ChallengePOJO } from "../../../models/ChallengeRealm";
+import type { ChallengePOJO } from "../../../localCollection/types";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { textStyles } from "../../../styles/uiComponents/challenges";
 import { formatMonthYear } from "../../../utility/dateHelpers";

@@ -1,4 +1,4 @@
-type Badges = Record<string,{
+type Badges = Record<string, {
   infoText: string;
   name: string;
   intlName: string;

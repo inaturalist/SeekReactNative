@@ -416,7 +416,7 @@ describe( "SeekYearInReviewScreen", () => {
     fireEvent.press( donateButton );
 
     const navigateSpy = jest.spyOn( mockNavigate, "navigate" );
-    expect( navigateSpy ).toHaveBeenCalledWith( "Donation", {"utmCampaign": "2022-year-in-review"} );
+    expect( navigateSpy ).toHaveBeenCalledWith( "Donation", { "utmCampaign": "2022-year-in-review" } );
 
     screen.unmount();
   } );

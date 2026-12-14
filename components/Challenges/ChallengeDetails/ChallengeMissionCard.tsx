@@ -3,7 +3,7 @@ import { Image, View } from "react-native";
 
 import icons from "../../../assets/icons";
 import i18n from "../../../i18n";
-import type { ChallengePOJO } from "../../../models/ChallengeRealm";
+import type { ChallengePOJO } from "../../../localCollection/types";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/challenges/challengeMission";
 import { baseTextStyles } from "../../../styles/textStyles";
 import missionsDict from "../../../utility/dictionaries/missionsDict";

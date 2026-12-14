@@ -9,7 +9,7 @@ import { baseTextStyles } from "../../../styles/textStyles";
 import { textStyles, viewStyles } from "../../../styles/uiComponents/speciesNearby/speciesObservedCell";
 import { useCommonName } from "../../../utility/customHooks/useCommonName";
 import { useSeenTaxa } from "../../../utility/customHooks/useSeenTaxa";
-import { setRoute, StoredRoutes } from "../../../utility/helpers";
+import { setRoute, StoredRoutes } from "../../../utility/deviceSettings";
 import type { DrawerParamList, DrawerStackScreenProps } from "../../Navigation/types";
 import { useSpeciesDetail } from "../../Providers/SpeciesDetailProvider";
 import StyledText from "../StyledText";

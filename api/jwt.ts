@@ -1,6 +1,8 @@
-import { serverBackOnlineTime } from "./dateHelpers";
-import EnvConfig from "./envConfig";
-import createUserAgent from "./userAgent";
+import rs from "jsrsasign";
+
+import { serverBackOnlineTime } from "../utility/dateHelpers";
+import EnvConfig from "../utility/envConfig";
+import createUserAgent from "../utility/userAgent";
 
 // Server downtime, timeout or login error, shared by the upload helpers, the upload card and the web view
 export interface TokenError {
@@ -56,4 +58,30 @@ const fetchJSONWebToken = async ( loginToken: string | null ): Promise<string | 
   }
 };
 
-export { fetchJSONWebToken };
+/**
+ * Encodes a JWT. Lifted from react-native-jwt-io
+ * https://github.com/maxweb4u/react-native-jwt-io/blob/7f926da46ff536dbb531dd8ae7177ab4ff28c43f/src/jwt.js#L21
+ */
+const encodeJWT = ( payload: object, key: string, algorithm?: string ) => {
+  algorithm = typeof algorithm !== "undefined"
+    ? algorithm
+    : "HS256";
+  return rs.KJUR.jws.JWS.sign(
+    algorithm,
+    JSON.stringify( { alg: algorithm, typ: "JWT" } ),
+    JSON.stringify( payload ),
+    key
+  );
+};
+
+const createJwtToken = ( ): string => {
+  const claims = {
+    application: "SeekRN",
+    exp: new Date().getTime() / 1000 + 300,
+  };
+
+  const token = encodeJWT( claims, EnvConfig.jwtSecret, "HS512" );
+  return token;
+};
+
+export { createJwtToken, fetchJSONWebToken };

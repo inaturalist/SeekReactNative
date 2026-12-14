@@ -1,16 +1,17 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 
+import type { SpeciesNearbyParams } from "../../../api/taxa";
+import { fetchSpeciesNearby } from "../../../api/taxa";
 import i18n from "../../../i18n";
-import type { ChallengePOJO } from "../../../models/ChallengeRealm";
+import { fetchAllObservedTaxaIds } from "../../../localCollection/challenges";
+import type { ChallengePOJO } from "../../../localCollection/types";
 import { viewStyles } from "../../../styles/challenges/challengeDetails";
 import { colors } from "../../../styles/global";
 import { baseTextStyles } from "../../../styles/textStyles";
-import type { SpeciesNearbyParams } from "../../../utility/apiCalls";
-import { fetchSpeciesNearby } from "../../../utility/apiCalls";
-import { fetchAllObservedTaxaIds, fetchUnobservedChallengeTaxaIds } from "../../../utility/challengeHelpers";
+import type { NearbyTaxon } from "../../../types/domain";
+import { fetchUnobservedChallengeTaxaIds } from "../../../utility/challengeHelpers";
 import { useInternetStatus } from "../../../utility/customHooks";
-import type { NearbyTaxon } from "../../Providers/SpeciesNearbyProvider";
 import GreenText from "../../UIComponents/GreenText";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
 import SpeciesNearbyList from "../../UIComponents/SpeciesNearby/SpeciesNearbyList";

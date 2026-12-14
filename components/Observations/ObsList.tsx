@@ -3,8 +3,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import { Keyboard, View } from "react-native";
 
 import i18n from "../../i18n";
-import type { ObservationPOJO } from "../../models/ObservationRealm";
-import type { TaxonPOJO } from "../../models/TaxonRealm";
+import type { ObservationPOJO, TaxonPOJO } from "../../localCollection/types";
 import styles from "../../styles/observations/observations";
 import { baseTextStyles } from "../../styles/textStyles";
 import { iconicTaxaNamesById } from "../../utility/dictionaries/taxonomyDicts";

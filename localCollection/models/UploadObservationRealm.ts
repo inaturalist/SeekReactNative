@@ -2,6 +2,7 @@ import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
 import type UploadPhotoRealm from "./UploadPhotoRealm";
+import { uploadPhotoToPOJO } from "./UploadPhotoRealm";
 
 class UploadObservationRealm extends Realm.Object<UploadObservationRealm> {
   declare uuid: string;
@@ -38,4 +39,23 @@ class UploadObservationRealm extends Realm.Object<UploadObservationRealm> {
   };
 }
 
+const uploadObservationToPOJO = ( observation: UploadObservationRealm ) => ( {
+  uuid: observation.uuid,
+  observed_on_string: observation.observed_on_string,
+  taxon_id: observation.taxon_id,
+  geoprivacy: observation.geoprivacy,
+  captive_flag: observation.captive_flag,
+  place_guess: observation.place_guess,
+  latitude: observation.latitude,
+  longitude: observation.longitude,
+  positional_accuracy: observation.positional_accuracy,
+  description: observation.description,
+  photo: uploadPhotoToPOJO( observation.photo ),
+  vision: observation.vision,
+} );
+
+type UploadObservationPOJO = ReturnType<typeof uploadObservationToPOJO>;
+
 export default UploadObservationRealm;
+export type { UploadObservationPOJO };
+export { uploadObservationToPOJO };

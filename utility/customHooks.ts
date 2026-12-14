@@ -4,13 +4,11 @@ import type { RefObject } from "react";
 import { useCallback, useEffect, useState } from "react";
 import type { AppStateStatus, ScrollView } from "react-native";
 import { AppState, Platform } from "react-native";
-import Realm from "realm";
 
 import { searchObservations } from "../api/observations";
 import i18n from "../i18n";
-import realmConfig from "../models";
-import LoginRealm from "../models/LoginRealm";
-import TaxonRealm from "../models/TaxonRealm";
+import { saveObservationCount } from "../localCollection/login";
+import { speciesCount } from "../localCollection/observations";
 import { checkLocationPermissions } from "./androidHelpers.android";
 import type { TruncatedCoords } from "./locationHelpers";
 import { fetchLocationName, fetchTruncatedUserLocation } from "./locationHelpers";
@@ -179,15 +177,7 @@ const useUploadedObservationCount = ( {
 
   const updateSavedLogin = async ( newCount: number ) => {
     try {
-      const realm = await Realm.open( realmConfig );
-      const savedLogin = realm.objects( LoginRealm );
-
-      if ( savedLogin[0].observationCount !== newCount ) {
-        realm.write( () => {
-          savedLogin[0].observationCount = newCount;
-        } );
-      }
-      return savedLogin[0].observationCount;
+      return await saveObservationCount( newCount );
     } catch ( _e ) {
       console.log( "couldn't update saved login" );
     }
@@ -231,21 +221,14 @@ const useUploadedObservationCount = ( {
 
 // TODO: this is the same as in useFetchAchievements
 const useSpeciesCount = (): number | null => {
-  const [speciesCount, setSpeciesCount] = useState<number | null>( null );
+  const [count, setCount] = useState<number | null>( null );
   useEffect( () => {
-    const fetchSpeciesCount = async () => {
-      try {
-        const realm = await Realm.open( realmConfig );
-        const count = realm.objects( TaxonRealm ).length;
-        setSpeciesCount( count );
-      } catch ( e ) {
-        console.log( e, "couldn't open realm for fetching species count" );
-      }
-    };
-    fetchSpeciesCount();
+    speciesCount( ).then( setCount ).catch( ( e ) => {
+      console.log( e, "couldn't open realm for fetching species count" );
+    } );
   }, [] );
 
-  return speciesCount;
+  return count;
 };
 
 const useIsForeground = (): boolean => {

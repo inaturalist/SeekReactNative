@@ -5,7 +5,7 @@ import { View } from "react-native";
 import i18n from "../../i18n";
 import styles from "../../styles/match/match";
 import { baseTextStyles } from "../../styles/textStyles";
-import { fetchPostingSuccess } from "../../utility/loginHelpers";
+import { fetchPostingSuccess } from "../../utility/deviceSettings";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useUser } from "../Providers/UserLoginProvider";
 import GreenButton from "../UIComponents/Buttons/GreenButton";

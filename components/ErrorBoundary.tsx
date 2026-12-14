@@ -3,11 +3,11 @@ import { ScrollView } from "react-native";
 import RNRestart from "react-native-restart";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { LogLevels, logToApi } from "../api/log";
 import i18n from "../i18n";
 import { log } from "../react-native-logs.config";
 import { textStyles, viewStyles } from "../styles/errorBoundary";
 import { baseTextStyles } from "../styles/textStyles";
-import { LogLevels, logToApi } from "../utility/apiCalls";
 import GreenButton from "./UIComponents/Buttons/GreenButton";
 import StyledText from "./UIComponents/StyledText";
 

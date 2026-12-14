@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { autocompleteTaxa } from "../../../api/taxa";
 import i18n from "../../../i18n";
 import { capitalizeNames } from "../../../utility/helpers";
-import type { Coords} from "../../../utility/locationHelpers";
+import type { Coords } from "../../../utility/locationHelpers";
 import { fetchUserLocation } from "../../../utility/locationHelpers";
 import type { Suggestion } from "../types";
 

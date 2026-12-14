@@ -1,16 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 import { RadioButton, RadioButtonInput, RadioButtonLabel } from "react-native-simple-radio-button";
-import Realm from "realm";
 
 import i18n from "../../i18n";
-import realmConfig from "../../models";
-import UserSettingsRealm from "../../models/UserSettingsRealm";
+import { updateUserSetting, userSettings } from "../../localCollection/userSettings";
 import { colors } from "../../styles/global";
 import { textStyles, viewStyles } from "../../styles/settings";
 import { baseTextStyles } from "../../styles/textStyles";
 import { useLocationPermission } from "../../utility/customHooks";
-import { updateUserSetting } from "../../utility/settingsHelpers";
 import StyledText from "../UIComponents/StyledText";
 
 const SpeciesDetail = ( ) => {
@@ -35,10 +32,9 @@ const SpeciesDetail = ( ) => {
     let isCurrent = true;
 
     const fetchUserSettings = async ( ) => {
-      const realm = await Realm.open( realmConfig );
-      const userSettings = realm.objects( UserSettingsRealm );
-      if ( isCurrent ) {
-        setSeasonality( userSettings[0].localSeasonality );
+      const saved = await userSettings( );
+      if ( isCurrent && saved ) {
+        setSeasonality( saved.localSeasonality );
       }
     };
     fetchUserSettings( );

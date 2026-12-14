@@ -7,7 +7,7 @@ import {
 } from "react-native";
 
 import i18n from "../../i18n";
-import type { ObservationPOJO } from "../../models/ObservationRealm";
+import type { ObservationPOJO } from "../../localCollection/types";
 import {
   imageStyles,
   textStyles,
@@ -17,7 +17,7 @@ import { baseTextStyles } from "../../styles/textStyles";
 import { useSeenTaxa } from "../../utility/customHooks/useSeenTaxa";
 import { useUserPhoto } from "../../utility/customHooks/useUserPhoto";
 import { formatDateToDisplayShort } from "../../utility/dateHelpers";
-import { setRoute, StoredRoutes } from "../../utility/helpers";
+import { setRoute, StoredRoutes } from "../../utility/deviceSettings";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useSpeciesDetail } from "../Providers/SpeciesDetailProvider";
 import HorizontalScroll from "../UIComponents/HorizontalScroll";

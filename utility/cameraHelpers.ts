@@ -1,9 +1,14 @@
 import { Alert, Platform } from "react-native";
 import { getSystemVersion } from "react-native-device-info";
 
-import type { LogMessage } from "../components/Camera/ARCamera/FrameProcessorCamera";
 import i18n from "../i18n";
 import { checkPhotoSize, writeToDebugLog } from "./photoHelpers";
+
+export interface LogMessage {
+  nativeEvent: {
+    log: string;
+  };
+}
 
 const handleLog = ( event: LogMessage ): void => {
   console.log( event.nativeEvent.log );

@@ -1,7 +1,12 @@
 import React from "react";
-import { render, screen } from "tests/jest-utils";
+import { flushAnimationFrame, render, screen } from "tests/jest-utils";
 
 import ObsList from "../../../../components/Observations/ObsList";
+
+// the section headers read badge counts from the local collection; no badges earned yet
+jest.mock( "../../../../localCollection/badges", () => ( {
+  iconicTaxonBadges: jest.fn( () => Promise.resolve( { badges: [], speciesCount: 0 } ) ),
+} ) );
 
 const mockObservations = [
   { data: [
@@ -14,7 +19,7 @@ const mockObservations = [
             "defaultPhoto": {
                 "backupUri": "some_backup_uri",
                 "lastUpdated": new Date( "2022-12-02T10:19:54.000Z" ),
-                "mediumUrl": "some_url"},
+                "mediumUrl": "some_url" },
             "iconicTaxonId": 47126,
             "id": 54329,
             "name": "some_name_1",
@@ -31,42 +36,16 @@ const mockObservations = [
             "defaultPhoto": {
                 "backupUri": "some_backup_uri",
                 "lastUpdated": new Date( "2022-12-02T10:19:54.000Z" ),
-                "mediumUrl": "some_url"},
+                "mediumUrl": "some_url" },
             "iconicTaxonId": 47126,
             "id": 54329,
             "name": "some_name_2",
             "preferredCommonName": "some_common_name_2",
         },
         "uuidString": "daa32e9e-4e12-492e-ab3a-8ca3b0782339",
-    },
-    {
-        "date": new Date( "2022-12-02T10:17:21.000Z" ),
-        "latitude": null,
-        "longitude": null,
-        "taxon": {
-            "ancestorIds": [48460, 47126, 211194, 47125, 47124, 71275, 54330, 54331],
-            "defaultPhoto": {
-                "backupUri": "some_backup_uri",
-                "lastUpdated": new Date( "2022-12-02T10:19:54.000Z" ),
-                "mediumUrl": "some_url"},
-            "iconicTaxonId": 47126,
-            "id": 54329,
-            "name": "some_name_3",
-            "preferredCommonName": "some_common_name_3",
-        },
-        "uuidString": "1976be58-6db2-4743-83c8-f1f871a28b1e",
     }],
     id: 47126 },
   { data: [], id: 3 },
-  { data: [], id: 40151 },
-  { data: [], id: 47115 },
-  { data: [], id: 47158 },
-  { data: [], id: 26036 },
-  { data: [], id: 47119 },
-  { data: [], id: 20978 },
-  { data: [], id: 47178 },
-  { data: [], id: 47170 },
-  { data: [], id: 1 },
 ];
 
 jest.mock( "../../../../utility/customHooks/useUserPhoto", () => {
@@ -93,6 +72,7 @@ describe( "ObsList", () => {
       />
     );
     const container = await screen.findByTestId( containerID );
+    await flushAnimationFrame( );
     expect( container ).toBeTruthy();
     expect( screen ).toMatchSnapshot();
   } );

@@ -1,32 +1,8 @@
 import { useEffect, useState } from "react";
-import Realm from "realm";
 
 import { fetchTaxon } from "../../../api/taxa";
 import i18n from "../../../i18n";
-import realmConfig from "../../../models";
-import ObservationRealm from "../../../models/ObservationRealm";
 import { withRateLimitRetry } from "../../../utility/apiRetry";
-
-const useSpeciesSeen = ( id: number ) => {
-  const [seenTaxa, setSeenTaxa] = useState<ObservationRealm | undefined>( );
-
-  useEffect( ( ) => {
-    const fetchSpeciesSeen = async ( ) => {
-      if ( id === null ) { return; }
-      const realm = await Realm.open( realmConfig );
-      const observations = realm.objects( ObservationRealm );
-      const seen = observations.filtered( `taxon.id == ${id}` )[0];
-
-      if ( seen ) {
-        setSeenTaxa( seen );
-      }
-    };
-
-    fetchSpeciesSeen( );
-  }, [id] );
-
-  return seenTaxa;
-};
 
 interface Taxon {
   rank: string;
@@ -128,6 +104,5 @@ const useTaxonDetails = ( id: number ) => {
 
 export type { Photo, Taxon, TaxonDetails };
 export {
-  useSpeciesSeen,
   useTaxonDetails,
 };

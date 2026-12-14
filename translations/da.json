@@ -670,7 +670,10 @@
     "use_other_camera": "Brug enhedens andet kamera.",
     "location": "Placering",
     "disable_location": "Deaktivér placering",
-    "enable_location": "Aktivér placering"
+    "enable_location": "Aktivér placering",
+    "close": "Luk",
+    "delete_species": "Slet art",
+    "clear_search": "Ryd søgning"
   },
   "review": {
     "title": "Bedøm denne app",

@@ -670,7 +670,10 @@
     "use_other_camera": "Použít druhý fotoaparát zařízení.",
     "location": "Poloha",
     "disable_location": "Zakázat polohu",
-    "enable_location": "Povolit polohu"
+    "enable_location": "Povolit polohu",
+    "close": "Close",
+    "delete_species": "Delete species",
+    "clear_search": "Clear search"
   },
   "review": {
     "title": "Ohodnoťte tuto aplikaci",

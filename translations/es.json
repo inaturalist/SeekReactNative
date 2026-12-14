@@ -670,7 +670,10 @@
     "use_other_camera": "Utilizar la otra cámara del dispositivo",
     "location": "Ubicación",
     "disable_location": "Desactivar ubicación",
-    "enable_location": "Activar ubicación"
+    "enable_location": "Activar ubicación",
+    "close": "Close",
+    "delete_species": "Delete species",
+    "clear_search": "Clear search"
   },
   "review": {
     "title": "Valorar esta aplicación",

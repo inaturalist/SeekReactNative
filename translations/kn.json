@@ -670,7 +670,10 @@
     "use_other_camera": "ಸಾಧನದ ಇನ್ನೊಂದು ಕ್ಯಾಮೆರಾ ಬಳಸಿ.",
     "location": "ಸ್ಥಳ",
     "disable_location": "ಸ್ಥಳ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ",
-    "enable_location": "ಸ್ಥಳ ಸಕ್ರಿಯಗೊಳಿಸಿ"
+    "enable_location": "ಸ್ಥಳ ಸಕ್ರಿಯಗೊಳಿಸಿ",
+    "close": "Close",
+    "delete_species": "Delete species",
+    "clear_search": "Clear search"
   },
   "review": {
     "title": "ಈ ಆಪ್ ಗೆ ಶ್ರೇಯಾಂಕ ನೀಡಿ",

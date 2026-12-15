@@ -39,7 +39,7 @@ PODS:
   - libwebp/sharpyuv (1.6.0)
   - libwebp/webp (1.6.0):
     - libwebp/sharpyuv
-  - NitroImage (0.15.1):
+  - NitroImage (0.15.2):
     - hermes-engine
     - NitroModules
     - RCTRequired
@@ -63,7 +63,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - NitroModules (0.36.5):
+  - NitroModules (0.37.2):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2539,7 +2539,7 @@ PODS:
   - SDWebImageWebPCoder (0.15.0):
     - libwebp (~> 1.0)
     - SDWebImage/Core (~> 5.17)
-  - VisionCamera (5.2.2):
+  - VisionCamera (5.2.5):
     - hermes-engine
     - NitroImage
     - NitroModules
@@ -2564,7 +2564,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - VisionCameraLocation (5.2.2):
+  - VisionCameraLocation (5.2.5):
     - hermes-engine
     - NitroModules
     - RCTRequired
@@ -2589,7 +2589,7 @@ PODS:
     - ReactNativeDependencies
     - VisionCamera
     - Yoga
-  - VisionCameraPluginInatVision (7.0.0-alpha.0):
+  - VisionCameraPluginInatVision (8.0.0):
     - hermes-engine
     - NitroModules
     - RCTRequired
@@ -2613,7 +2613,7 @@ PODS:
     - ReactNativeDependencies
     - VisionCamera
     - Yoga
-  - VisionCameraWorklets (5.2.2):
+  - VisionCameraWorklets (5.2.5):
     - hermes-engine
     - NitroModules
     - RCTRequired
@@ -2998,8 +2998,8 @@ SPEC CHECKSUMS:
   FBLazyVector: 24e62c765683b8d89006a88a2c8f5cf019f0074d
   hermes-engine: b7ef876e5d3c55b977d1a12ab8065a6e274d6427
   libwebp: af5937a13536ef73f3784d69cc342b98961acf33
-  NitroImage: 715b195ee9da0d0d9a32a67f4a18f11f9cff7fc0
-  NitroModules: e0ac5f9a04e23cb2f378b51810ebc07ed63aeae9
+  NitroImage: 03c650b246b841609b53236df5c03549d156e9ad
+  NitroModules: 28735dedefca670e019a5a491b1ee67418cd628a
   RCTDeprecation: a4c521821fab57cbb125b36effe84d897d0dfa12
   RCTRequired: 9f3a7e5645d4bc3f551593de7550bb66ab6e42bc
   RCTSwiftUI: 239ed2eb9e73de5a6f518810630f0c95e01c8702
@@ -3104,10 +3104,10 @@ SPEC CHECKSUMS:
   RNWorklets: a6ebd7b1ae53f150d747986d70bfc34932d7ffb4
   SDWebImage: e9fc87c1aab89a8ab1bbd74eba378c6f53be8abf
   SDWebImageWebPCoder: 0e06e365080397465cc73a7a9b472d8a3bd0f377
-  VisionCamera: 29a9a59806e9cc3985db326767f8e2d71ae7cce2
-  VisionCameraLocation: 89afcdfc386c25eb63be19b6248ef83e8fc00a11
-  VisionCameraPluginInatVision: 1946e9f94b7a8ae94e75ec39cf5265e897cf7bfa
-  VisionCameraWorklets: 4abbcf20287d4357df8dee2878932896cf5e1443
+  VisionCamera: d094e2d2f095c93c4e1f8938a78c773216d0dec1
+  VisionCameraLocation: c6ff7458284850b21bb090f5419a25e6b09c5987
+  VisionCameraPluginInatVision: deae8a6eb381a0fc7b9b7e1f25d7da595eeacd74
+  VisionCameraWorklets: 13b8d2f16385991cba7115072b661aeaf3b3e4bf
   Yoga: e240fec777ff1f21ef42ccebbb44b6d262125855
 
 PODFILE CHECKSUM: ed5fbb708f7ba719f3e04a3f4c396a67427c36cc

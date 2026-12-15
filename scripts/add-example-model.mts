@@ -95,15 +95,6 @@ const downloadIOS = async () => {
 
   if ( exist ) {
     console.log( "ios model exist!" );
-    // iOS used to read taxonomy_v2_30.json; it now reads the same .csv as Android
-    try {
-      await fs.access( path.join( iosDestination, iosTaxonomyFilename ) );
-    } catch ( _ ) {
-      console.warn(
-        `ios/${iosTaxonomyFilename} is missing. Add the taxonomy.csv that belongs to your model `
-        + `(the same file Android uses), or delete ios/${iosModelFilename} and run this script again.`
-      );
-    }
     return;
   }
 

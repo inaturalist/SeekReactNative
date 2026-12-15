@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from "react";
 import React, { useEffect } from "react";
-import type { ViewStyle } from "react-native";
+import type { StyleProp, ViewStyle } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -14,7 +14,7 @@ interface Props extends PropsWithChildren {
   testID?: string;
   visible: boolean;
   finishAnimation?: ( ) => void;
-  styles: ViewStyle;
+  styles: StyleProp<ViewStyle>;
 }
 
 const ToastWrapper = ( {

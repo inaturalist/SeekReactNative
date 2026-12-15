@@ -1,4 +1,5 @@
 import React from "react";
+import type { StyleProp, TextStyle, ViewStyle } from "react-native";
 
 import GreenRectangle from "../UIComponents/GreenRectangle";
 import StyledText from "./StyledText";
@@ -9,10 +10,10 @@ interface Props {
   visible: boolean;
   toastText: string;
   helpText: string;
-  styles: object;
+  styles: StyleProp<ViewStyle>;
   finishAnimation?: () => void;
   rectangleColor: string | null;
-  textStyles: object;
+  textStyles: StyleProp<TextStyle>;
 }
 
 const ToastAnimationWithText = ( {

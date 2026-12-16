@@ -50,7 +50,7 @@ def android_taxonomy_present?
 end
 
 def ios_taxonomy_present?
-  path = File.join( IOS_CAMERA_PATH, "taxonomy_v2_30.json" )
+  path = File.join( IOS_CAMERA_PATH, "taxonomy_v2_30.csv" )
   unless File.exist?( path )
     UI.abort_with_message! "iOS production taxonomy file is missing at #{path}"
   end

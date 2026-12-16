@@ -22,7 +22,6 @@ const iosCV = `${binariesBaseDir}/${cvModelFilename}.${iosExt}`;
 const androidGeo = `${binariesBaseDir}/${geomodelFilename}.${androidExt}`;
 const iosGeo = `${binariesBaseDir}/${geomodelFilename}.${iosExt}`;
 const taxonomyCSV = `${binariesBaseDir}/taxonomy.csv`;
-const taxonomyJSON = `${binariesBaseDir}/taxonomy.json`;
 
 const downloadAndroid = async ( argv: { androidFlavor?: string } ) => {
   const androidFlavor = argv.androidFlavor || "debug";
@@ -83,6 +82,7 @@ const downloadAndroid = async ( argv: { androidFlavor?: string } ) => {
 const downloadIOS = async () => {
   const iosDestination = path.join( __dirname, "..", "ios" );
   const iosModelFilename = "optimized_model_v2_30.mlmodel";
+  const iosTaxonomyFilename = "taxonomy_v2_30.csv";
   const iosModel = path.join( iosDestination, iosModelFilename );
 
   console.log( "Checking ios model files..." );
@@ -118,8 +118,8 @@ const downloadIOS = async () => {
   dl2.on( "error", ( err ) => console.log( "Download Failed", err ) );
   await dl2.start().catch( ( err ) => console.error( err ) );
   console.log( "Downloaded!" );
-  const dl3 = new DownloaderHelper( taxonomyJSON, iosDestination, {
-    fileName: "taxonomy_v2_30.json",
+  const dl3 = new DownloaderHelper( taxonomyCSV, iosDestination, {
+    fileName: iosTaxonomyFilename,
   } );
   dl3.on( "end", () => console.log( "Download Completed" ) );
   dl3.on( "error", ( err ) => console.log( "Download Failed", err ) );

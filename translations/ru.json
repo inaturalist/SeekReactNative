@@ -671,9 +671,9 @@
     "location": "Местоположение",
     "disable_location": "Отключить местоположение",
     "enable_location": "Активировать местоположение",
-    "close": "Close",
-    "delete_species": "Delete species",
-    "clear_search": "Clear search"
+    "close": "Близок",
+    "delete_species": "Удалить вид",
+    "clear_search": "Очистить поиск"
   },
   "review": {
     "title": "Оценить приложение",

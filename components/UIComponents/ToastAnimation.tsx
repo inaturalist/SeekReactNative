@@ -1,4 +1,5 @@
 import React from "react";
+import type { StyleProp, ViewStyle } from "react-native";
 
 import GreenRectangle from "../UIComponents/GreenRectangle";
 import ToastWrapper from "./ToastWrapper";
@@ -7,7 +8,7 @@ interface Props {
   testID?: string;
   visible: boolean;
   toastText: string;
-  styles: object;
+  styles: StyleProp<ViewStyle>;
   finishAnimation?: ( ) => void;
   rectangleColor: string | null;
 }

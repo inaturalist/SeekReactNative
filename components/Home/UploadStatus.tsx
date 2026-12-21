@@ -44,6 +44,14 @@ const UploadStatus = ( {
   const uploadStarted = useRef( false );
   const [error, setError] = useState<UploadError["error"] | null>( null );
   const internet = useInternetStatus( );
+  const isMounted = useRef( true );
+
+  useEffect( ( ) => {
+    isMounted.current = true;
+    return ( ) => {
+      isMounted.current = false;
+    };
+  }, [] );
 
   const setUploadText = ( ) => {
     if ( successfulUploads > 0 ) {
@@ -85,6 +93,11 @@ const UploadStatus = ( {
 
     const beginUpload = async ( observation: UploadObservationRealm ) => {
       const upload = await uploadObservation( observation );
+
+      // the card can be replaced by a new one while uploads are in progress
+      if ( !isMounted.current ) {
+        return;
+      }
 
       if ( upload === true ) {
         completedProgress += tick;

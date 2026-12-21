@@ -169,9 +169,19 @@ const checkInactiveTaxonIds = async ( id: number | null ): Promise<number | null
   }
 };
 
-const uploadObservation = async (
+type UploadResult = boolean | UploadError | undefined;
+
+// Uploads that are currently in progress, keyed by observation uuid.
+// Posting starts an upload right away, and the home screen starts uploads for
+// all pending observations when it gets focus. Without this, both would upload
+// the same observation at the same time; the second photo upload would fail
+// without an error message, and the upload status on the home screen would
+// never update.
+const uploadsInProgress = new Map<string, Promise<UploadResult>>( );
+
+const performUpload = async (
   observation: UploadObservationRealm,
-): Promise<boolean | UploadError | undefined> => {
+): Promise<UploadResult> => {
   const login = await fetchAccessToken( );
   logger.debug( `login: ${login}` );
   const taxonId = await checkInactiveTaxonIds( observation.taxon_id );
@@ -237,6 +247,20 @@ const uploadObservation = async (
       },
     };
   }
+};
+
+const uploadObservation = ( observation: UploadObservationRealm ): Promise<UploadResult> => {
+  const { uuid } = observation;
+  const inProgress = uploadsInProgress.get( uuid );
+  if ( inProgress ) {
+    return inProgress;
+  }
+
+  const upload = performUpload( observation ).finally( ( ) => {
+    uploadsInProgress.delete( uuid );
+  } );
+  uploadsInProgress.set( uuid, upload );
+  return upload;
 };
 
 const saveObservationToRealm = async (

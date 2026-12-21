@@ -14,5 +14,5 @@ export default {
   ANDROID_TAXONOMY_FILE_NAME: "taxonomy.csv",
   IOS_MODEL_FILE_NAME: "optimized_model_v2_30.mlmodel",
   IOS_GEOMODEL_FILE_NAME: "geomodel_v2_30.mlmodel",
-  IOS_TAXONOMY_FILE_NAME: "taxonomy_v2_30.json",
+  IOS_TAXONOMY_FILE_NAME: "taxonomy_v2_30.csv",
 };

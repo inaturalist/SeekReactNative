@@ -90,6 +90,7 @@ taxonomy_data.csv
 small_export_tax.csv
 *.tflite
 ios/*.json
+ios/*.csv
 small_export_tax.json
 *.mlmodel
 utility/commonNames/*

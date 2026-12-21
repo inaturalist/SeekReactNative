@@ -670,7 +670,10 @@
     "use_other_camera": "Use the device's other camera.",
     "location": "Location",
     "disable_location": "Disable location",
-    "enable_location": "Enable location"
+    "enable_location": "Enable location",
+    "close": "Bezárás",
+    "delete_species": "Törlöd a fajt",
+    "clear_search": "Keresés törlése"
   },
   "review": {
     "title": "Értékeld az appot!",

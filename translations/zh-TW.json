@@ -670,7 +670,10 @@
     "use_other_camera": "使用裝置上的另一組鏡頭。",
     "location": "定位",
     "disable_location": "停用定位",
-    "enable_location": "啟用定位"
+    "enable_location": "啟用定位",
+    "close": "關閉",
+    "delete_species": "刪除物種",
+    "clear_search": "清除搜尋"
   },
   "review": {
     "title": "為這個應用程式評分",

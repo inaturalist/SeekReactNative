@@ -670,7 +670,10 @@
     "use_other_camera": "Użyj drugiego aparatu urządzenia.",
     "location": "Lokalizacja",
     "disable_location": "Wyłącz lokalizację",
-    "enable_location": "Włącz lokalizację"
+    "enable_location": "Włącz lokalizację",
+    "close": "Close",
+    "delete_species": "Delete species",
+    "clear_search": "Clear search"
   },
   "review": {
     "title": "Oceń tę aplikację",

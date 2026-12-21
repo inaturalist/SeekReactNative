@@ -1,10 +1,10 @@
 /* Localized versions of Info.plist keys */
 /* Permissions */
-"NSCameraUsageDescription" = "私たちはカメラを使用して、自然の写真の同定を取得することができます。";
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "私たちはあなたの位置情報を使用して、あなたの近くで見つける植物や動物を提案します。";
-"NSLocationAlwaysUsageDescription" = "私たちはあなたの位置情報を使用して、あなたの近くで見つける植物や動物を提案します。";
-"NSLocationWhenInUseUsageDescription" = "私たちはあなたの位置情報使用して、あなたの近くで見つける植物や動物を提案します。";
-"NSPhotoLibraryAddUsageDescription" = "私たちはフォトライブラリを使用して、あなたの自然の写真を同定することができます。";
-"NSPhotoLibraryUsageDescription" = "私たちはフォトライブラリを使用して、あなたの自然の写真を同定することができます。";
+"NSCameraUsageDescription" = "自然の写真から生物を同定できるように、カメラを使用します。";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "近くで見つけられる植物や動物を提案するために、位置情報を使用します。";
+"NSLocationAlwaysUsageDescription" = "近くで見つけられる植物や動物を提案するために、位置情報を使用します。";
+"NSLocationWhenInUseUsageDescription" = "近くで見つけられる植物や動物を提案するために、位置情報を使用します。";
+"NSPhotoLibraryAddUsageDescription" = "自然の写真から生物を同定できるように、フォトライブラリを使用します。";
+"NSPhotoLibraryUsageDescription" = "自然の写真から生物を同定できるように、フォトライブラリを使用します。";
 /* Shortcut Items */
 "Seek Camera" = "Seekカメラ";

@@ -2,11 +2,11 @@
 
 • 外に出て、生き物にSeekカメラを向けよう
 • 野生生物、植物、菌類を同定して、周囲にいる生物について詳しく学ぶ
-• Earn badges for observing different types of species and participating in challenges
+• さまざまな種を観察したり、チャレンジに参加したりして、バッジを獲得しましょう。
 
 「シーク」を始めよう！
 
-Found a mushroom, flower, or bug, and not sure what it is? Seekカメラを開けて、調べてみよう！
+キノコや花、虫を見つけたけれど、何の生き物か分からない？ Seekカメラを開けて、調べてみよう！
 
 Seekは、iNaturalistの数百万件の野生生物の観察記録をもとに、あなたの周辺でよく記録される昆虫、鳥類、植物、両生類などのリストを表示します。 Seekのカメラを身の回りの生き物に向け、生物の系統樹を利用して同定しましょう。さまざまな種を観察記録に追加しながら、その生き物について学びましょう！観察すればするほど、バッジをゲットすることができます！
 
@@ -20,4 +20,4 @@ Seekは位置情報サービスを有効にする許可を求めますが、プ�
 
 画像認識技術は、iNaturalist.orgと提携サイトに投稿され、iNaturalistのコミュニティが同定した観察記録に基づいています。
 
-Seek is part of iNaturalist, a not-for-profit organization. Seek was made by the iNaturalist team with support from the California Academy of Sciences, the National Geographic Society, Our Planet on Netflix, WWF, HHMI Tangled Bank Studios, and Visipedia.
+Seekは非営利団体iNaturalistの一部です。 Seekは、カリフォルニア科学アカデミー、ナショナル ジオグラフィック協会、Netflixの『OUR PLANET 私たちの地球』、WWF、HHMI Tangled Bank Studios、Visipediaの支援を受け、iNaturalistチームが開発しました。

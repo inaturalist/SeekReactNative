@@ -521,7 +521,7 @@
     "view_map": "生息地を表示",
     "legend": "凡例",
     "current_location": "現在地",
-    "obs": "私のSeek観察",
+    "obs": "Seekでの自分の観察記録",
     "obs_inat": "iNaturalistの観察記録",
     "cc": "CC",
     "license": "ライセンス",
@@ -778,7 +778,7 @@
   },
   "replace_photo": {
     "header": "写真を差し替えますか？",
-    "description": "再観察した種の観察記録の写真を差し替えますか？",
+    "description": "この種の観察記録の写真を差し替えますか？",
     "new": "新しい写真を使う",
     "old": "古い写真を残す"
   },

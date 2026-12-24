@@ -1,7 +1,7 @@
 import Clipboard from "@react-native-clipboard/clipboard";
 import React from "react";
 import { Text } from "react-native";
-import { fireEvent, render, screen } from "tests/jest-utils";
+import { act, fireEvent, render, screen } from "tests/jest-utils";
 
 import CopyButton from "../../../../../components/UIComponents/Buttons/CopyButton";
 
@@ -18,5 +18,12 @@ describe( "CopyButton", () => {
 
     expect( Clipboard.setString ).toHaveBeenCalledWith( "Danaus plexippus" );
     expect( handleHighlight ).toHaveBeenCalled();
+    expect( screen.getByText( "COPIED!" ) ).toBeTruthy();
+
+    // Reanimated's mock finishes the toast immediately and scheduleOnRN clears
+    // copied on a microtask, which has to land inside act
+    await act( async ( ) => {
+      await Promise.resolve( );
+    } );
   } );
 } );

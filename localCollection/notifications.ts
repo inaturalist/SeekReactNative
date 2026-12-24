@@ -1,12 +1,25 @@
 import Realm from "realm";
 
-import realmConfig from "../models/index";
-import NotificationRealm from "../models/NotificationRealm";
-import notificationDict from "./dictionaries/notificationDict";
+import notificationDict from "../utility/dictionaries/notificationDict";
+import realmConfig from "./models";
+import type { NotificationPOJO } from "./models/NotificationRealm";
+import NotificationRealm, { notificationToPOJO } from "./models/NotificationRealm";
+
+// newest first
+const notifications = async ( ): Promise<NotificationPOJO[]> => {
+  const realm = await Realm.open( realmConfig );
+  return realm.objects( NotificationRealm ).sorted( "index", true ).map( notificationToPOJO );
+};
+
+// whether a notification arrived since the user last opened the notifications screen
+const hasUnviewedNotifications = async ( ): Promise<boolean> => {
+  const realm = await Realm.open( realmConfig );
+  return realm.objects( NotificationRealm ).filtered( "viewed == false" ).length > 0;
+};
 
 const createNotification = ( type: string, challengeIndex?: number ) => {
   Realm.open( realmConfig ).then( ( realm ) => {
-    const notifications = realm.objects( NotificationRealm );
+    const allNotifications = realm.objects( NotificationRealm );
 
     realm.write( () => {
       const newNotification = notificationDict[type];
@@ -16,7 +29,7 @@ const createNotification = ( type: string, challengeIndex?: number ) => {
         iconName: newNotification.iconName,
         nextScreen: newNotification.nextScreen,
         challengeIndex,
-        index: notifications.length,
+        index: allNotifications.length,
         seen: false,
         viewed: false,
       } );
@@ -28,7 +41,7 @@ const createNotification = ( type: string, challengeIndex?: number ) => {
 
 const markNotificationAsSeen = ( index: number ) => {
   Realm.open( realmConfig ).then( ( realm ) => {
-    const notification = realm.objects( NotificationRealm ).filtered( `index == ${index}` )[0];
+    const notification = realm.objects( NotificationRealm ).filtered( "index == $0", index )[0];
     realm.write( () => {
       notification.seen = true;
     } );
@@ -40,9 +53,7 @@ const markNotificationAsSeen = ( index: number ) => {
 const markNotificationsAsViewed = () => {
   // mark all notifications viewed when a user navigates to Notification Screen
   Realm.open( realmConfig ).then( ( realm ) => {
-    const notifications = realm.objects( NotificationRealm );
-
-    notifications.forEach( ( notification ) => {
+    realm.objects( NotificationRealm ).forEach( ( notification ) => {
       // past notifications will not have this object key
       if ( notification.viewed === false ) {
         realm.write( () => {
@@ -55,18 +66,15 @@ const markNotificationsAsViewed = () => {
   } );
 };
 
-const isDuplicateNotification = ( realm: Realm, i: number ): boolean => {
-  const notification = realm.objects( NotificationRealm )
-    .filtered( `title == "notifications.new_challenge" AND challengeIndex == ${i}` );
-  if ( notification.length > 0 ) {
-    return true;
-  }
-  return false;
-};
+// for the challenges setup, which already holds the realm open in a write
+const isDuplicateNotification = ( realm: Realm, i: number ): boolean => realm.objects( NotificationRealm )
+  .filtered( "title == $0 AND challengeIndex == $1", "notifications.new_challenge", i ).length > 0;
 
 export {
   createNotification,
+  hasUnviewedNotifications,
   isDuplicateNotification,
   markNotificationAsSeen,
   markNotificationsAsViewed,
+  notifications,
 };

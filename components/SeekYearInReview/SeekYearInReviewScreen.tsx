@@ -84,7 +84,7 @@ const SeekYearInReviewScreen = () => {
 
   const count = useUploadedObservationCount( { login, username: userProfile?.login, year } );
   const countObservationsThisYear = useCountObservationsForYear( year );
-  const {challengeBadges, challengeCount} = useFetchChallengesForYear( year );
+  const { challengeBadges, challengeCount } = useFetchChallengesForYear( year );
   const state = useFetchStats( year );
   const speciesCount = useSpeciesCount( );
 

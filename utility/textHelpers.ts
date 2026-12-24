@@ -1,7 +1,7 @@
 import { PixelRatio } from "react-native";
 
 import i18n from "../i18n";
-import type { ChallengePOJO } from "../models/ChallengeRealm";
+import type { ChallengePOJO } from "../localCollection/types";
 
 const { getFontScale } = PixelRatio;
 

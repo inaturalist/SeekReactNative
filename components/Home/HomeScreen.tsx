@@ -6,9 +6,9 @@ import React, {
 } from "react";
 import { BackHandler } from "react-native";
 
-import { checkIfCardShown } from "../../utility/helpers";
+import { checkForNumSuccessfulUploads, markUploadsAsSeen, pendingUploads } from "../../localCollection/uploads";
+import { checkIfCardShown } from "../../utility/deviceSettings";
 import { cleanupLogFiles } from "../../utility/logManagementHelpers";
-import { checkForNumSuccessfulUploads, checkForUploads, markUploadsAsSeen } from "../../utility/uploadHelpers";
 import GetStarted from "../Modals/GetStarted";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import DonateCard from "../UIComponents/Cards/DonateCard";
@@ -71,13 +71,12 @@ const HomeScreen = ( ) => {
         setNumPendingUploads( 0 );
         setSuccessfulUploads( numUnseenUploads );
       } else {
-        const allUploads = await checkForUploads( );
-        const pendingUploads = allUploads.filtered( "photo.uploadSucceeded == false AND photo.uploadFailed == false" ).length;
-        if ( pendingUploads > 0 ) {
+        const numPending = ( await pendingUploads( ) ).length;
+        if ( numPending > 0 ) {
           // reset the card, since it may still show the result of an earlier upload
           setShowUploadCard( true );
           setSuccessfulUploads( 0 );
-          setNumPendingUploads( pendingUploads );
+          setNumPendingUploads( numPending );
           setUploadCardKey( key => key + 1 );
         }
       }

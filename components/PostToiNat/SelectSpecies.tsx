@@ -17,6 +17,7 @@ import i18n from "../../i18n";
 import { colors } from "../../styles/global";
 import { imageStyles, textStyles, viewStyles } from "../../styles/posting/selectSpecies";
 import { baseTextStyles } from "../../styles/textStyles";
+import type { PostTaxon } from "../../types/domain";
 import { iconicScientificNames, iconicTaxonDictSelectSpecies } from "../../utility/dictionaries/taxonomyDicts";
 import { capitalizeNames } from "../../utility/helpers";
 import GreenText from "../UIComponents/GreenText";
@@ -24,7 +25,7 @@ import Padding from "../UIComponents/Padding";
 import SpeciesCard from "../UIComponents/SpeciesCard";
 import StyledText from "../UIComponents/StyledText";
 import { useSearchSpecies } from "./hooks/postingHooks";
-import type { PostTaxon, Suggestion, UpdateTaxon } from "./types";
+import type { Suggestion, UpdateTaxon } from "./types";
 
 interface Props {
   toggleSpeciesModal: () => void;

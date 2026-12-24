@@ -7,13 +7,13 @@ import {
 
 import icons from "../../assets/icons";
 import i18n from "../../i18n";
-import type ObservationRealm from "../../models/ObservationRealm";
+import type { ObservationPOJO } from "../../localCollection/types";
 import { textStyles, viewStyles } from "../../styles/species/speciesError";
 import { baseTextStyles } from "../../styles/textStyles";
 import StyledText from "../UIComponents/StyledText";
 
 interface Props {
-  readonly seenTaxa: ObservationRealm | null;
+  readonly seenTaxa: ObservationPOJO | null;
   readonly checkForInternet: () => void;
 }
 

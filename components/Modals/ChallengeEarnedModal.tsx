@@ -11,7 +11,7 @@ import badges from "../../assets/badges";
 import icons from "../../assets/icons";
 import logos from "../../assets/logos";
 import i18n from "../../i18n";
-import type { ChallengePOJO } from "../../models/ChallengeRealm";
+import type { ChallengePOJO } from "../../localCollection/types";
 import { imageStyles, textStyles, viewStyles } from "../../styles/modals/challengeEarnedModal";
 import { baseTextStyles } from "../../styles/textStyles";
 import { formatMonth, formatMonthYear } from "../../utility/dateHelpers";

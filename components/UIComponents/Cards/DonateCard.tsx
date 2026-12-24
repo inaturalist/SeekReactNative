@@ -1,5 +1,4 @@
-import { useNavigation } from "@react-navigation/native";
-import { useRoute } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import * as React from "react";
 import { Platform, View } from "react-native";
 

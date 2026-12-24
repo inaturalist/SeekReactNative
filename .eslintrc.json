@@ -24,7 +24,9 @@
     "simple-import-sort"
   ],
   "rules": {
+    "@stylistic/comma-spacing": 2,
     "@stylistic/member-delimiter-style": 2,
+    "@stylistic/object-curly-spacing": [2, "always"],
     "@typescript-eslint/array-type": [
       2,
       {
@@ -65,7 +67,21 @@
     "eslint-comments/require-description": 2,
     "eslint-comments/no-unused-disable": 2,
     "import/consistent-type-specifier-style": [2, "prefer-top-level"],
+    "import/no-duplicates": 2,
     "import/no-extraneous-dependencies": [2, {}],
+    "import/no-restricted-paths": [
+      2,
+      {
+        "zones": [
+          {
+            "target": "./utility",
+            "from": "./components",
+            "message": "Utility code may not import components. Move the shared type into utility or types/domain.ts."
+          }
+        ]
+      }
+    ],
+    "import/no-cycle": [2, { "ignoreExternal": true }],
     "lodash/import-scope": 2,
     "module-resolver/use-alias": 2,
     "no-restricted-syntax": [
@@ -73,6 +89,50 @@
       {
         "selector": "TSAsExpression > TSAsExpression[typeAnnotation.type='TSUnknownKeyword']",
         "message": "`as unknown as` turns off type checking. Build a typed value or adapter that fits the target type instead."
+      }
+    ],
+    "no-restricted-globals": [
+      2,
+      {
+        "name": "fetch",
+        "message": "Call the iNaturalist API through the api/ module, which owns every request and the JSON web token."
+      }
+    ],
+    "no-restricted-imports": [
+      2,
+      {
+        "paths": [
+          {
+            "name": "inaturalistjs",
+            "message": "Call the iNaturalist API through the api/ module, which owns every request and the JSON web token."
+          },
+          {
+            "name": "jsrsasign",
+            "message": "Sign JSON web tokens through api/jwt.ts."
+          },
+          {
+            "name": "realm",
+            "message": "Read and write the local collection through localCollection/, the only code that opens Realm."
+          }
+        ],
+        "patterns": [
+          {
+            "group": ["@react-native-async-storage/async-storage", "@react-native-async-storage/async-storage/*"],
+            "message": "Read and write device storage through utility/deviceSettings.ts, which owns every storage key."
+          },
+          {
+            "group": ["inaturalistjs/*"],
+            "message": "Call the iNaturalist API through the api/ module, which owns every request and the JSON web token."
+          },
+          {
+            "group": ["jsrsasign/*"],
+            "message": "Sign JSON web tokens through api/jwt.ts."
+          },
+          {
+            "group": ["realm/*", "**/localCollection/models", "**/localCollection/models/*"],
+            "message": "Read and write the local collection through localCollection/, the only code that opens Realm. Import its plain types from localCollection/types."
+          }
+        ]
       }
     ],
     "no-shadow": "off",
@@ -105,8 +165,12 @@
     "space-in-parens": [2, "always"]
   },
   "settings": {
+    // dependencies are not linted; parsing their exports only floods the output with Flow parse errors
+    "import/ignore": ["node_modules"],
+    // without .ts here, import/no-cycle skips every TypeScript file
+    "import/extensions": [".js", ".jsx", ".ts", ".tsx"],
     "import/resolver": {
-      "babel-module": { "allowExistingDirectories": true }
+      "babel-module": { "allowExistingDirectories": true, "extensions": [".js", ".jsx", ".ts", ".tsx"] }
     }
   },
   "overrides": [
@@ -114,11 +178,107 @@
       "files": ["*.ts", "*.tsx", "*.mts"],
       "parserOptions": { "projectService": true },
       "rules": {
+        "@typescript-eslint/await-thenable": 2,
         "@typescript-eslint/switch-exhaustiveness-check": [
           2,
           {
             "considerDefaultExhaustiveForUnions": false,
             "requireDefaultForNonUnion": false
+          }
+        ]
+      }
+    },
+    {
+      // The device settings module owns device storage; its test seeds legacy values and the Jest setup mocks it
+      "files": ["utility/deviceSettings.ts", "tests/unit/utility/deviceSettings.test.ts", "tests/jest.setup.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
+    {
+      // The API module owns network requests, the API client library and token signing; device storage stays off-limits there. Overrides replace rule options, so keep the rest of the root no-restricted-imports in sync here
+      "files": ["api/**/*"],
+      "rules": {
+        "no-restricted-globals": "off",
+        "no-restricted-imports": [
+          2,
+          {
+            "paths": [
+              {
+                "name": "realm",
+                "message": "Read and write the local collection through localCollection/, the only code that opens Realm."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["realm/*", "**/localCollection/models", "**/localCollection/models/*"],
+                "message": "Read and write the local collection through localCollection/, the only code that opens Realm. Import its plain types from localCollection/types."
+              },
+              {
+                "group": ["@react-native-async-storage/async-storage", "@react-native-async-storage/async-storage/*"],
+                "message": "Read and write device storage through utility/deviceSettings.ts, which owns every storage key."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // The local collection module owns Realm and its model classes; its tests seed a real in-memory Realm and the Jest setup shuts it down.
+      // Overrides replace rule options, so keep the rest of the root no-restricted-imports in sync here
+      "files": ["localCollection/**/*", "tests/unit/localCollection/**/*", "tests/helpers/inMemoryRealmConfig.ts", "tests/jest.post-setup.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          2,
+          {
+            "paths": [
+              {
+                "name": "inaturalistjs",
+                "message": "Call the iNaturalist API through the api/ module, which owns every request and the JSON web token."
+              },
+              {
+                "name": "jsrsasign",
+                "message": "Sign JSON web tokens through api/jwt.ts."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@react-native-async-storage/async-storage", "@react-native-async-storage/async-storage/*"],
+                "message": "Read and write device storage through utility/deviceSettings.ts, which owns every storage key."
+              },
+              {
+                "group": ["inaturalistjs/*"],
+                "message": "Call the iNaturalist API through the api/ module, which owns every request and the JSON web token."
+              },
+              {
+                "group": ["jsrsasign/*"],
+                "message": "Sign JSON web tokens through api/jwt.ts."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["localCollection/**/*.ts"],
+      "rules": {
+        // an operation resolves once its write is done; a deliberate fire-and-forget says so with void
+        "@typescript-eslint/no-floating-promises": 2,
+        "no-void": [2, { "allowAsStatement": true }],
+        // repeats the base selector, which an override replaces; keep in step
+        "no-restricted-syntax": [
+          2,
+          {
+            "selector": "TSAsExpression > TSAsExpression[typeAnnotation.type='TSUnknownKeyword']",
+            "message": "`as unknown as` turns off type checking. Build a typed value or adapter that fits the target type instead."
+          },
+          {
+            "selector": "CallExpression[callee.property.name='filtered'] > TemplateLiteral.arguments[expressions.length>0]",
+            "message": "Pass query values as $0 parameters: filtered( \"id == $0\", id )."
+          },
+          {
+            "selector": "ImportDeclaration[source.value='react-native'] > ImportSpecifier[imported.name='Alert']",
+            "message": "The local collection stores data; return a value and let the caller show the alert."
           }
         ]
       }

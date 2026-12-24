@@ -10,9 +10,9 @@ import i18n from "../../i18n";
 import { colors } from "../../styles/global";
 import { viewStyles } from "../../styles/settings";
 import { baseTextStyles } from "../../styles/textStyles";
+import { toggleLanguage } from "../../utility/deviceSettings";
 import languages from "../../utility/dictionaries/languageDict";
 import { deviceLanguageSupported, setDisplayLanguage } from "../../utility/languageHelpers";
-import { toggleLanguage } from "../../utility/settingsHelpers";
 import { useLanguage } from "../Providers/LanguageProvider";
 import StyledText from "../UIComponents/StyledText";
 

@@ -1,11 +1,10 @@
 import React from "react";
-import type { Unmanaged } from "realm";
-import { render, screen } from "tests/jest-utils";
+import { flushAnimationFrame, render, screen } from "tests/jest-utils";
 
 import NotificationsScreen from "../../../../components/Notifications/Notifications";
-import type NotificationRealm from "../../../../models/NotificationRealm";
+import type { NotificationPOJO } from "../../../../localCollection/types";
 
-const mockNotifications: Unmanaged<NotificationRealm>[] = [
+const mockNotifications: NotificationPOJO[] = [
   {
     challengeIndex: 37,
     iconName: "badge_empty",
@@ -42,6 +41,7 @@ describe( "NotificationsScreen", () => {
   test( "should render correctly", async () => {
     render( <NotificationsScreen /> );
     const container = await screen.findByTestId( containerID );
+    await flushAnimationFrame( );
     expect( container ).toBeTruthy();
     expect( screen ).toMatchSnapshot();
   } );

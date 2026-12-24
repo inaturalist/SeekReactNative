@@ -3,9 +3,9 @@ import { Image, View } from "react-native";
 
 import icons from "../../assets/icons";
 import i18n from "../../i18n";
+import { getTaxonCommonName } from "../../localCollection/commonNames";
 import { textStyles, viewStyles } from "../../styles/species/speciesTaxonomy";
 import { baseTextStyles } from "../../styles/textStyles";
-import { getTaxonCommonName } from "../../utility/commonNamesHelpers";
 import { capitalizeNames } from "../../utility/helpers";
 import SpeciesDetailCard from "../UIComponents/SpeciesDetailCard";
 import StyledText from "../UIComponents/StyledText";

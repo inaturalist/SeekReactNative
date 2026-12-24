@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "tests/jest-utils";
+import { flushAnimationFrame, render, screen } from "tests/jest-utils";
 
 import ChallengeScreen from "../../../../../components/Challenges/ChallengeScreen/ChallengeScreen";
 import type { ChallengeListItem } from "../../../../../components/Challenges/hooks/challengeHooks";
@@ -159,6 +159,7 @@ describe( "ChallengeScreen", () => {
     renderScreen();
 
     const container = await screen.findByTestId( containerID );
+    await flushAnimationFrame( );
     expect( container ).toBeTruthy();
 
     // Create snapshot

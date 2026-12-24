@@ -1709,6 +1709,876 @@ exports[`SelectSpecies should render correctly 1`] = `
               </View>
             </View>
           </View>
+          <View
+            index={10}
+            onLayout={[Function]}
+            style={
+              {
+                "flexDirection": "column",
+                "height": undefined,
+                "left": 0,
+                "maxHeight": undefined,
+                "maxWidth": undefined,
+                "minHeight": undefined,
+                "minWidth": undefined,
+                "opacity": 1,
+                "position": "absolute",
+                "top": 1000,
+                "width": 400,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "marginBottom": 18,
+                  "marginLeft": 24,
+                }
+              }
+            >
+              <View
+                accessibilityRole="button"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": undefined,
+                    "disabled": false,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "flexDirection": "row",
+                    "flexWrap": "nowrap",
+                    "opacity": 1,
+                    "width": 750,
+                  }
+                }
+              >
+                <View
+                  accessibilityIgnoresInvertColors={true}
+                  style={
+                    {
+                      "borderRadius": 40,
+                      "height": 80,
+                      "marginRight": 24,
+                      "width": 80,
+                    }
+                  }
+                >
+                  <Image
+                    source={
+                      {
+                        "testUri": "../../../assets/iconicTaxa/img-nullobs-amphibian.webp",
+                      }
+                    }
+                    style={
+                      [
+                        {
+                          "bottom": 0,
+                          "left": 0,
+                          "position": "absolute",
+                          "right": 0,
+                          "top": 0,
+                        },
+                        {
+                          "height": 80,
+                          "width": 80,
+                        },
+                        {
+                          "borderRadius": 40,
+                          "height": 80,
+                          "marginRight": 24,
+                          "width": 80,
+                        },
+                      ]
+                    }
+                  />
+                  <Image
+                    style={
+                      {
+                        "borderRadius": 40,
+                        "height": 80,
+                        "marginRight": 24,
+                        "width": 80,
+                      }
+                    }
+                  />
+                </View>
+                <View
+                  style={
+                    {
+                      "maxWidth": 220,
+                    }
+                  }
+                >
+                  <Text
+                    allowFontScaling={true}
+                    style={
+                      [
+                        {
+                          "textAlign": "left",
+                        },
+                        [
+                          {
+                            "color": "#000000",
+                            "fontFamily": "Lato-Regular",
+                          },
+                          {
+                            "flexDirection": "row",
+                            "flexWrap": "wrap",
+                            "fontSize": 20,
+                          },
+                        ],
+                      ]
+                    }
+                  >
+                    Amphibians
+                  </Text>
+                  <Text
+                    allowFontScaling={true}
+                    style={
+                      [
+                        {
+                          "textAlign": "left",
+                        },
+                        [
+                          {
+                            "color": "#000000",
+                            "fontFamily": "Lato-Italic",
+                          },
+                          {
+                            "flexDirection": "row",
+                            "flexWrap": "wrap",
+                            "fontSize": 15,
+                            "marginTop": 12,
+                          },
+                        ],
+                      ]
+                    }
+                  >
+                    Amphibia
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
+          <View
+            index={11}
+            onLayout={[Function]}
+            style={
+              {
+                "flexDirection": "column",
+                "height": undefined,
+                "left": 0,
+                "maxHeight": undefined,
+                "maxWidth": undefined,
+                "minHeight": undefined,
+                "minWidth": undefined,
+                "opacity": 1,
+                "position": "absolute",
+                "top": 1100,
+                "width": 400,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "marginBottom": 18,
+                  "marginLeft": 24,
+                }
+              }
+            >
+              <View
+                accessibilityRole="button"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": undefined,
+                    "disabled": false,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "flexDirection": "row",
+                    "flexWrap": "nowrap",
+                    "opacity": 1,
+                    "width": 750,
+                  }
+                }
+              >
+                <View
+                  accessibilityIgnoresInvertColors={true}
+                  style={
+                    {
+                      "borderRadius": 40,
+                      "height": 80,
+                      "marginRight": 24,
+                      "width": 80,
+                    }
+                  }
+                >
+                  <Image
+                    source={
+                      {
+                        "testUri": "../../../assets/iconicTaxa/img-nullobs-reptile.webp",
+                      }
+                    }
+                    style={
+                      [
+                        {
+                          "bottom": 0,
+                          "left": 0,
+                          "position": "absolute",
+                          "right": 0,
+                          "top": 0,
+                        },
+                        {
+                          "height": 80,
+                          "width": 80,
+                        },
+                        {
+                          "borderRadius": 40,
+                          "height": 80,
+                          "marginRight": 24,
+                          "width": 80,
+                        },
+                      ]
+                    }
+                  />
+                  <Image
+                    style={
+                      {
+                        "borderRadius": 40,
+                        "height": 80,
+                        "marginRight": 24,
+                        "width": 80,
+                      }
+                    }
+                  />
+                </View>
+                <View
+                  style={
+                    {
+                      "maxWidth": 220,
+                    }
+                  }
+                >
+                  <Text
+                    allowFontScaling={true}
+                    style={
+                      [
+                        {
+                          "textAlign": "left",
+                        },
+                        [
+                          {
+                            "color": "#000000",
+                            "fontFamily": "Lato-Regular",
+                          },
+                          {
+                            "flexDirection": "row",
+                            "flexWrap": "wrap",
+                            "fontSize": 20,
+                          },
+                        ],
+                      ]
+                    }
+                  >
+                    Reptiles
+                  </Text>
+                  <Text
+                    allowFontScaling={true}
+                    style={
+                      [
+                        {
+                          "textAlign": "left",
+                        },
+                        [
+                          {
+                            "color": "#000000",
+                            "fontFamily": "Lato-Italic",
+                          },
+                          {
+                            "flexDirection": "row",
+                            "flexWrap": "wrap",
+                            "fontSize": 15,
+                            "marginTop": 12,
+                          },
+                        ],
+                      ]
+                    }
+                  >
+                    Reptilia
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
+          <View
+            index={12}
+            onLayout={[Function]}
+            style={
+              {
+                "flexDirection": "column",
+                "height": undefined,
+                "left": 0,
+                "maxHeight": undefined,
+                "maxWidth": undefined,
+                "minHeight": undefined,
+                "minWidth": undefined,
+                "opacity": 1,
+                "position": "absolute",
+                "top": 1200,
+                "width": 400,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "marginBottom": 18,
+                  "marginLeft": 24,
+                }
+              }
+            >
+              <View
+                accessibilityRole="button"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": undefined,
+                    "disabled": false,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "flexDirection": "row",
+                    "flexWrap": "nowrap",
+                    "opacity": 1,
+                    "width": 750,
+                  }
+                }
+              >
+                <View
+                  accessibilityIgnoresInvertColors={true}
+                  style={
+                    {
+                      "borderRadius": 40,
+                      "height": 80,
+                      "marginRight": 24,
+                      "width": 80,
+                    }
+                  }
+                >
+                  <Image
+                    source={
+                      {
+                        "testUri": "../../../assets/iconicTaxa/img-nullobs-fish.webp",
+                      }
+                    }
+                    style={
+                      [
+                        {
+                          "bottom": 0,
+                          "left": 0,
+                          "position": "absolute",
+                          "right": 0,
+                          "top": 0,
+                        },
+                        {
+                          "height": 80,
+                          "width": 80,
+                        },
+                        {
+                          "borderRadius": 40,
+                          "height": 80,
+                          "marginRight": 24,
+                          "width": 80,
+                        },
+                      ]
+                    }
+                  />
+                  <Image
+                    style={
+                      {
+                        "borderRadius": 40,
+                        "height": 80,
+                        "marginRight": 24,
+                        "width": 80,
+                      }
+                    }
+                  />
+                </View>
+                <View
+                  style={
+                    {
+                      "maxWidth": 220,
+                    }
+                  }
+                >
+                  <Text
+                    allowFontScaling={true}
+                    style={
+                      [
+                        {
+                          "textAlign": "left",
+                        },
+                        [
+                          {
+                            "color": "#000000",
+                            "fontFamily": "Lato-Regular",
+                          },
+                          {
+                            "flexDirection": "row",
+                            "flexWrap": "wrap",
+                            "fontSize": 20,
+                          },
+                        ],
+                      ]
+                    }
+                  >
+                    Fish
+                  </Text>
+                  <Text
+                    allowFontScaling={true}
+                    style={
+                      [
+                        {
+                          "textAlign": "left",
+                        },
+                        [
+                          {
+                            "color": "#000000",
+                            "fontFamily": "Lato-Italic",
+                          },
+                          {
+                            "flexDirection": "row",
+                            "flexWrap": "wrap",
+                            "fontSize": 15,
+                            "marginTop": 12,
+                          },
+                        ],
+                      ]
+                    }
+                  >
+                    Actinopterygii
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
+          <View
+            index={13}
+            onLayout={[Function]}
+            style={
+              {
+                "flexDirection": "column",
+                "height": undefined,
+                "left": 0,
+                "maxHeight": undefined,
+                "maxWidth": undefined,
+                "minHeight": undefined,
+                "minWidth": undefined,
+                "opacity": 1,
+                "position": "absolute",
+                "top": 1300,
+                "width": 400,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "marginBottom": 18,
+                  "marginLeft": 24,
+                }
+              }
+            >
+              <View
+                accessibilityRole="button"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": undefined,
+                    "disabled": false,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "flexDirection": "row",
+                    "flexWrap": "nowrap",
+                    "opacity": 1,
+                    "width": 750,
+                  }
+                }
+              >
+                <View
+                  accessibilityIgnoresInvertColors={true}
+                  style={
+                    {
+                      "borderRadius": 40,
+                      "height": 80,
+                      "marginRight": 24,
+                      "width": 80,
+                    }
+                  }
+                >
+                  <Image
+                    source={
+                      {
+                        "testUri": "../../../assets/iconicTaxa/img-nullobs-snail.webp",
+                      }
+                    }
+                    style={
+                      [
+                        {
+                          "bottom": 0,
+                          "left": 0,
+                          "position": "absolute",
+                          "right": 0,
+                          "top": 0,
+                        },
+                        {
+                          "height": 80,
+                          "width": 80,
+                        },
+                        {
+                          "borderRadius": 40,
+                          "height": 80,
+                          "marginRight": 24,
+                          "width": 80,
+                        },
+                      ]
+                    }
+                  />
+                  <Image
+                    style={
+                      {
+                        "borderRadius": 40,
+                        "height": 80,
+                        "marginRight": 24,
+                        "width": 80,
+                      }
+                    }
+                  />
+                </View>
+                <View
+                  style={
+                    {
+                      "maxWidth": 220,
+                    }
+                  }
+                >
+                  <Text
+                    allowFontScaling={true}
+                    style={
+                      [
+                        {
+                          "textAlign": "left",
+                        },
+                        [
+                          {
+                            "color": "#000000",
+                            "fontFamily": "Lato-Regular",
+                          },
+                          {
+                            "flexDirection": "row",
+                            "flexWrap": "wrap",
+                            "fontSize": 20,
+                          },
+                        ],
+                      ]
+                    }
+                  >
+                    Mollusks
+                  </Text>
+                  <Text
+                    allowFontScaling={true}
+                    style={
+                      [
+                        {
+                          "textAlign": "left",
+                        },
+                        [
+                          {
+                            "color": "#000000",
+                            "fontFamily": "Lato-Italic",
+                          },
+                          {
+                            "flexDirection": "row",
+                            "flexWrap": "wrap",
+                            "fontSize": 15,
+                            "marginTop": 12,
+                          },
+                        ],
+                      ]
+                    }
+                  >
+                    Mollusca
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
+          <View
+            index={14}
+            onLayout={[Function]}
+            style={
+              {
+                "flexDirection": "column",
+                "height": undefined,
+                "left": 0,
+                "maxHeight": undefined,
+                "maxWidth": undefined,
+                "minHeight": undefined,
+                "minWidth": undefined,
+                "opacity": 1,
+                "position": "absolute",
+                "top": 1400,
+                "width": 400,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "marginBottom": 18,
+                  "marginLeft": 24,
+                }
+              }
+            >
+              <View
+                accessibilityRole="button"
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": undefined,
+                    "disabled": false,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onClick={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "flexDirection": "row",
+                    "flexWrap": "nowrap",
+                    "opacity": 1,
+                    "width": 750,
+                  }
+                }
+              >
+                <View
+                  accessibilityIgnoresInvertColors={true}
+                  style={
+                    {
+                      "borderRadius": 40,
+                      "height": 80,
+                      "marginRight": 24,
+                      "width": 80,
+                    }
+                  }
+                >
+                  <Image
+                    source={
+                      {
+                        "testUri": "../../../assets/iconicTaxa/img-nullobs-unknown.webp",
+                      }
+                    }
+                    style={
+                      [
+                        {
+                          "bottom": 0,
+                          "left": 0,
+                          "position": "absolute",
+                          "right": 0,
+                          "top": 0,
+                        },
+                        {
+                          "height": 80,
+                          "width": 80,
+                        },
+                        {
+                          "borderRadius": 40,
+                          "height": 80,
+                          "marginRight": 24,
+                          "width": 80,
+                        },
+                      ]
+                    }
+                  />
+                  <Image
+                    style={
+                      {
+                        "borderRadius": 40,
+                        "height": 80,
+                        "marginRight": 24,
+                        "width": 80,
+                      }
+                    }
+                  />
+                </View>
+                <View
+                  style={
+                    {
+                      "maxWidth": 220,
+                    }
+                  }
+                >
+                  <Text
+                    allowFontScaling={true}
+                    style={
+                      [
+                        {
+                          "textAlign": "left",
+                        },
+                        [
+                          {
+                            "color": "#000000",
+                            "fontFamily": "Lato-Regular",
+                          },
+                          {
+                            "flexDirection": "row",
+                            "flexWrap": "wrap",
+                            "fontSize": 20,
+                          },
+                        ],
+                      ]
+                    }
+                  >
+                    Protozoans
+                  </Text>
+                  <Text
+                    allowFontScaling={true}
+                    style={
+                      [
+                        {
+                          "textAlign": "left",
+                        },
+                        [
+                          {
+                            "color": "#000000",
+                            "fontFamily": "Lato-Italic",
+                          },
+                          {
+                            "flexDirection": "row",
+                            "flexWrap": "wrap",
+                            "fontSize": 15,
+                            "marginTop": 12,
+                          },
+                        ],
+                      ]
+                    }
+                  >
+                    Protozoa
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
         </View>
         <View
           style={

@@ -4,7 +4,7 @@ import type { AnimatedStyle } from "react-native-reanimated";
 import Animated from "react-native-reanimated";
 
 import type { Coordinates } from "./hooks/useFocusTap";
-import { HALF_SIZE_FOCUS_BOX  } from "./hooks/useFocusTap";
+import { HALF_SIZE_FOCUS_BOX } from "./hooks/useFocusTap";
 
 interface Props {
   animatedStyle: AnimatedStyle;

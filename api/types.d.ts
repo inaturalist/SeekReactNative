@@ -151,6 +151,19 @@ export interface ApiAnnouncementsSearchParams extends ApiParams {
   placement?: string;
 }
 
+// /taxa/nearby is a Seek-only endpoint inaturalistjs does not wrap
+export interface ApiTaxaNearbyParams {
+  lat: number;
+  lng: number | null;
+  locale: string;
+  observed_on: Date;
+  per_page: number;
+  seek_exceptions: boolean;
+  // a single id, or a comma-separated list of ids
+  taxon_id?: number | string;
+  without_taxon_id?: string;
+}
+
 export interface ApiObservationsCreateParams {
   observation: {
     captive_flag: boolean | null;
@@ -170,6 +183,4 @@ export interface ApiObservationsCreateParams {
 export interface ApiObservationPhotosCreateParams {
   "observation_photo[observation_id]": number | null;
   "observation_photo[uuid]": string | null;
-  // an inaturalistjs FileUpload
-  file: object;
 }

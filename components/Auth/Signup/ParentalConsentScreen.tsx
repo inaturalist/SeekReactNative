@@ -1,14 +1,12 @@
 import React, { useState } from "react";
 import { View } from "react-native";
 
+import { requestParentalConsent } from "../../../api/auth";
 import i18n from "../../../i18n";
 import styles from "../../../styles/auth/signup";
 import { colors } from "../../../styles/global";
 import { baseTextStyles } from "../../../styles/textStyles";
-import EnvConfig from "../../../utility/envConfig";
-import { createJwtToken } from "../../../utility/helpers";
 import { checkIsEmailValid } from "../../../utility/loginHelpers";
-import createUserAgent from "../../../utility/userAgent";
 import type { RootStackScreenProps } from "../../Navigation/types";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 import GreenText from "../../UIComponents/GreenText";
@@ -30,27 +28,8 @@ const ParentalConsentScreen = ( { navigation }: RootStackScreenProps<"Parent"> )
     };
 
     setLoading( true );
-    const token = createJwtToken();
-
-    const params = {
-      email,
-    };
-
-    const headers = {
-      "Content-Type": "application/json",
-      "Authorization": token,
-      "User-Agent": createUserAgent(),
-    };
-
-    const site = EnvConfig.oauthApiURL;
-
-    fetch( `${site}/users/parental_consent`, {
-      method: "POST",
-      body: JSON.stringify( params ),
-      headers,
-    } )
-      .then( ( responseJson ) => {
-        const { status } = responseJson;
+    requestParentalConsent( email )
+      .then( ( status ) => {
         if ( status === 204 ) {
           setLoading( false );
           submit();

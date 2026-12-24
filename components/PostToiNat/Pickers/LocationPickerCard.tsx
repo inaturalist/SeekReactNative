@@ -12,9 +12,9 @@ import posting from "../../../assets/posting";
 import i18n from "../../../i18n";
 import styles from "../../../styles/posting/postToiNat";
 import { baseTextStyles } from "../../../styles/textStyles";
+import type { EditedObservation } from "../../../types/domain";
 import { truncateCoordinates } from "../../../utility/locationHelpers";
 import StyledText from "../../UIComponents/StyledText";
-import type { EditedObservation } from "../types";
 import LocationPicker from "./LocationPicker";
 
 interface Props {

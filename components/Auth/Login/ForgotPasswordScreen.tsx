@@ -2,13 +2,11 @@ import { useNavigation } from "@react-navigation/native";
 import React, { useState } from "react";
 import { View } from "react-native";
 
+import { requestPasswordReset } from "../../../api/auth";
 import i18n from "../../../i18n";
 import styles from "../../../styles/auth/login";
 import { baseTextStyles } from "../../../styles/textStyles";
-import EnvConfig from "../../../utility/envConfig";
-import { createJwtToken } from "../../../utility/helpers";
 import { checkIsEmailValid } from "../../../utility/loginHelpers";
-import createUserAgent from "../../../utility/userAgent";
 import type { RootStackScreenProps } from "../../Navigation/types";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
 import GreenText from "../../UIComponents/GreenText";
@@ -21,26 +19,9 @@ const ForgotPasswordScreen = ( ) => {
   const { navigate } = useNavigation<RootStackScreenProps<"Forgot">["navigation"]>( );
   const [email, setEmail] = useState( "" );
   const [error, setError] = useState( false );
-  const token = createJwtToken( );
 
   const emailForgotPassword = ( ) => {
-
-    const params = { user: { email } };
-
-    const headers = {
-      "Content-Type": "application/json",
-      "User-Agent": createUserAgent( ),
-      "Authorization": token,
-    };
-
-    const site = EnvConfig.oauthApiURL;
-
-    fetch( `${site}/users/password`, {
-      method: "POST",
-      body: JSON.stringify( params ),
-      headers,
-    } ).then( ( responseJson ) => {
-      const { status } = responseJson;
+    requestPasswordReset( email ).then( ( status ) => {
       if ( status === 200 ) {
         navigate( "PasswordEmail" );
       }

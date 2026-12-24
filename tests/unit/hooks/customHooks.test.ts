@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react-native";
+import { renderHook, waitFor } from "@testing-library/react-native";
 
 import type inatjsMock from "../../../__mocks__/inaturalistjs";
 import {
@@ -24,26 +24,20 @@ describe( "useUploadedObservationCount", () => {
     const { result } = renderHook( () =>
       useUploadedObservationCount( { login, username } )
     );
-    await act( () => result.current );
-
-    expect( result.current ).toBe( 42 );
+    await waitFor( () => expect( result.current ).toBe( 42 ) );
   } );
 
   test( "should return number of uploaded observations for one year correctly", async () => {
     const { result } = renderHook( () =>
       useUploadedObservationCount( { login, username, year } )
     );
-    await act( () => result.current );
-
-    expect( result.current ).toBe( 12 );
+    await waitFor( () => expect( result.current ).toBe( 12 ) );
   } );
 } );
 
 describe( "useSpeciesCount", () => {
   test( "should return number of recorded species correctly", async () => {
     const { result } = renderHook( () => useSpeciesCount( ) );
-    await act( () => result.current );
-
-    expect( result.current ).toBe( 42 );
+    await waitFor( () => expect( result.current ).toBe( 42 ) );
   } );
 } );

@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "tests/jest-utils";
+import { flushAnimationFrame, render, screen } from "tests/jest-utils";
 
 import SelectSpecies from "../../../../components/PostToiNat/SelectSpecies";
 
@@ -25,6 +25,7 @@ describe( "SelectSpecies", () => {
     renderScreen();
 
     const container = await screen.findByTestId( containerID );
+    await flushAnimationFrame( );
     expect( container ).toBeTruthy();
 
     // Create snapshot

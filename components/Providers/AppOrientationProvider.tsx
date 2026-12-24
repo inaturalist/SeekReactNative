@@ -10,7 +10,7 @@ const landscape = ( ) => {
 const AppOrientationContext = React.createContext<
   {
     isLandscape: boolean;
-    isTablet: boolean | null;
+    isTablet: boolean;
     width: number;
     height: number;
   } | undefined
@@ -18,17 +18,16 @@ const AppOrientationContext = React.createContext<
 
 const AppOrientationProvider = ( { children }: React.PropsWithChildren ) => {
   const [isLandscape, setIsLandscape] = React.useState( landscape );
-  const [isTablet, setIsTablet] = React.useState<boolean | null>( null );
+  // isTablet is synchronous, so read it once instead of setting it after the first render
+  const [isTablet] = React.useState( DeviceInfo.isTablet );
 
   const dim = Dimensions.get( "screen" );
 
   React.useEffect( ( ) => {
-    const tablet = async ( ) => setIsTablet( await DeviceInfo.isTablet( ) );
     // adapted from https://adrianhall.github.io/react%20native/2017/07/26/handling-orientation-changes-in-react-native/
     Dimensions.addEventListener( "change", ( ) => {
       setIsLandscape( landscape );
     } );
-    tablet( );
   }, [] );
 
   const value = {

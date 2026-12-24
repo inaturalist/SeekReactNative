@@ -6,30 +6,30 @@ import React, {
 } from "react";
 import Modal from "react-native-modal";
 
-import type BadgeRealm from "../../models/BadgeRealm";
-import type ChallengeRealm from "../../models/ChallengeRealm";
+import { checkForNewBadges } from "../../localCollection/badges";
+import { checkForChallengesCompleted } from "../../localCollection/challenges";
+import { speciesCount } from "../../localCollection/observations";
+import { showStoreReview } from "../../localCollection/reviews";
+import type { BadgePOJO, ChallengePOJO } from "../../localCollection/types";
+import type { Observation } from "../../types/domain";
 import assertNever from "../../utility/assertNever";
-import { checkForNewBadges } from "../../utility/badgeHelpers";
-import { checkForChallengesCompleted, setChallengeProgress } from "../../utility/challengeHelpers";
 import { useCommonName } from "../../utility/customHooks/useCommonName";
-import { fetchNumberSpeciesSeen, setRoute, StoredRoutes } from "../../utility/helpers";
-import { showStoreReview } from "../../utility/reviewHelpers";
+import { setChallengeProgress, setRoute, StoredRoutes } from "../../utility/deviceSettings";
 import ChallengeEarnedModal from "../Modals/ChallengeEarnedModal";
 import FlagModal from "../Modals/FlagModal";
 import LevelModal from "../Modals/LevelModal";
 import ReplacePhotoModal from "../Modals/ReplacePhotoModal";
 import type { DrawerStackScreenProps } from "../Navigation/types";
-import type { Observation } from "../Providers/ObservationProvider";
 import { useSpeciesDetail } from "../Providers/SpeciesDetailProvider";
 import Toasts from "../Toasts/Toasts";
 import RNModal from "../UIComponents/Modals/Modal";
 
 interface State {
-  latestLevel: BadgeRealm | null;
+  latestLevel: BadgePOJO | null;
   levelShown: boolean | null;
-  badge: BadgeRealm | null;
-  challenge: ChallengeRealm | null;
-  challengeInProgress: ChallengeRealm | null;
+  badge: BadgePOJO | null;
+  challenge: ChallengePOJO | null;
+  challengeInProgress: ChallengePOJO | null;
   challengeShown: boolean;
   challengeModal: boolean;
   levelModal: boolean;
@@ -46,8 +46,8 @@ enum ACTION_TYPE {
 }
 
 type Action =
-  | { type: ACTION_TYPE.SET_BADGES; latestLevel: BadgeRealm | null; latestBadge: BadgeRealm | null }
-  | { type: ACTION_TYPE.SET_CHALLENGES; challenge: ChallengeRealm | null; challengeInProgress: ChallengeRealm | null }
+  | { type: ACTION_TYPE.SET_BADGES; latestLevel: BadgePOJO | null; latestBadge: BadgePOJO | null }
+  | { type: ACTION_TYPE.SET_CHALLENGES; challenge: ChallengePOJO | null; challengeInProgress: ChallengePOJO | null }
   | { type: ACTION_TYPE.SET_CHALLENGE_MODAL; challengeModal: boolean; challengeShown: boolean }
   | { type: ACTION_TYPE.SET_LEVEL_MODAL; levelModal: boolean; levelShown: boolean }
   | { type: ACTION_TYPE.CLOSE_REPLACE_PHOTO_MODAL }
@@ -156,8 +156,8 @@ const MatchModals = ( {
 
   useEffect( ( ) => {
     if ( levelModal ) {
-      fetchNumberSpeciesSeen( ).then( ( speciesCount ) => {
-        if ( speciesCount === 30 || speciesCount === 75 ) {
+      speciesCount( ).catch( ( ) => 0 ).then( ( count ) => {
+        if ( count === 30 || count === 75 ) {
           // trigger review at 30 and 75 species
           showStoreReview( );
         }

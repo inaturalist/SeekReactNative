@@ -11,8 +11,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import type BadgeRealm from "../../models/BadgeRealm";
-import type ChallengeRealm from "../../models/ChallengeRealm";
+import type { BadgePOJO, ChallengePOJO } from "../../localCollection/types";
 import { viewStyles } from "../../styles/toasts/badgeToast";
 import BadgeToast from "./BadgeToast";
 import ChallengeToast from "./ChallengeToast";
@@ -20,8 +19,8 @@ import ChallengeToast from "./ChallengeToast";
 const { height } = Dimensions.get( "window" );
 
 interface Props {
-  badge?: BadgeRealm | null;
-  challenge?: ChallengeRealm | null;
+  badge?: BadgePOJO | null;
+  challenge?: ChallengePOJO | null;
 }
 
 const ENTRANCE_SPEED = 700;

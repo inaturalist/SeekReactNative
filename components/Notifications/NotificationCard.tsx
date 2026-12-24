@@ -1,7 +1,7 @@
 import { useNavigation } from "@react-navigation/native";
 import * as React from "react";
 import type {
-  ImageSourcePropType} from "react-native";
+  ImageSourcePropType } from "react-native";
 import {
   Image,
   TouchableOpacity,
@@ -11,17 +11,17 @@ import {
 import badges from "../../assets/badges";
 import notifications from "../../assets/notifications";
 import i18n from "../../i18n";
-import type NotificationRealm from "../../models/NotificationRealm";
+import { markNotificationAsSeen } from "../../localCollection/notifications";
+import type { NotificationPOJO } from "../../localCollection/types";
 import { imageStyles, textStyles, viewStyles } from "../../styles/notifications";
 import { baseTextStyles } from "../../styles/textStyles";
 import challengesDict from "../../utility/dictionaries/challengesDict";
-import { markNotificationAsSeen } from "../../utility/notificationHelpers";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useChallenge } from "../Providers/ChallengeProvider";
 import StyledText from "../UIComponents/StyledText";
 
 interface Props {
-  readonly item: NotificationRealm;
+  readonly item: NotificationPOJO;
 }
 
 const NotificationCard = ( { item }: Props ) => {

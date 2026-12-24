@@ -5,7 +5,8 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import type { CameraDevice, CameraPhotoOutput, CameraRef } from "react-native-vision-camera";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { LogLevels, logToApi } from "../../../utility/apiCalls";
+import { LogLevels, logToApi } from "../../../api/log";
+import type { LogMessage } from "../../../utility/cameraHelpers";
 import {
   useIsForeground,
   useTruncatedUserCoords,
@@ -29,11 +30,6 @@ export interface ErrorMessage {
 export interface ReasonMessage {
   nativeEvent: {
     reason?: string;
-  };
-}
-export interface LogMessage {
-  nativeEvent: {
-    log: string;
   };
 }
 

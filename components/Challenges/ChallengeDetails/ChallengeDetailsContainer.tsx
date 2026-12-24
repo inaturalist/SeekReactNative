@@ -4,7 +4,7 @@ import { Image, View } from "react-native";
 
 import logos from "../../../assets/logos";
 import i18n from "../../../i18n";
-import type { ChallengePOJO } from "../../../models/ChallengeRealm";
+import type { ChallengePOJO } from "../../../localCollection/types";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/challenges/challengeDetails";
 import { baseTextStyles } from "../../../styles/textStyles";
 import type { DrawerStackScreenProps } from "../../Navigation/types";

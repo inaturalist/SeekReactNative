@@ -32,7 +32,7 @@ const SpeciesPhotosLandscape = ( { loading, photos, id }: Props ) => {
   const seenTaxa = useSeenTaxa( id );
   const userPhoto = useUserPhoto( seenTaxa );
 
-  const renderPhoto = ( { item }: { item: Photo; index: number} ) => {
+  const renderPhoto = ( { item }: { item: Photo; index: number } ) => {
     const photo = item;
 
     return (

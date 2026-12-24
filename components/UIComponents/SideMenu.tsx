@@ -7,7 +7,8 @@ import logoImages from "../../assets/logos";
 import i18n from "../../i18n";
 import { baseTextStyles } from "../../styles/textStyles";
 import { imageStyles, textStyles, viewStyles } from "../../styles/uiComponents/sideMenu";
-import { capitalizeNames, setRoute, StoredRoutes } from "../../utility/helpers";
+import { setRoute, StoredRoutes } from "../../utility/deviceSettings";
+import { capitalizeNames } from "../../utility/helpers";
 import StyledText from "./StyledText";
 
 // Only navigate is used, so a test can pass a fake without the full drawer helpers

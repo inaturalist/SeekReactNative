@@ -1,5 +1,8 @@
-import { render } from "@testing-library/react-native";
+import { render, within } from "@testing-library/react-native";
 import React from "react";
+import type { ImageProps, ViewProps } from "react-native";
+import { Image, StyleSheet } from "react-native";
+import type { ReactTestInstance } from "react-test-renderer";
 
 import RootStack from "../../components/Navigation/RootStack";
 import type { RootStackParamList } from "../../components/Navigation/types";
@@ -21,5 +24,19 @@ const renderApp = ( ...[name, params]: RouteArgs | [] ) => render(
   </AppProviders>
 );
 
+// FlashList places its cells by their top; the tree has them in the order they were created
+const topInList = ( node: ReactTestInstance | null ): number => {
+  if ( !node ) { return 0; }
+  const top = StyleSheet.flatten( ( node.props as ViewProps ).style )?.top;
+  return typeof top === "number" ? top : topInList( node.parent );
+};
+
+// The sources of the photos and icons inside an element; those in a vertical FlashList come top to bottom.
+// Most images have no label, so no other query finds them.
+const imageSources = ( container: ReactTestInstance ) => within( container )
+  .UNSAFE_queryAllByType( Image )
+  .sort( ( a, b ) => topInList( a ) - topInList( b ) )
+  .map( ( { props } ) => ( props as ImageProps ).source );
+
 export * from "@testing-library/react-native";
-export { renderApp };
+export { imageSources, renderApp };

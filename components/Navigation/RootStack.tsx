@@ -1,3 +1,4 @@
+import type { InitialState } from "@react-navigation/native";
 import { NavigationContainer } from "@react-navigation/native";
 import type { StackCardInterpolationProps } from "@react-navigation/stack";
 import { CardStyleInterpolators, createStackNavigator } from "@react-navigation/stack";
@@ -46,7 +47,12 @@ const modal = { presentation: "modal" } as const;
 
 const Stack = createStackNavigator<RootStackParamList>( );
 
-const App = ( ) => {
+interface Props {
+  // where to start instead of the splash screen, for integration tests
+  initialState?: InitialState;
+}
+
+const App = ( { initialState }: Props ) => {
   useAppLog( );
 
   const navigationRef = useRef( null );
@@ -54,7 +60,7 @@ const App = ( ) => {
   useReactNavigationDevTools( { ref: navigationRef } );
   
   return (
-    <NavigationContainer ref={navigationRef}>
+    <NavigationContainer ref={navigationRef} initialState={initialState}>
       <Stack.Navigator >
         <Stack.Group screenOptions={screenOptions}>
           <Stack.Screen name="Splash" component={Splash} options={defaultConfig} />

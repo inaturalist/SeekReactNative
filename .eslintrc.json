@@ -189,8 +189,8 @@
       }
     },
     {
-      // The device settings module owns device storage; its test seeds legacy values and the Jest setup mocks it
-      "files": ["utility/deviceSettings.ts", "tests/unit/utility/deviceSettings.test.ts", "tests/jest.setup.ts"],
+      // The device settings module owns device storage; its test seeds legacy values, and the Jest setup mocks it and clears it between integration tests
+      "files": ["utility/deviceSettings.ts", "tests/unit/utility/deviceSettings.test.ts", "tests/jest.setup.ts", "tests/integration.post-setup.ts"],
       "rules": {
         "no-restricted-imports": "off"
       }
@@ -224,9 +224,9 @@
       }
     },
     {
-      // The local collection module owns Realm and its model classes; its tests seed a real in-memory Realm and the Jest setup shuts it down.
+      // The local collection module owns Realm and its model classes; its tests and the integration tests seed a real in-memory Realm, and the Jest setup shuts it down.
       // Overrides replace rule options, so keep the rest of the root no-restricted-imports in sync here
-      "files": ["localCollection/**/*", "tests/unit/localCollection/**/*", "tests/helpers/inMemoryRealmConfig.ts", "tests/jest.post-setup.ts"],
+      "files": ["localCollection/**/*", "tests/unit/localCollection/**/*", "tests/helpers/inMemoryRealmConfig.ts", "tests/helpers/localCollection.ts", "tests/jest.post-setup.ts"],
       "rules": {
         "no-restricted-imports": [
           2,

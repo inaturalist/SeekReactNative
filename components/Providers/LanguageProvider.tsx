@@ -30,8 +30,9 @@ const LanguageProvider = ( { children }: React.PropsWithChildren ) => {
     // do not wait for commonNames setup to complete. It could take a while to
     // add all names to Realm and we don't want to hold up the UI as names
     // are not needed immediately
-    setTimeout( ( ) => setupCommonNames( preferredLanguage ), 5000 );
+    const timer = setTimeout( ( ) => setupCommonNames( preferredLanguage ), 5000 );
     loadUserLanguagePreference( preferredLanguage );
+    return ( ) => clearTimeout( timer );
   }, [preferredLanguage] );
 
   React.useEffect( ( ) => {

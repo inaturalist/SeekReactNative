@@ -1,6 +1,8 @@
 import type { Config } from "jest";
 
-const config: Config = {
+type ProjectConfig = Exclude<NonNullable<Config["projects"]>[number], string>;
+
+const shared = {
   preset: "@react-native/jest-preset",
   // an unrestored console.error spy would otherwise hide errors from later tests
   restoreMocks: true,
@@ -17,8 +19,24 @@ const config: Config = {
     "<rootDir>/tests/worklets.setup.ts",
     "<rootDir>/tests/jest.setup.ts",
   ],
-  testMatch: ["<rootDir>/tests/**/*.test.{js,ts,tsx}"],
   setupFilesAfterEnv: ["<rootDir>/tests/jest.post-setup.ts"],
+} satisfies ProjectConfig;
+
+const config: Config = {
+  projects: [
+    {
+      ...shared,
+      displayName: "unit",
+      testMatch: ["<rootDir>/tests/unit/**/*.test.{ts,tsx}"],
+    },
+    {
+      ...shared,
+      displayName: "integration",
+      testMatch: ["<rootDir>/tests/integration/**/*.test.{ts,tsx}"],
+      setupFiles: [...shared.setupFiles, "<rootDir>/tests/integration.setup.ts"],
+      setupFilesAfterEnv: [...shared.setupFilesAfterEnv, "<rootDir>/tests/integration.post-setup.ts"],
+    },
+  ],
 };
 
 export default config;

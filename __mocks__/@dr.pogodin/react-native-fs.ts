@@ -4,7 +4,8 @@ export const appendFile = jest.fn( );
 export const CachesDirectoryPath = "caches/directory/path";
 export const DocumentDirectoryPath = "document/directory/path";
 export const TemporaryDirectoryPath = "temporary/directory/path";
-export const exists = jest.fn( async ( name: string ) => !name.includes( "sentinelFiles" ) );
+// "large" is where Seek version 1 kept its photos; a new install has none
+export const exists = jest.fn( async ( name: string ) => !name.includes( "sentinelFiles" ) && !name.includes( "/large/" ) );
 export const moveFile = async ( ) => "testdata";
 export const copyFile = async ( ) => "testdata";
 export const copyAssetsFileIOS = async ( ) => "testdata";

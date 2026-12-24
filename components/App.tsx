@@ -15,22 +15,12 @@ import {
   setJSExceptionHandler,
   setNativeExceptionHandler,
 } from "react-native-exception-handler";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { LogLevels, logToApi } from "../api/log";
 import { log } from "../react-native-logs.config";
 import { devToolsStorageAdapter } from "../utility/deviceSettings";
-import ErrorBoundary from "./ErrorBoundary";
 import RootStack from "./Navigation/RootStack";
-import { AppOrientationProvider } from "./Providers/AppOrientationProvider";
-import { CameraLocationPreferenceProvider } from "./Providers/CameraLocationPreferenceProvider";
-import { ChallengeProvider } from "./Providers/ChallengeProvider";
-import { LanguageProvider } from "./Providers/LanguageProvider";
-import { ObservationProvider } from "./Providers/ObservationProvider";
-import { SpeciesDetailProvider } from "./Providers/SpeciesDetailProvider";
-import { SpeciesNearbyProvider } from "./Providers/SpeciesNearbyProvider";
-import { UserLoginProvider } from "./Providers/UserLoginProvider";
+import AppProviders from "./Providers/AppProviders";
 
 const logger = log.extend( "App.tsx" );
 
@@ -86,8 +76,6 @@ setNativeExceptionHandler(
   true // Enable on iOS
 );
 
-const style = { flex: 1 } as const;
-
 const storageAdapters = [devToolsStorageAdapter];
 
 const App = ( ) => {
@@ -106,29 +94,9 @@ const App = ( ) => {
   }, [] );
 
   return (
-    <AppOrientationProvider>
-      <UserLoginProvider>
-        <LanguageProvider>
-          <CameraLocationPreferenceProvider>
-            <ObservationProvider>
-              <SpeciesNearbyProvider>
-                <ChallengeProvider>
-                  <SpeciesDetailProvider>
-                    <GestureHandlerRootView style={style}>
-                      <SafeAreaProvider>
-                        <ErrorBoundary>
-                          <RootStack />
-                        </ErrorBoundary>
-                      </SafeAreaProvider>
-                    </GestureHandlerRootView>
-                  </SpeciesDetailProvider>
-                </ChallengeProvider>
-              </SpeciesNearbyProvider>
-            </ObservationProvider>
-          </CameraLocationPreferenceProvider>
-        </LanguageProvider>
-      </UserLoginProvider>
-    </AppOrientationProvider>
+    <AppProviders>
+      <RootStack />
+    </AppProviders>
   );
 };
 

@@ -1,0 +1,45 @@
+import Realm from "realm";
+
+import realmConfig from "../../localCollection/models";
+import BadgeRealm from "../../localCollection/models/BadgeRealm";
+import ChallengeRealm from "../../localCollection/models/ChallengeRealm";
+import CommonNamesRealm from "../../localCollection/models/CommonNamesRealm";
+import ObservationRealm from "../../localCollection/models/ObservationRealm";
+import PhotoRealm from "../../localCollection/models/PhotoRealm";
+import TaxonRealm from "../../localCollection/models/TaxonRealm";
+import type { BadgePOJO, ChallengePOJO, ObservationPOJO, TaxonPOJO } from "../../localCollection/types";
+
+interface Contents {
+  observations?: ObservationPOJO[];
+  challenges?: ChallengePOJO[];
+  badges?: BadgePOJO[];
+}
+
+const createTaxon = ( realm: Realm, { defaultPhoto, ...taxon }: TaxonPOJO ) => {
+  if ( taxon.preferredCommonName ) {
+    // screens look a taxon's common name up here and overwrite the one on the taxon
+    realm.create( CommonNamesRealm, { taxon_id: taxon.id, locale: "en", name: taxon.preferredCommonName } );
+  }
+  return realm.create( TaxonRealm, { ...taxon, defaultPhoto: defaultPhoto && realm.create( PhotoRealm, defaultPhoto ) } );
+};
+
+// Puts what the factories build into the in-memory local collection
+const seedLocalCollection = async ( { observations = [], challenges = [], badges = [] }: Contents ) => {
+  const realm = await Realm.open( realmConfig );
+  realm.write( () => {
+    observations.forEach( ( { taxon, ...observation } ) => {
+      realm.create( ObservationRealm, { ...observation, taxon: taxon && createTaxon( realm, taxon ) } );
+    } );
+    challenges.forEach( ( challenge ) => realm.create( ChallengeRealm, challenge ) );
+    badges.forEach( ( badge ) => realm.create( BadgeRealm, badge ) );
+  } );
+};
+
+// The caller holds the realm open for as long as the data has to last
+const openEmptyLocalCollection = async () => {
+  const realm = await Realm.open( realmConfig );
+  realm.write( () => realm.deleteAll() );
+  return realm;
+};
+
+export { openEmptyLocalCollection, seedLocalCollection };

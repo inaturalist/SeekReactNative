@@ -1,25 +1,34 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
-import React from "react";
-
-import { UserLoginProvider } from "../../components/Providers/UserLoginProvider";
-import LoginCard from "../../components/UIComponents/Login/LoginCard";
-
-function renderLoginCard() {
-  return render(
-    <UserLoginProvider>
-      <LoginCard />
-    </UserLoginProvider>
-  );
-}
+import * as usersApi from "../../api/users";
+import { saveAccessToken } from "../../utility/deviceSettings";
+import { makeBadge } from "../factories";
+import { seedLocalCollection } from "../helpers/localCollection";
+import { fireEvent, renderApp, screen, waitFor } from "../helpers/renderApp";
 
 describe( "LoginCard", () => {
-  test( "that login card renders button based on user status", () => {
-    renderLoginCard();
-    const signInButton = screen.getByText( "LOG IN WITH INATURALIST" );
-    expect( signInButton ).toBeTruthy();
-    fireEvent.press( signInButton );
-    // const signOutButton = screen.getByText( "SIGN OUT OF INATURALIST" );
-    // TODO: test that pressing the sign-in button signs the user in
-    // expect( signOutButton ).toBeTruthy();
+  // the Achievements screen shows the card once it has loaded the user's level
+  beforeEach( () => seedLocalCollection( { badges: [makeBadge( { key: "tadpole" } )] } ) );
+
+  it( "takes a signed-out user to the login options", async () => {
+    renderApp( "Drawer", { screen: "Achievements" } );
+
+    fireEvent.press( await screen.findByText( "LOG IN WITH INATURALIST" ) );
+
+    // the login screen fades in
+    await waitFor( () => expect( screen.getByText( "CONTINUE WITHOUT SIGNING IN" ) ).toBeVisible() );
+  } );
+
+  it( "signs a signed-in user out", async () => {
+    await saveAccessToken( "token" );
+    jest.spyOn( usersApi, "fetchUserMe" ).mockResolvedValue( {
+      page: 1,
+      per_page: 1,
+      results: [{ icon_url: null, id: 1, login: "seeker", roles: [] }],
+      total_results: 1,
+    } );
+    renderApp( "Drawer", { screen: "Achievements" } );
+
+    fireEvent.press( await screen.findByText( "SIGN OUT OF INATURALIST" ) );
+
+    expect( await screen.findByText( "LOG IN WITH INATURALIST" ) ).toBeVisible();
   } );
 } );

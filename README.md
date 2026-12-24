@@ -40,7 +40,7 @@ You may optionally, as an environment variable, set the Rozenite env var to enab
 ## Tests
 We currently have three kinds of tests:
 
-1. `tests/integration`: Tests the integration of multiple modules, e.g. a list of observation that makes requests to a mocked API, persists the response data in local storage, retrieves the data from local storage and renders components.
+1. `tests/integration`: Tests the rendered app as a user sees it, and the factories for its data. `renderApp` from `tests/helpers/renderApp.tsx` opens a screen inside the real providers and navigator, over an in-memory local collection. Only the network (`tests/helpers/fakeApi.ts`) and native modules are faked. Fill the local collection with `seedLocalCollection` and the factories in `tests/factories.ts`.
 2. `tests/unit`: Tests only specific modules, like a single component, or a hook.
 3. `e2e`: Tests user interactions on the finished app build running on the iOS simulator (see below).
 

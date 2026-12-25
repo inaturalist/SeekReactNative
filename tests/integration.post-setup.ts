@@ -21,4 +21,8 @@ afterEach( cleanup );
 // undoes setToday
 afterEach( () => { jest.useRealTimers(); } );
 
-afterAll( () => realm?.close() );
+afterAll( async () => {
+  // a screen transition the last test started reports its end 16 ms later, which crashes once jest has torn the file down
+  await new Promise( ( resolve ) => { setTimeout( resolve, 50 ); } );
+  realm?.close();
+} );

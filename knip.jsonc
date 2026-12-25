@@ -12,7 +12,6 @@
     // a test runs ESLint on it
     "tests/unit/utility/fixtures/nonExhaustiveSwitch.ts"
   ],
-  "project": ["**/*.{js,jsx,ts,tsx,mts}"],
   "jest": { "config": ["jest.config.ts", "e2e/jest.config.js"] },
   "ignoreDependencies": [
     // loaded by React Navigation's header when installed

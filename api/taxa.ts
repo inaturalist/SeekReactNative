@@ -53,7 +53,6 @@ const fetchSpeciesNearby = async ( params: SpeciesNearbyParams ): Promise<Settle
   }
 };
 
-
 export {
   autocompleteTaxa,
   fetchSpeciesNearby,

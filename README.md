@@ -65,7 +65,7 @@ npm run api:record
 Then run `npm run check`: the type-check fails when a type no longer matches an answer, the tests when the code can't handle one. Answers that need a login or change something on the server are written by hand in `byHand.ts`, so update those from the server's source.
 
 ### Before pushing
-`npm run check` looks for unused files, exports and packages, then runs lint, the type-check, and the unit and integration tests, and fails if any of them fails. Delete what `npm run unused` reports; a package that only native code or a tool needs goes in `knip.jsonc`, with the reason. CI runs the same command, with `config.example.ts` copied to `config.ts` and the common-names dictionaries mocked.
+`npm run check` looks for unused files, exports and packages, then runs lint, the type-check, and the unit and integration tests, and fails if any of them fails. Delete what `npm run unused` reports. Only a file or package that a tool, native code or a person needs goes in `knip.jsonc`, with the reason. CI runs the same command, with `config.example.ts` copied to `config.ts` and the common-names dictionaries mocked.
 
 ### E2E tests
 We're using [Detox](https://wix.github.io/Detox/docs/19.x/) for E2E tests. If you want to run the e2e tests on your local machine (MacOS only), make sure you fulfill the RN development requirements, see above, and also follow the test-specific [environment setup](https://wix.github.io/Detox/docs/19.x/introduction/ios-dev-env/).

@@ -1,6 +1,7 @@
 import inatjs from "inaturalistjs";
 
 import type {
+  ApiCreatedObservation,
   ApiHistogramResponse,
   ApiObservation,
   ApiObservationsCreateParams,
@@ -27,7 +28,7 @@ const fetchObservationsHistogram = (
 const createObservation = (
   params: ApiObservationsCreateParams,
   opts: ApiOpts,
-): Promise<ApiObservation[]> => inatjs.observations.create( params, opts );
+): Promise<ApiCreatedObservation[]> => inatjs.observations.create( params, opts );
 
 export {
   createObservation,

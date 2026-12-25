@@ -90,7 +90,7 @@ const startChallenge = async ( index: number ): Promise<void> => {
     realm.write( ( ) => {
       found.forEach( ( started ) => {
         started.startedDate = new Date();
-        started.numbersObserved.splice( 0, started.numbersObserved.length, 0, 0, 0, 0, 0 );
+        started.numbersObserved.splice( 0, started.numbersObserved.length, ...Object.keys( missionsDict[started.index] ).map( ( ) => 0 ) );
       } );
     } );
   } catch ( err ) {

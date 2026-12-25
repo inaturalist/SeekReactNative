@@ -204,7 +204,7 @@ const taxonDictForMissions: Record<string, number> = {
   Poaceae: 47434,
   Populus: 47566,
   Proboscidea: 43691,
-  Procellariformes: 67565,
+  Procellariiformes: 67565,
   Prunus: 47351,
   Psittaciformes: 18874,
   Pterocliformes: 470156,

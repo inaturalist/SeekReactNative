@@ -64,10 +64,8 @@ const loadAnnouncements = async ( locale: string ): Promise<SettledResult<ApiAnn
     locale,
     per_page: 20,
   };
-  return settleApi( searchAnnouncements( params, { api_token: token.data } ).then( ( { results } ) => (
-    // TODO: .then also returns total_results; if > results, should we paginate and get more?
-    // Array of { id, body, dismissible }
-    results
+  return settleApi( searchAnnouncements( params, { api_token: token.data } ).then( ( found ) => (
+    found
       // Filter by placement on mobile home screen
       .filter( ( r ) => r.placement === "mobile/home" )
       // Sort by start date, oldest first

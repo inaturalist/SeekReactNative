@@ -71,20 +71,8 @@ export interface NearbyTaxon {
   iconic_taxon_id: number;
   default_photo: {
     medium_url: string;
-    license_code: string;
-  };
-  taxonPhotos: {
-    photo: {
-      medium_url: string;
-      license_code: string;
-    };
-  }[];
-  taxon_photos: {
-    photo: {
-      medium_url: string;
-      license_code: string;
-    };
-  }[];
+    license_code: string | null;
+  } | null;
 }
 
 // the user record returned by the iNaturalist API

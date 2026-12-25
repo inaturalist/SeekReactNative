@@ -3,10 +3,7 @@ export const FileUpload = jest.fn();
 const inatjs = {
   setConfig: jest.fn(),
   announcements: {
-    search: jest.fn( () => Promise.resolve( {
-      total_results: 0,
-      results: [],
-    } ) ),
+    search: jest.fn( () => Promise.resolve( [] ) ),
     dismiss: jest.fn( () => Promise.resolve( {} ) ),
   },
   observations: {

@@ -63,12 +63,12 @@ const deleteObservation = async ( taxonId: TaxonId ): Promise<void> => {
       const obsToDelete = realm.objects( ObservationRealm ).filtered( "taxon.id == $0", taxonId );
       const taxonToDelete = obsToDelete[0]?.taxon;
       const photoObjToDelete = taxonToDelete?.defaultPhoto;
-      if ( !taxonToDelete || !photoObjToDelete ) {
+      if ( !taxonToDelete ) {
         return null;
       }
 
-      const { backupUri } = photoObjToDelete;
-      realm.delete( photoObjToDelete );
+      const backupUri = photoObjToDelete?.backupUri ?? null;
+      if ( photoObjToDelete ) { realm.delete( photoObjToDelete ); }
       realm.delete( obsToDelete );
       realm.delete( taxonToDelete );
       return { backupUri };
@@ -80,7 +80,7 @@ const deleteObservation = async ( taxonId: TaxonId ): Promise<void> => {
     }
     const { backupUri } = deleted;
     await Promise.all( [
-      // null for simulators and pre-backup observations; the split works for both iOS and Android
+      // null for simulators, pre-backup observations and those without a photo; the split works for both iOS and Android
       backupUri !== null && deleteFile( `${dirPictures}/${backupUri.split( "Pictures/" )[1]}` ),
       deleteBadges( ),
       recalculateChallenges( ),
@@ -111,7 +111,7 @@ const checkForPowerUsers = ( length: number, newLength: number ) => {
   }
 };
 
-// returns before the observation is written
+// resolves after the write, also when it failed; badges and challenges are updated later
 const addToCollection = async ( observation: {
   taxon: {
     id: TaxonId;
@@ -132,7 +132,7 @@ const addToCollection = async ( observation: {
   checkNumberOfBadgesEarned();
   checkNumberOfChallengesCompleted();
 
-  Realm.open( realmConfig ).then( ( realm ) => {
+  await Realm.open( realmConfig ).then( ( realm ) => {
     const { length } = realm.objects( TaxonRealm );
     invariant( !realm.objectForPrimaryKey( TaxonRealm, taxon.id ), `taxon ${taxon.id} is new to the collection` );
 
@@ -168,7 +168,7 @@ const addToCollection = async ( observation: {
   } );
 };
 
-// swaps in a new photo and location for the taxon's observation; returns before the write
+// sets a new photo and location for the taxon's observation; resolves after the write, also when it failed
 const replacePhoto = async ( id: TaxonId, image: MaybeCoordinates & {
   uri: string;
   date: ObservationDate | null;
@@ -182,14 +182,17 @@ const replacePhoto = async ( id: TaxonId, image: MaybeCoordinates & {
   const backupUri = await createBackupUri( uri );
   // edit realm photo object attached to observation
   // using id, create a new backup photo URI and save new cameraroll uri
-  Realm.open( realmConfig ).then( ( realm ) => {
+  await Realm.open( realmConfig ).then( ( realm ) => {
     realm.write( () => {
       const obsToEdit = realm.objects( ObservationRealm ).filtered( "taxon.id == $0", id )[0];
-      const photoToEdit = obsToEdit?.taxon?.defaultPhoto;
-      if ( !photoToEdit ) {
-        invariant( false, `taxon ${id} has a photo to replace` );
+      const taxon = obsToEdit?.taxon;
+      if ( !taxon ) {
+        invariant( false, `taxon ${id} has an observation to edit` );
         return;
       }
+      // an observation can be without a photo
+      const photoToEdit = taxon.defaultPhoto ?? realm.create( PhotoRealm, {} );
+      taxon.defaultPhoto = photoToEdit;
 
       obsToEdit.latitude = latitude;
       obsToEdit.longitude = longitude;

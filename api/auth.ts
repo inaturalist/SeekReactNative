@@ -17,9 +17,9 @@ const post = ( path: string, body: object, authorization?: string ): Promise<Res
 } );
 
 interface OAuthTokenResponse {
-  // shortcut: absent when error_description is set, typed as the sign-up screen read it; make optional when that screen stops saving it on error
-  access_token: string;
-  error?: number;
+  // absent when the login failed
+  access_token?: string;
+  error?: string;
   error_description?: string;
 }
 
@@ -37,11 +37,14 @@ const fetchOAuthToken = async ( username: string | undefined, password: string |
   return response.json( );
 };
 
+// One of the three
 interface CreateUserResponse {
-  errors: string[];
+  // why the server refused the user
+  errors?: string[];
+  // the new user, who can log in
   id?: number;
-  message: string;
-  status: number;
+  // asks the new user to confirm their email before they log in
+  message?: string;
 }
 
 const createUser = async ( user: object ): Promise<CreateUserResponse> => {

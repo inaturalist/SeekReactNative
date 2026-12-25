@@ -1,4 +1,5 @@
 import { I18n } from "i18n-js";
+import * as makePlural from "make-plural";
 
 import af from "./translations/af.json";
 import ar from "./translations/ar.json";
@@ -76,214 +77,23 @@ const i18n = new I18n( {
 
 i18n.enableFallback = true;
 
-// https://github.com/inaturalist/inaturalist/blob/main/app/assets/javascripts/i18n/pluralizations.js
-( function ( ) {
-  // Takes a count that might be a localized string with delimiters and turns it
-  // into a number we can use for determining the right plural form
-  function normalizeCount( count: number, locale: string ) {
-    const separator = i18n.t( "number.format.separator", { locale: locale } );
-    const delimiter = i18n.t( "number.format.delimiter", { locale: locale } );
-    const pieces = count.toString().split( separator );
-    let parsableString = pieces.join( "." );
-    if ( pieces.length === 2 ) {
-      parsableString = pieces[0].replace( delimiter, "" ) + "." + pieces[1];
-    } else {
-      parsableString = pieces[0].replace( delimiter, "" );
-    }
-    return parseFloat( parsableString );
-  }
+// default is overwritten only for its type: make-plural puts all rules in it again
+const pluralRules: Record<string, typeof makePlural.ar> = { ...makePlural, default: makePlural.en };
+const hasTranslations = ( language: string ) => language in i18n.translations;
 
-  // Common pluralization rules
-  function eastSlavic( count: number, locale: string ) {
-    const n = normalizeCount( count, locale ) || 0;
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    const isWhole = parseInt( String( n ), 10 ) === n;
-    if ( mod10 === 1 && mod100 !== 11 ) {
-      return ["one"];
-    }
-    if (
-      ( mod10 >= 2 && mod10 <= 4 && isWhole )
-      && !( mod100 >= 12 && mod100 <= 14 && isWhole )
-    ) {
-      return ["few"];
-    }
-    if (
-      mod10 === 0
-      || ( mod10 >= 5 && mod10 <= 9 && isWhole )
-      || ( mod100 >= 11 && mod100 <= 14 && isWhole )
-    ) {
-      return ["many"];
-    }
-    return ["other"];
-  }
-
-  function westSlavic( count: number, locale: string ) {
-    const n = normalizeCount( count, locale ) || 0;
-    const isWhole = parseInt( String( n ), 10 ) === n;
-    if ( n === 1 ) {return ["one"];}
-    if ( n >= 2 && n <= 4 && isWhole ) {return ["few"];}
-    return ["other"];
-  }
-
-  function oneUptoTwoOther( count: number, locale: string ) {
-    const n = normalizeCount( count, locale ) || 0;
-    const isWhole = parseInt( String( n ), 10 ) === n;
-    return n && n >= 0 && n < 2 && isWhole ? ["one"] : ["other"];
-  }
-
-  function oneFewOther( count: number, locale: string ) {
-    let n = normalizeCount( count, locale ) || 0;
-    const frac = ( n % 1 );
-
-    if ( frac > 0 ) {
-      n = parseInt( frac.toString( ).split( "." )[1], 2 );
-    }
-
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-
-    if ( mod10 === 1 && mod100 !== 11 ) {
-      return ["one"];
-    }
-    if ( [2, 3, 4].indexOf( mod10 ) >= 0 && [12, 13, 14].indexOf( mod100 ) < 0 ) {
-      return ["few"];
-    }
-    return ["other"];
-  }
-
-  function other( ) {
-    return ["other"];
-  }
-
-  // Override default to deal with English-style delimiters
-  i18n.pluralization.register( "default", ( _i18n, count ) => {
-    switch ( normalizeCount( count, i18n.locale || "en" ) ) {
-      case 0: return ["zero", "other"];
-      case 1: return ["one"];
-      default: return ["other"];
-    }
+// make-plural has the plural rules of Unicode, like Intl.PluralRules, which Hermes lacks.
+const registerPluralRule = ( name: string, getLocale: ( ) => string ) => {
+  i18n.pluralization.register( name, ( _i18n, count ) => {
+    // The language of the text shown: a device says "ru-RU", and gets English when there is no translation
+    const language = i18n.locales.get( getLocale( ) ).find( hasTranslations ) ?? "en";
+    // pt.json is the Portuguese of Portugal, where 0 is plural
+    const rule = language === "pt" ? pluralRules.pt_PT : pluralRules[language.split( "-" )[0]];
+    // some texts lack a form
+    return [rule( count ), "other"];
   } );
+};
 
-  // Add pluralization rules for locales
-  i18n.pluralization.register( "ar", ( _i18n, count ) => {
-    const n = normalizeCount( count, "ar" ) || 0;
-    const mod100 = n % 100;
-    const isWhole = parseInt( String( n ), 10 ) === n;
-    if ( n === 0 ) {
-      return ["zero"];
-    }
-    if ( n === 1 ) {
-      return ["one"];
-    }
-    if ( isWhole && mod100 >= 3 && mod100 <= 10 ) {
-      return ["few"];
-    }
-    if ( isWhole && mod100 >= 11 && mod100 <= 99 ) {
-      return ["many"];
-    }
-    return ["other"];
-  } );
-  i18n.pluralization.register( "br", ( _i18n, count ) => {
-    const n = normalizeCount( count, "br" ) || 0;
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    if ( mod10 === 1 && [11, 71, 91].indexOf( mod100 ) < 0 ) {
-      return ["one"];
-    }
-    if ( mod10 === 2 && [12, 72, 92].indexOf( mod100 ) < 0 ) {
-      return ["two"];
-    }
-    if ( n % 1000000 === 0 && n !== 0 ) {
-      return ["many"];
-    }
-    return ["other"];
-  } );
-  i18n.pluralization.register( "cs", ( _i18n, count ) => westSlavic( count, "cs" ) );
-  i18n.pluralization.register( "fr", ( _i18n, count ) => oneUptoTwoOther( count, "fr" ) );
-  i18n.pluralization.register( "hr", ( _i18n, count ) => oneFewOther( count, "hr" ) );
-  i18n.pluralization.register( "id", other );
-  i18n.pluralization.register( "ja", other );
-  i18n.pluralization.register( "ko", other );
-  i18n.pluralization.register( "lt", ( _i18n, count ) => {
-    const n = normalizeCount( count, "lt" ) || 0;
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    const isWhole = parseInt( String( n ), 10 ) === n;
-    if (
-      mod10 === 1
-      && !( mod100 >= 11 && mod100 <= 19 )
-      && isWhole
-    ) {
-      return ["one"];
-    }
-    if (
-      mod10 >= 2
-      && mod10 <= 9
-      && !( mod100 >= 11 && mod100 <= 19 )
-      && isWhole
-    ) {
-      return ["few"];
-    }
-    return ["other"];
-  } );
-  i18n.pluralization.register( "mk", ( _i18n, count ) => {
-    const n = normalizeCount( count, "mk" ) || 0;
-    const isWhole = parseInt( String( n ), 10 ) === n;
-    if (
-      n % 10 === 1
-      && n !== 11
-      && isWhole
-    ) {
-      return ["one"];
-    }
-    return ["other"];
-  } );
-  i18n.pluralization.register( "pl", ( _i18n, count ) => {
-    const n = normalizeCount( count, "pl" ) || 0;
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    const isWhole = parseInt( String( n ), 10 ) === n;
-    if ( n === 1 ) {
-      return ["one"];
-    }
-    if (
-      ( mod10 >= 2 && mod10 <= 4 )
-      && !( mod100 >= 12 && mod100 <= 14 )
-      && isWhole
-    ) {
-      return ["few"];
-    }
-    if (
-      [0, 1, 5, 6, 7, 8, 9].indexOf( mod10 ) >= 0
-      || [12, 13, 14].indexOf( mod100 ) >= 0
-    ) {
-      return ["many"];
-    }
-    return ["other"];
-  } );
-  i18n.pluralization.register( "ro", ( _i18n, count ) => {
-    const n = normalizeCount( count, "ro" ) || 0;
-    const mod100 = n % 100;
-    const isWhole = parseInt( String( n ), 10 ) === n;
-    if ( n === 1 ) {
-      return ["one"];
-    }
-    if (
-      n === 0
-      || ( mod100 >= 1 && mod100 <= 19 && isWhole )
-    ) {
-      return ["few"];
-    }
-    return ["other"];
-  } );
-  i18n.pluralization.register( "ru", ( _i18n, count ) => eastSlavic( count, "ru" ) );
-  i18n.pluralization.register( "sk", ( _i18n, count ) => westSlavic( count, "sk" ) );
-  i18n.pluralization.register( "uk", ( _i18n, count ) => eastSlavic( count, "uk" ) );
-  i18n.pluralization.register( "zh", other );
-  i18n.pluralization.register( "zh-CN", other );
-  i18n.pluralization.register( "zh-HK", other );
-  i18n.pluralization.register( "zh-TW", other );
-}( ) );
+registerPluralRule( "default", ( ) => i18n.locale );
+Object.keys( i18n.translations ).forEach( language => registerPluralRule( language, ( ) => language ) );
 
 export default i18n;

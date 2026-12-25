@@ -1,0 +1,25 @@
+{
+  "request": "GET https://api.inaturalist.org/v1/observations/histogram?date_field=observed&interval=month_of_year&taxon_id=48484",
+  "status": 200,
+  "body": {
+    "total_results": 12,
+    "page": 1,
+    "per_page": 12,
+    "results": {
+      "month_of_year": {
+        "1": 9272,
+        "2": 11707,
+        "3": 24101,
+        "4": 53775,
+        "5": 78860,
+        "6": 114127,
+        "7": 64934,
+        "8": 61124,
+        "9": 59310,
+        "10": 69664,
+        "11": 37236,
+        "12": 15543
+      }
+    }
+  }
+}

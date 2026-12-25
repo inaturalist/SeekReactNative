@@ -25,23 +25,16 @@ const LoginScreen = ( ) => {
   const [errorMessage, setErrorMessage] = useState( "" );
 
   const retrieveOAuthToken = ( ) => {
+    setErrorMessage( "" );
     if ( !username || !password ) {
       setError( true );
     } else {
       fetchOAuthToken( username, password )
         .then( ( responseJson ) => {
-          const errorDescription = responseJson.error_description;
-          if ( errorDescription ) {
-            setError( true );
-            setErrorMessage( errorDescription );
-            return;
-          } else if ( responseJson.error === 400 ) {
-            setError( true );
-            setErrorMessage( i18n.t( "inat_login.authentication_failed" ) );
-          }
           const accessToken = responseJson.access_token;
           if ( !accessToken ) {
             setError( true );
+            setErrorMessage( responseJson.error_description ?? i18n.t( "inat_login.authentication_failed" ) );
           } else {
             saveAccessToken( accessToken );
             updateLogin( );

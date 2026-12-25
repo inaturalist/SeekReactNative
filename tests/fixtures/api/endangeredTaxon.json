@@ -1,0 +1,227 @@
+{
+  "request": "GET https://api.inaturalist.org/v1/taxa/41967?locale=en",
+  "status": 200,
+  "body": {
+    "total_results": 1,
+    "page": 1,
+    "per_page": 30,
+    "results": [
+      {
+        "id": 41967,
+        "rank": "species",
+        "rank_level": 10,
+        "iconic_taxon_id": 40151,
+        "ancestor_ids": [
+          48460,
+          1,
+          2,
+          355675,
+          40151,
+          848317,
+          848320,
+          848324,
+          41573,
+          41944,
+          846273,
+          41962
+        ],
+        "is_active": true,
+        "name": "Panthera tigris",
+        "default_photo": {
+          "id": 1,
+          "license_code": "cc-by-nc",
+          "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+          "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+          "original_dimensions": {
+            "height": 1214,
+            "width": 2048
+          },
+          "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"
+        },
+        "observations_count": 9637,
+        "current_synonymous_taxon_ids": null,
+        "taxon_photos": [
+          {
+            "photo": {
+              "id": 1,
+              "license_code": "cc-by-nc",
+              "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+              "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+              "original_dimensions": {
+                "height": 1214,
+                "width": 2048
+              },
+              "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"
+            },
+            "taxon": {
+              "id": 41967,
+              "rank": "species",
+              "rank_level": 10,
+              "iconic_taxon_id": 40151,
+              "ancestor_ids": [
+                48460,
+                1,
+                2,
+                355675,
+                40151,
+                848317,
+                848320,
+                848324,
+                41573,
+                41944,
+                846273,
+                41962,
+                41967
+              ],
+              "is_active": true,
+              "name": "Panthera tigris",
+              "default_photo": {
+                "id": 1,
+                "license_code": "cc-by-nc",
+                "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+                "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+                "original_dimensions": {
+                  "height": 1214,
+                  "width": 2048
+                },
+                "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"
+              },
+              "observations_count": 9637,
+              "current_synonymous_taxon_ids": null,
+              "wikipedia_url": "http://en.wikipedia.org/wiki/Tiger",
+              "iconic_taxon_name": "Mammalia",
+              "preferred_common_name": "Tiger",
+              "conservation_status": {
+                "id": 15880,
+                "status_name": "endangered"
+              }
+            }
+          },
+          {
+            "photo": {
+              "id": 1,
+              "license_code": null,
+              "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+              "url": "https://static.inaturalist.org/photos/1/square.jpg",
+              "original_dimensions": {
+                "height": 1365,
+                "width": 2048
+              },
+              "medium_url": "https://static.inaturalist.org/photos/1/medium.jpg"
+            },
+            "taxon": {
+              "id": 41967,
+              "rank": "species",
+              "rank_level": 10,
+              "iconic_taxon_id": 40151,
+              "ancestor_ids": [
+                48460,
+                1,
+                2,
+                355675,
+                40151,
+                848317,
+                848320,
+                848324,
+                41573,
+                41944,
+                846273,
+                41962,
+                41967
+              ],
+              "is_active": true,
+              "name": "Panthera tigris",
+              "default_photo": {
+                "id": 1,
+                "license_code": "cc-by-nc",
+                "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+                "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+                "original_dimensions": {
+                  "height": 1214,
+                  "width": 2048
+                },
+                "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"
+              },
+              "observations_count": 9637,
+              "current_synonymous_taxon_ids": null,
+              "wikipedia_url": "http://en.wikipedia.org/wiki/Tiger",
+              "iconic_taxon_name": "Mammalia",
+              "preferred_common_name": "Tiger",
+              "conservation_status": {
+                "id": 15880,
+                "status_name": "endangered"
+              }
+            }
+          }
+        ],
+        "wikipedia_url": "https://en.wikipedia.org/wiki/Panthera tigris",
+        "iconic_taxon_name": "Mammalia",
+        "preferred_common_name": "Tiger",
+        "conservation_status": {
+          "id": 15880,
+          "url": "https://www.iucnredlist.org/species/15955/214862019"
+        },
+        "ancestors": [
+          {
+            "id": 1,
+            "rank": "kingdom",
+            "rank_level": 70,
+            "iconic_taxon_id": 1,
+            "ancestor_ids": [
+              48460,
+              1
+            ],
+            "is_active": true,
+            "name": "Animalia",
+            "default_photo": {
+              "id": 1,
+              "license_code": "cc0",
+              "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+              "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+              "original_dimensions": {
+                "height": 2000,
+                "width": 2000
+              },
+              "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"
+            },
+            "observations_count": 208854488,
+            "current_synonymous_taxon_ids": null,
+            "wikipedia_url": "http://en.wikipedia.org/wiki/Animal",
+            "iconic_taxon_name": "Animalia",
+            "preferred_common_name": "Animals"
+          },
+          {
+            "id": 2,
+            "rank": "phylum",
+            "rank_level": 60,
+            "iconic_taxon_id": 1,
+            "ancestor_ids": [
+              48460,
+              1,
+              2
+            ],
+            "is_active": true,
+            "name": "Chordata",
+            "default_photo": {
+              "id": 1,
+              "license_code": "cc0",
+              "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+              "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+              "original_dimensions": {
+                "height": 2000,
+                "width": 2000
+              },
+              "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"
+            },
+            "observations_count": 81763812,
+            "current_synonymous_taxon_ids": null,
+            "wikipedia_url": "http://en.wikipedia.org/wiki/Chordate",
+            "iconic_taxon_name": "Animalia",
+            "preferred_common_name": "Chordates"
+          }
+        ],
+        "wikipedia_summary": "The <b>tiger</b> (<i>Panthera tigris</i>) is the largest cat species, most recognizable for their pattern of dark vertical stripes on reddish-orange fur with a lighter underside. The species is classified in the genus <i>Panthera</i> with the lion, leopard, jaguar, and snow leopard. Tigers are apex predators, primarily preying on ungulates such as deer and bovids. They are territorial and generally solitary but social animals, often requiring large contiguous areas of habitat that support their prey requirements. This,..."
+      }
+    ]
+  }
+}

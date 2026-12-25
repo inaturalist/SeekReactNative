@@ -41,7 +41,9 @@ export interface ApiPhoto {
 }
 
 export interface ApiConservationStatus {
-  status_name: string;
+  id: number;
+  // absent on the taxon itself, present on the taxon of its photos
+  status_name?: string;
 }
 
 export interface ApiTaxonPhoto {
@@ -86,6 +88,11 @@ export interface ApiObservationTaxon extends ApiTaxon {
 export interface ApiObservation {
   id: number;
   taxon: ApiObservationTaxon | null;
+  uuid: string;
+}
+
+export interface ApiCreatedObservation {
+  id: number;
   uuid: string;
 }
 

@@ -75,8 +75,6 @@ const openUnseenOak = async () => {
     name: oak.name,
     iconic_taxon_id: oak.iconicTaxonId,
     default_photo: { medium_url: "https://example.org/oak.jpg", license_code: "cc-by" },
-    taxonPhotos: [],
-    taxon_photos: [],
   }] } );
   renderApp( "Drawer", { screen: "Home" } );
   fireEvent.press( await screen.findByRole( "button", { name: "Quercus alba" } ) );

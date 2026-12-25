@@ -1,6 +1,5 @@
 import * as React from "react";
 import { Linking, Platform } from "react-native";
-//@ts-expect-error package does not provide types
 import { AppInstalledChecker } from "react-native-check-app-install";
 import SendIntentAndroid from "react-native-send-intent";
 

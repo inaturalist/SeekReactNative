@@ -12,7 +12,6 @@ import CopyButton from "./Buttons/CopyButton";
 import GreenButton from "./Buttons/GreenButton";
 import ViewWithHeader from "./Screens/ViewWithHeader";
 import StyledText from "./StyledText";
-// import LogFileText from "./LogFileText";
 
 const DebugEmailScreen = ( ) => {
   const logPreview = loadedOr( useLogPreview( ), null );
@@ -40,10 +39,6 @@ const DebugEmailScreen = ( ) => {
             </CopyButton>
           }
         </View>
-        {/*
-          This component is not currently used, but it's useful for debugging, showing the contents of the log file.
-          <LogFileText />
-        */}
       </View>
     </ViewWithHeader>
   );

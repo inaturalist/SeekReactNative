@@ -88,7 +88,7 @@ const useTaxonDetails = ( id: number ): AsyncResult<TaxonDetails, ApiError> => u
   useCallback( ( ) => settleApi( fetchTaxonDetails( id ), "taxon details" ), [id] )
 );
 
-export type { Photo, Taxon, TaxonDetails };
+export type { Taxon, TaxonDetails };
 export {
   useTaxonDetails,
 };

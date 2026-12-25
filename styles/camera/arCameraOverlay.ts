@@ -110,15 +110,7 @@ const textStyles = StyleSheet.create( {
   },
 } );
 
-const imageStyles = StyleSheet.create( {
-  gallery: {
-    height: 24,
-    width: 24,
-  },
-} );
-
 export {
-  imageStyles,
   textStyles,
   viewStyles,
 };

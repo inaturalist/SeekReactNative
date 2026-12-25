@@ -7,7 +7,6 @@ import {
   isAfter,
   isSameMonth,
   parseISO,
-  subDays,
   subYears,
 } from "date-fns";
 import {
@@ -123,12 +122,6 @@ const isWithinPastYear = ( reviewShownDate: Date ): boolean => {
 };
 
 const isWithinCurrentMonth = ( date: Date ): boolean => isSameMonth( date, new Date() );
-
-const isWithin7Days = ( date: number ): boolean => {
-  const sevenDaysAgo = subDays( new Date(), 7 );
-
-  return isAfter( date, sevenDaysAgo );
-};
 
 const formatShortMonthDayYear = ( date: Date ): string => format( date, "PP", setLocale( ) );
 
@@ -252,7 +245,6 @@ export {
   formatYearMonthDay,
   isAndroidDateInFuture,
   isDateInFuture,
-  isWithin7Days,
   isWithinCurrentMonth,
   isWithinPastYear,
   namePhotoByTime,

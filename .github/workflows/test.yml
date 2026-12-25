@@ -31,7 +31,7 @@ jobs:
     - name: Install deps
       run: npm ci
 
-    - name: Lint, type-check and test
+    - name: Unused code, lint, type-check and test
       run: npm run check
 
   notify:

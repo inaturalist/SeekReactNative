@@ -128,7 +128,6 @@ const fetchUnobservedChallengeTaxaIds = ( missions: Mission[], index: number ): 
 export {
   calculatePercent,
   calculateTaxaSeenPerMission,
-  checkForAncestors,
   fetchUnobservedChallengeTaxaIds,
   setChallengeDetails,
   showAdminAlert,

@@ -180,7 +180,6 @@ export {
   deleteFile,
   localizeAttributions,
   localizeAttributionsLandscape,
-  movePhotoToAppStorage,
   resizeImage,
   writeToDebugLog,
 };

@@ -3,7 +3,7 @@ import { Platform } from "react-native";
 
 import modelFiles from "../constants/modelFileNames";
 
-export const dirHome = `${DocumentDirectoryPath}/Seek`;
+const dirHome = `${DocumentDirectoryPath}/Seek`;
 
 export const dirModel: string = Platform.select( {
   ios: `${MainBundlePath}/${modelFiles.IOSMODEL}`,
@@ -24,8 +24,8 @@ export const dirTaxonomy: string = Platform.select( {
 } );
 
 // legacy single-file log path; kept as a code reference for cleanup on update
-export const fileNameLogs = "seek-log.txt";
-export const dirLogs = `${DocumentDirectoryPath}`;
+const fileNameLogs = "seek-log.txt";
+const dirLogs = `${DocumentDirectoryPath}`;
 export const pathLogs = `${dirLogs}/${fileNameLogs}`;
 
 export const dirPictures: string = Platform.select( {
@@ -33,5 +33,3 @@ export const dirPictures: string = Platform.select( {
   android: `${dirHome}/SeekPictures`,
   default: `${dirHome}/SeekPictures`,
 } );
-
-export const dirPhotosForUpload = `${DocumentDirectoryPath}/SeekUploads`;

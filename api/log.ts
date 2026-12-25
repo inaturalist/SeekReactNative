@@ -6,7 +6,6 @@ import { createJwtToken } from "./jwt";
 
 export enum LogLevels {
   INFO = "info",
-  WARN = "warn",
   ERROR = "error"
 }
 interface Log {

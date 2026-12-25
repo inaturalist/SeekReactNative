@@ -173,7 +173,6 @@ const saveObservationToRealm = async (
 };
 
 export {
-  resizeImageForUpload,
   saveObservationToRealm,
   uploadObservation,
 };

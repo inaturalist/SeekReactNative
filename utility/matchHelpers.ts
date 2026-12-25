@@ -1,5 +1,6 @@
 import i18n from "../i18n";
 import { colors } from "../styles/global";
+import type { MaybeCoordinates } from "./coordinates";
 
 const renderHeaderText = ( screenType: string, rank: number | undefined ): string => {
   let headerText : string;
@@ -29,13 +30,13 @@ const renderHeaderText = ( screenType: string, rank: number | undefined ): strin
   return i18n.t( headerText ).toLocaleUpperCase();
 };
 
-const renderText = ( screenType: string, seenDate: string | null | undefined, image: { latitude?: number | null } ): string => {
+const renderText = ( screenType: string, seenDate: string | null | undefined, image: MaybeCoordinates ): string => {
   let text: string;
 
   if ( screenType === "resighted" ) {
     text = i18n.t( "results.date_observed", { seenDate } );
   } else if ( screenType === "newSpecies" ) {
-    text = ( image.latitude ) ? i18n.t( "results.learn_more" ) : i18n.t( "results.learn_more_no_location" );
+    text = image.latitude !== null ? i18n.t( "results.learn_more" ) : i18n.t( "results.learn_more_no_location" );
   } else if ( screenType === "commonAncestor" ) {
     text = i18n.t( "results.common_ancestor" );
   } else {

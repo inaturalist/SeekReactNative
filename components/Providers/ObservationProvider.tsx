@@ -97,7 +97,7 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
       console.log( "addToCollection resolved" );
 
       // also added to online server results
-      if ( !latitude && errorCode !== 0 ) {
+      if ( latitude === null && errorCode !== 0 ) {
         createLocationAlert( errorCode );
       }
     }

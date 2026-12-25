@@ -52,14 +52,14 @@ const SpeciesChart = ( { id, region }: Props ) => {
     // not showing chart at all if user prefers local seasonality
     // but has location permissions off
     // and is looking at a species they haven't observed before
-    if ( localSeasonality && !region.latitude ) {
+    if ( localSeasonality && region.latitude === null ) {
       return;
     }
     if ( localSeasonality === undefined || fetchStarted.current ) {
       return;
     }
     fetchStarted.current = true;
-    fetchHistogram( id, localSeasonality && region.latitude !== undefined ? region : undefined )
+    fetchHistogram( id, localSeasonality && region.latitude !== null ? region : undefined )
       .then( setHistogram );
   }, [id, localSeasonality, region] );
 

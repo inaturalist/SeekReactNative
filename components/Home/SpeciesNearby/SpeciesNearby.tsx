@@ -10,6 +10,7 @@ import { viewStyles } from "../../../styles/home/speciesNearby";
 import { baseTextStyles } from "../../../styles/textStyles";
 import assertNever from "../../../utility/assertNever";
 import { loadedOr } from "../../../utility/asyncResult";
+import type { Coordinates } from "../../../utility/coordinates";
 import { useLocationPermission } from "../../../utility/customHooks";
 import { taxonIds } from "../../../utility/dictionaries/taxonomyDicts";
 import { fetchTruncatedUserLocation } from "../../../utility/locationHelpers";
@@ -29,11 +30,10 @@ const SpeciesNearby = ( ) => {
   const granted = useLocationPermission( );
   const [showModal, setShowModal] = useState( false );
 
-  const updateLatLng = useCallback( ( newLatitude: number, newLongitude: number ) => {
+  const updateLatLng = useCallback( ( coordinates: Coordinates ) => {
     setSpeciesNearby( current => ( {
       ...current,
-      latitude: newLatitude,
-      longitude: newLongitude,
+      ...coordinates,
       taxa: { status: "loading" },
     } ) );
   }, [setSpeciesNearby] );
@@ -60,7 +60,7 @@ const SpeciesNearby = ( ) => {
       return;
     }
     fetchTruncatedUserLocation( )
-      .then( coords => updateLatLng( coords.latitude, coords.longitude ) )
+      .then( updateLatLng )
       .catch( ( code: PositionError ) => fail( code === 5 ? "androidAccuracy" : "location" ) );
   }, [granted, setSpeciesNearby, updateLatLng] );
 
@@ -81,7 +81,7 @@ const SpeciesNearby = ( ) => {
   }, [checkLocation, latitude, taxa.status] );
 
   useEffect( ( ) => {
-    if ( taxa.status !== "loading" || latitude === null || longitude === null ) { return; }
+    if ( taxa.status !== "loading" || latitude === null ) { return; }
 
     // false once the user picks another place or taxon, so a late answer can't replace the new one
     let isCurrent = true;

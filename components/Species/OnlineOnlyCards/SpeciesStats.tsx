@@ -43,7 +43,7 @@ const SpeciesStats = ( { loading, stats, region, id, seenDate }: Props ) => {
     );
   };
 
-  const tagsToShow = loadedOr( useAsyncResult( useCallback( ( ) => ( region.latitude && id && stats ? settleApi(
+  const tagsToShow = loadedOr( useAsyncResult( useCallback( ( ) => ( region.latitude !== null && id && stats ? settleApi(
     withRateLimitRetry( ( ) => searchObservations( {
       per_page: 1,
       lat: region.latitude,

@@ -1,6 +1,7 @@
 import type { UploadObservationPOJO, UploadPhotoPOJO } from "../../../localCollection/types";
 import type { UploadState } from "../../../utility/uploadState";
 import { queued, transition } from "../../../utility/uploadState";
+import { makeCoordinates } from "../../factories";
 
 const photo: UploadPhotoPOJO = {
   id: null,
@@ -17,8 +18,7 @@ const observation: UploadObservationPOJO = {
   geoprivacy: "open",
   captive_flag: false,
   place_guess: null,
-  latitude: 1,
-  longitude: 2,
+  ...makeCoordinates( 1, 2 ),
   positional_accuracy: null,
   description: null,
   photo,

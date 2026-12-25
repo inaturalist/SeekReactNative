@@ -11,6 +11,7 @@ import {
   saveUploadFailed,
   saveUploadSucceeded,
 } from "../../../localCollection/uploads";
+import { makeCoordinates } from "../../factories";
 
 // the module opens the app's config, so point it at a fresh in-memory Realm for each test file
 jest.mock( "../../../localCollection/models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
@@ -31,8 +32,7 @@ const observation = {
   geoprivacy: "open",
   captive_flag: false,
   place_guess: null,
-  latitude: 1,
-  longitude: 2,
+  ...makeCoordinates( 1, 2 ),
   positional_accuracy: null,
   description: null,
   vision: true,
@@ -45,6 +45,13 @@ describe( "saveUpload", () => {
     expect( saved ).toMatchObject( { ...observation, photo: { id: null, uri: "file:///photo.jpg", uploadSucceeded: false } } );
     expect( saved ).not.toBeInstanceOf( Realm.Object );
     expect( ( await pendingUploads() ).map( ( u ) => u.uuid ) ).toEqual( [saved.uuid] );
+  } );
+
+  it( "reads an upload stored with invalid coordinates as one without a location", async () => {
+    await saveUpload( observation, "file:///photo.jpg" );
+    realm.write( () => realm.objects( "UploadObservationRealm" ).update( "latitude", 91 ) );
+
+    expect( ( await pendingUploads() )[0] ).toMatchObject( { latitude: null, longitude: null } );
   } );
 } );
 

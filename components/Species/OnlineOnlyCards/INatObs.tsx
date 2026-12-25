@@ -37,8 +37,8 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
     const fetchNearbySpeciesCount = () => {
       if ( id === null ) { return; }
       const params = {
-        lat: region.latitude,
-        lng: region.longitude,
+        // without a region the count is worldwide
+        ...( region.latitude !== null && { lat: region.latitude, lng: region.longitude } ),
         radius: 50,
         taxon_id: id,
       };
@@ -53,9 +53,7 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
       } );
     };
 
-    if ( region && region.latitude !== null ) {
-      fetchNearbySpeciesCount();
-    }
+    fetchNearbySpeciesCount();
     return () => { isFocused = false; };
   }, [region, id] );
 
@@ -76,7 +74,7 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
               <Image source={logos.bird} style={imageStyles.bird} />
             </TouchableOpacity>
             <View style={viewStyles.textContainer}>
-              {region.latitude && (
+              {region.latitude !== null && (
                 <>
                   <StyledText style={baseTextStyles.emptyState}>
                     {i18n.t( "species_detail.near" )}
@@ -88,7 +86,7 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
               )}
               <StyledText style={[
                 baseTextStyles.emptyState,
-                region.latitude ? viewStyles.margin : undefined,
+                region.latitude !== null ? viewStyles.margin : undefined,
               ]}
               >
                 {i18n.t( "species_detail.worldwide" )}

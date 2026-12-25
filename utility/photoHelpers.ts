@@ -20,11 +20,6 @@ import {
   getTodayLogFilePath,
 } from "./logManagementHelpers";
 
-interface Location {
-  latitude?: number;
-  longitude?: number;
-}
-
 const writeToDebugLog = ( newLine: string ): void => {
   let line = newLine;
 
@@ -39,16 +34,6 @@ const writeToDebugLog = ( newLine: string ): void => {
     .catch( ( e ) => {
       console.log( e, "error while appending debug log" );
     } );
-};
-
-const checkForPhotoMetaData = ( location: Location | null ): boolean => {
-  if ( location ) {
-    if ( Object.keys( location ).length !== 0 && location.latitude ) {
-      return true;
-    }
-    return false;
-  }
-  return false;
 };
 
 const resizeImage = async ( path: string, width: number, height?: number, outputPath?: string ): Promise<string> => {
@@ -190,7 +175,6 @@ const checkPhotoSize = async ( file: string ): Promise<string> => {
 };
 
 export {
-  checkForPhotoMetaData,
   checkPhotoSize,
   createBackupUri,
   deleteFile,

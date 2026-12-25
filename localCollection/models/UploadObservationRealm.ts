@@ -1,6 +1,7 @@
 import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
+import { parseRecordedCoordinates } from "../../utility/coordinates";
 import type UploadPhotoRealm from "./UploadPhotoRealm";
 import { uploadPhotoToPOJO } from "./UploadPhotoRealm";
 
@@ -46,8 +47,7 @@ const uploadObservationToPOJO = ( observation: UploadObservationRealm ) => ( {
   geoprivacy: observation.geoprivacy,
   captive_flag: observation.captive_flag,
   place_guess: observation.place_guess,
-  latitude: observation.latitude,
-  longitude: observation.longitude,
+  ...parseRecordedCoordinates( observation.latitude, observation.longitude, "the local collection" ),
   positional_accuracy: observation.positional_accuracy,
   description: observation.description,
   photo: uploadPhotoToPOJO( observation.photo ),

@@ -124,7 +124,7 @@ const FrameProcessorCamera = ( props: Props ) => {
     onTaxaDetected( result );
   };
 
-  const hasUserLocation = coords?.latitude != null && coords?.longitude != null;
+  const hasUserLocation = coords !== null;
   const useGeomodel = useLocation && hasUserLocation;
   // The vision-plugin has a function to look up the location of the user in a h3 gridded world
   // unfortunately, I was not able to run this new function in the worklets directly,

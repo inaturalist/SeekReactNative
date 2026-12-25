@@ -119,15 +119,16 @@ const readExifFromMultiplePhotos = async ( photoUris: string[] ) => {
         GPSHPositioningError,
       } = currentPhotoExif;
 
-      if ( !unifiedExif.latitude && GPSLatitude ) {
+      // subtracted, because -0 is not 0 to everyone
+      if ( unifiedExif.latitude === undefined && GPSLatitude !== undefined ) {
         unifiedExif.latitude
           = GPSLatitudeRef === "S"
-            ? -GPSLatitude
+            ? 0 - GPSLatitude
             : GPSLatitude;
       }
-      if ( !unifiedExif.longitude && GPSLongitude ) {
+      if ( unifiedExif.longitude === undefined && GPSLongitude !== undefined ) {
         unifiedExif.longitude = GPSLongitudeRef === "W"
-          ? -GPSLongitude
+          ? 0 - GPSLongitude
           : GPSLongitude;
       }
       if ( !unifiedExif.observed_on_string ) {

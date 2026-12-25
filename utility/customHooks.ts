@@ -12,8 +12,8 @@ import { speciesCount } from "../localCollection/observations";
 import type { ApiError, AsyncResult, LocalCollectionError, LocationError, SettledResult } from "../types/asyncResult";
 import { checkLocationPermissions } from "./androidHelpers.android";
 import { settleApi, settleLocal, settleLocation } from "./asyncResult";
+import type { Coordinates } from "./coordinates";
 import { useAsyncResult } from "./customHooks/useAsyncResult";
-import type { TruncatedCoords } from "./locationHelpers";
 import { fetchLocationName, fetchTruncatedUserLocation } from "./locationHelpers";
 
 const useScrollToTop = (
@@ -92,8 +92,8 @@ const useLocationPermission = (): boolean | null => {
   return granted;
 };
 
-const useTruncatedUserCoords = ( granted: boolean | null ): AsyncResult<TruncatedCoords, LocationError> => {
-  const [coords, setCoords] = useState<AsyncResult<TruncatedCoords, LocationError>>( { status: "loading" } );
+const useTruncatedUserCoords = ( granted: boolean | null ): AsyncResult<Coordinates, LocationError> => {
+  const [coords, setCoords] = useState<AsyncResult<Coordinates, LocationError>>( { status: "loading" } );
   const locationDenied = Platform.OS === "android" && !granted;
   const latitude = coords.status === "loaded" ? coords.data.latitude : null;
 

@@ -1,7 +1,9 @@
+import { read } from "@lodev09/react-native-exify";
 import { CameraRoll } from "@react-native-camera-roll/camera-roll";
 import * as ImagePicker from "react-native-image-picker";
 import type { CameraPhotoOutput, CameraProps, PhotoFile } from "react-native-vision-camera";
 import * as visionCamera from "react-native-vision-camera";
+import { getPredictionsForImage } from "vision-camera-plugin-inatvision";
 
 import { act, fireEvent, renderApp, screen, waitFor } from "../helpers/renderApp";
 
@@ -89,5 +91,18 @@ describe( "The AR camera", ( ) => {
     expect( cameraProps( ).isActive ).toBe( false );
     closeGallery( );
     await waitFor( ( ) => expect( cameraProps( ).isActive ).toBe( true ) );
+  } );
+
+  it( "says that a new species in a gallery photo from the equator was added to the observations", async ( ) => {
+    jest.spyOn( ImagePicker, "launchImageLibrary" )
+      .mockResolvedValue( { assets: [{ uri: "file:///gallery/oak.jpg", timestamp: "2024-06-01T12:00:00Z" }] } );
+    jest.mocked( read ).mockResolvedValueOnce( { GPSLatitude: 0, GPSLongitude: 32.5 } );
+    jest.mocked( getPredictionsForImage ).mockResolvedValueOnce( {
+      predictions: [{ name: "Quercus alba", taxon_id: 54779, rank_level: 10, combined_score: 90, ancestor_ids: [47126, 54779] }],
+    } as never );
+    await openCamera( );
+    fireEvent.press( screen.getByLabelText( "Open photo gallery" ) );
+
+    expect( await screen.findByText( /^It’s been added to your observations/ ) ).toBeVisible( );
   } );
 } );

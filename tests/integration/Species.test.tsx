@@ -138,13 +138,21 @@ describe( "Species", () => {
       expect( await mapRegion() ).toMatchObject( { latitude: 1, longitude: 2 } );
     } );
 
-    it( "can be on the equator and the prime meridian", async () => {
-      const fetchSpeciesCounts = jest.spyOn( observationsApi, "fetchSpeciesCounts" );
+    it.each( [
+      ["equator", { latitude: 0, longitude: 32.5 }],
+      ["prime meridian", { latitude: 51.5, longitude: 0 }],
+    ] )( "can be on the %s", async ( _line, location ) => {
+      const fetchSpeciesCounts = jest.spyOn( observationsApi, "fetchSpeciesCounts" ).mockResolvedValue( {
+        page: 1, per_page: 1, results: [{ count: 7, taxon: apiOak }], total_results: 1,
+      } );
       deviceIsAt( 1, 2 );
-      await openSeenOak( { latitude: 0, longitude: 0 } );
+      await openSeenOak( location );
 
-      await waitFor( () => expect( fetchSpeciesCounts )
-        .toHaveBeenLastCalledWith( expect.objectContaining( { lat: 0, lng: 0, taxon_id: oak.id } ) ) );
+      await waitFor( async () => expect( await mapRegion() ).toMatchObject( location ) );
+      expect( await screen.findByText( "Nearby" ) ).toBeOnTheScreen();
+      expect( fetchSpeciesCounts ).toHaveBeenLastCalledWith(
+        expect.objectContaining( { lat: location.latitude, lng: location.longitude, taxon_id: oak.id } )
+      );
     } );
 
     it( "is unknown when neither the observation nor the device has one", async () => {

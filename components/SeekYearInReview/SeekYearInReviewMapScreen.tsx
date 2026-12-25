@@ -1,7 +1,6 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
 import React, { useEffect, useState } from "react";
 import { Image, Platform, TouchableOpacity } from "react-native";
-import type { Region } from "react-native-maps";
 import MapView, { Marker, PROVIDER_DEFAULT } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -10,6 +9,7 @@ import i18n from "../../i18n";
 import { textStyles, viewStyles } from "../../styles/species/rangeMap";
 import { baseTextStyles } from "../../styles/textStyles";
 import { loadedOr } from "../../utility/asyncResult";
+import type { Coordinates } from "../../utility/coordinates";
 import { fetchTruncatedUserLocation } from "../../utility/locationHelpers";
 import { hasLocation } from "../../utility/observationHelpers";
 import Legend from "../Modals/LegendModal";
@@ -29,7 +29,7 @@ const SeekYearInReviewMapScreen = ( ) => {
   const { bottom } = useSafeAreaInsets( );
   const actualBottom = Platform.OS === "android" ? bottom : 0;
   const [showModal, setModal] = useState( false );
-  const [user, setUser] = useState<Region | null>( null );
+  const [user, setUser] = useState<Coordinates | null>( null );
   const [mapRegion, setMapRegion] = useState( region );
 
   const openModal = ( ) => setModal( true );
@@ -41,16 +41,7 @@ const SeekYearInReviewMapScreen = ( ) => {
   const getUserLocation = ( ) => {
     fetchTruncatedUserLocation()
       .then( ( coords ) => {
-        if ( coords ) {
-          const { latitude, longitude } = coords;
-
-          setUser( {
-            latitude,
-            longitude,
-            latitudeDelta,
-            longitudeDelta,
-          } );
-        }
+        setUser( coords );
       } )
       .catch( ( error ) => {
         if ( error ) {
@@ -62,13 +53,12 @@ const SeekYearInReviewMapScreen = ( ) => {
   const updateMap = ( ) => {
     // only show userLocation button if permissions are on
     // a user can have location off and still see range map for previous observation locations
-    if ( !user?.latitude ) {
+    if ( !user ) {
       return;
     }
 
     setMapRegion( {
-      latitude: user.latitude,
-      longitude: user.longitude,
+      ...user,
       latitudeDelta,
       longitudeDelta,
     } );
@@ -116,10 +106,8 @@ const SeekYearInReviewMapScreen = ( ) => {
             );
           } )
         }
-        {user?.latitude && (
-          <Marker
-            coordinate={{ latitude: user.latitude, longitude: user.longitude }}
-          >
+        {user && (
+          <Marker coordinate={user}>
             <Image source={icons.locationPin} />
           </Marker>
         )}
@@ -129,7 +117,7 @@ const SeekYearInReviewMapScreen = ( ) => {
           {i18n.t( "species_detail.legend" ).toLocaleUpperCase()}
         </StyledText>
       </TouchableOpacity>
-      {user?.latitude && (
+      {user && (
         <TouchableOpacity
           accessibilityLabel={i18n.t( "accessibility.user_location" )}
           accessible

@@ -1,6 +1,7 @@
 import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
+import { parseRecordedCoordinates } from "../../utility/coordinates";
 import type TaxonRealm from "./TaxonRealm";
 import { taxonToPOJO } from "./TaxonRealm";
 
@@ -28,8 +29,7 @@ const observationToPOJO = ( observation: ObservationRealm ) => ( {
   uuidString: observation.uuidString,
   date: observation.date,
   taxon: observation.taxon && taxonToPOJO( observation.taxon ),
-  latitude: observation.latitude,
-  longitude: observation.longitude,
+  ...parseRecordedCoordinates( observation.latitude, observation.longitude, "the local collection" ),
 } );
 
 type ObservationPOJO = ReturnType<typeof observationToPOJO>;

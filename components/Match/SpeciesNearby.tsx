@@ -9,15 +9,14 @@ import { baseTextStyles } from "../../styles/textStyles";
 import type { ApiError, AsyncResult } from "../../types/asyncResult";
 import type { NearbyTaxon } from "../../types/domain";
 import assertNever from "../../utility/assertNever";
+import type { Coordinates } from "../../utility/coordinates";
 import LoadingWheel from "../UIComponents/LoadingWheel";
 import SpeciesNearbyList from "../UIComponents/SpeciesNearby/SpeciesNearbyList";
 import TapToLoad from "../UIComponents/SpeciesNearby/TapToLoad";
 import StyledText from "../UIComponents/StyledText";
 
-interface Props {
+interface Props extends Readonly<Coordinates> {
   readonly ancestorId: number | undefined;
-  readonly latitude: number;
-  readonly longitude: number;
 }
 
 const SpeciesNearbyMatch = ( { ancestorId, latitude, longitude }: Props ) => {

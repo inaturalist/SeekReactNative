@@ -1,56 +1,26 @@
 import { Platform } from "react-native";
 
 import { log } from "../react-native-logs.config";
-import type { ObservationImage } from "../types/domain";
+import type { LocatedImage } from "../types/domain";
 import { checkLocationPermissions } from "./androidHelpers.android";
-import type { Coords, TruncatedCoords } from "./locationHelpers";
-import { fetchTruncatedUserLocation, fetchUserLocation, truncateCoordinates } from "./locationHelpers";
+import { noCoordinates, truncateCoordinates } from "./coordinates";
+import { fetchTruncatedUserLocation, fetchUserLocation } from "./locationHelpers";
 
 const logger = log.extend( "resultsHelpers.js" );
 
-const setImageCoords = (
-  coords: TruncatedCoords,
-  image: Image,
-): Image => {
-  if ( coords )  {
-    image.latitude = coords.latitude;
-    image.longitude = coords.longitude;
-  }
-
-  return image;
-};
-
-const setPreciseImageCoords = (
-  coords: Coords,
-  image: Image,
-): Image => {
-  if ( coords )  {
-    // keeping the lat/lng that we store in realm truncated even if the user is logged in
-    image.latitude = truncateCoordinates( coords.latitude );
-    image.longitude = truncateCoordinates( coords.longitude );
-
-    // preciseCoords are only used by PostScreen / upload to iNat flow
-    image.preciseCoords = coords;
-  }
-
-  return image;
-};
-
-type Image = Omit<ObservationImage, "errorCode">;
-
 // this is only being called from AR camera
-const fetchImageLocationOrErrorCode = async ( image: Image, login: string | null ): Promise<{ image: Image; errorCode: number }> => {
+const fetchImageLocationOrErrorCode = async ( image: LocatedImage, login: string | null ): Promise<{ image: LocatedImage; errorCode: number }> => {
   const fetchLocation = async ( ) => {
     try {
       if ( !login ) {
         const coords = await fetchTruncatedUserLocation( );
         logger.debug( "fetchTruncatedUserLocation resolved" );
-        return { image: setImageCoords( coords, image ), errorCode: 0 };
+        return { image: { ...image, ...coords }, errorCode: 0 };
       } else {
         const preciseCoords = await fetchUserLocation( );
         logger.debug( "fetchUserLocation resolved" );
-        // if user is logged in, fetch their untruncated coords and accuracy too
-        return { image: setPreciseImageCoords( preciseCoords, image ), errorCode: 0 };
+        // the local collection gets truncated coordinates even if the user is logged in; the precise ones are for posting to iNat
+        return { image: { ...image, ...truncateCoordinates( preciseCoords ), preciseCoords }, errorCode: 0 };
       }
     } catch ( code ) {
       // geolocation rejects with its numeric error code; anything else gets the timeout (3) message
@@ -64,11 +34,7 @@ const fetchImageLocationOrErrorCode = async ( image: Image, login: string | null
         return {
           image: {
             ...image,
-            preciseCoords: {
-              latitude: null,
-              longitude: null,
-              accuracy: null,
-            },
+            preciseCoords: { ...noCoordinates, accuracy: null },
           },
           errorCode,
         };
@@ -92,5 +58,4 @@ const fetchImageLocationOrErrorCode = async ( image: Image, login: string | null
 
 export {
   fetchImageLocationOrErrorCode,
-  setImageCoords,
 };

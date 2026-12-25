@@ -1,5 +1,7 @@
 // Seek's domain types. Components and utility code both import them from here; utility code never imports components.
 
+import type { MaybeCoordinates } from "../utility/coordinates";
+
 export interface Prediction {
   name: string;
   taxon_id: number;
@@ -7,23 +9,19 @@ export interface Prediction {
   combined_score: number;
   ancestor_ids: number[];
 }
-export interface ObservationImage {
+export type LocatedImage = MaybeCoordinates & {
   predictions: Prediction[];
-  errorCode: number;
-  // missing or null when the photo has no location
-  latitude?: number | null;
-  longitude?: number | null;
   // untruncated coordinates, only set for logged-in users to post to iNat
-  preciseCoords?: {
-    latitude: number | null;
-    longitude: number | null;
-    accuracy: number | null;
-  };
+  preciseCoords?: MaybeCoordinates & { accuracy: number | null };
   uri: string;
   time: number;
   // true when the photo was taken with the live camera, not picked from the gallery
   arCamera?: boolean;
-}
+};
+export type ObservationImage = LocatedImage & {
+  // 0 when the device gave a location or the photo is from the gallery
+  errorCode: number;
+};
 // the species or common ancestor the photo was matched to
 export interface MatchTaxon {
   taxaId: number;
@@ -42,18 +40,16 @@ export interface Observation {
 }
 
 // The observation as the user edits it on the Post screen, before it is queued for upload
-export interface EditedObservation {
+export type EditedObservation = MaybeCoordinates & {
   observed_on_string: string | null;
   taxon_id: number | null;
   geoprivacy: string;
   captive_flag: boolean;
   place_guess: string | null;
-  latitude: number | null;
-  longitude: number | null;
   positional_accuracy: number | null;
   description: string | null;
   vision: boolean;
-}
+};
 
 export interface PostTaxon {
   // null when the match was unidentified, until the user picks a species

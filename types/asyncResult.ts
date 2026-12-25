@@ -21,5 +21,8 @@ export interface PhotoError { type: "noPhoto" }
 // The log files could not be read
 export interface LogFilesError { type: "logFiles" }
 
+// Coordinates that are no numbers or out of range
+export interface CoordinatesError { type: "coordinates" }
+
 // The device gave no location, or no name for one
 export interface LocationError { type: "location" }

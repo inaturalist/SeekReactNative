@@ -4,10 +4,10 @@ import { observationsSinceStart, recalculateChallenges, watchChallenges } from "
 import type { ChallengePOJO, ObservationPOJO, TaxonPOJO } from "../../../localCollection/types";
 import type { AsyncResult, LocalCollectionError, LocationError } from "../../../types/asyncResult";
 import { settleLocal, settleLocation } from "../../../utility/asyncResult";
+import type { Coordinates } from "../../../utility/coordinates";
 import { useAsyncResult } from "../../../utility/customHooks/useAsyncResult";
 import missionsDict from "../../../utility/dictionaries/missionsDict";
 import { taxonDictForMissions } from "../../../utility/dictionaries/taxonomyDicts";
-import type { TruncatedCoords } from "../../../utility/locationHelpers";
 import { fetchTruncatedUserLocation } from "../../../utility/locationHelpers";
 
 interface Section {
@@ -204,7 +204,7 @@ const useFetchSpeciesObserved = ( challenge: ChallengePOJO ): AsyncResult<Observ
 
 const loadTruncatedUserCoords = ( ) => settleLocation( fetchTruncatedUserLocation( ), "truncated user coords" );
 
-const useFetchTruncatedUserCoords = ( ): AsyncResult<TruncatedCoords, LocationError> => (
+const useFetchTruncatedUserCoords = ( ): AsyncResult<Coordinates, LocationError> => (
   useAsyncResult( loadTruncatedUserCoords )
 );
 

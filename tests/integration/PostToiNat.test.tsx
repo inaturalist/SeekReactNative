@@ -1,10 +1,13 @@
+import type { ExifTags } from "@lodev09/react-native-exify";
 import { read } from "@lodev09/react-native-exify";
+import { Alert } from "react-native";
 import * as ImagePicker from "react-native-image-picker";
 import { getPredictionsForImage } from "vision-camera-plugin-inatvision";
 
 import * as observationsApi from "../../api/observations";
 import * as taxaApi from "../../api/taxa";
 import type { ApiTaxon } from "../../api/types";
+import i18n from "../../i18n";
 import { act, fireEvent, imageSources, renderApp, screen, waitFor, within } from "../helpers/renderApp";
 import { signIn } from "../helpers/signIn";
 
@@ -34,10 +37,10 @@ const maple: ApiTaxon = {
 };
 
 // picks a photo that the vision model says is an oak, and goes on to post it
-const openPostScreen = async () => {
+const openPostScreen = async ( gps: ExifTags = { GPSLatitude: 37.5, GPSLongitude: 122.5, GPSLongitudeRef: "W" } ) => {
   jest.spyOn( ImagePicker, "launchImageLibrary" )
     .mockResolvedValue( { assets: [{ uri: photo, timestamp: "2024-06-01T12:00:00Z" }] } );
-  jest.mocked( read ).mockResolvedValue( { GPSLatitude: 37.5, GPSLongitude: 122.5, GPSLongitudeRef: "W" } );
+  jest.mocked( read ).mockResolvedValue( gps );
   jest.mocked( getPredictionsForImage )
     .mockResolvedValue( { predictions: [oak], commonAncestor: undefined } as never );
   await signIn();
@@ -94,6 +97,27 @@ describe( "Post to iNaturalist", () => {
       } ) as unknown } ),
       expect.anything()
     ) );
+  } );
+
+  it( "posts a photo taken on the equator", async () => {
+    const createObservation = jest.spyOn( observationsApi, "createObservation" ).mockReturnValue( new Promise( () => {} ) );
+    await openPostScreen( { GPSLatitude: 0, GPSLatitudeRef: "S", GPSLongitude: 32.5, GPSLongitudeRef: "E" } );
+
+    fireEvent.press( screen.getAllByText( "POST TO INATURALIST" ).at( -1 )! );
+
+    await waitFor( () => expect( createObservation ).toHaveBeenCalledWith(
+      expect.objectContaining( { observation: expect.objectContaining( { latitude: 0, longitude: 32.5 } ) as unknown } ),
+      expect.anything()
+    ) );
+  } );
+
+  it( "asks for a location when the camera had none and wrote 0, 0", async () => {
+    const alert = jest.spyOn( Alert, "alert" );
+    await openPostScreen( { GPSLatitude: 0, GPSLongitude: 0 } );
+
+    fireEvent.press( screen.getAllByText( "POST TO INATURALIST" ).at( -1 )! );
+
+    expect( alert ).toHaveBeenCalledWith( i18n.t( "posting.error_title_no_location" ), expect.anything() );
   } );
 
   it( "keeps the species it found when a later search fails", async () => {

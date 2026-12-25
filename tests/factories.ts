@@ -1,5 +1,6 @@
 import type { BadgePOJO, ChallengePOJO, ObservationPOJO, TaxonPOJO } from "../localCollection/types";
 import { calculatePercent, setChallengeDetails } from "../utility/challengeHelpers";
+import type { MaybeCoordinates } from "../utility/coordinates";
 import badgesDict from "../utility/dictionaries/badgesDict";
 import challengesDict from "../utility/dictionaries/challengesDict";
 import { taxonIds } from "../utility/dictionaries/taxonomyDicts";
@@ -25,12 +26,19 @@ const makeTaxon = ( overrides: Partial<TaxonPOJO> = {} ): TaxonPOJO => {
   };
 };
 
-const makeObservation = ( overrides: Partial<ObservationPOJO> = {} ): ObservationPOJO => ( {
+// as numbers in the database, which can hold anything: the app parses them when it reads them
+const makeCoordinates = ( latitude: number | null, longitude: number | null ) => ( { latitude, longitude } as MaybeCoordinates );
+
+type Unparsed<T> = Omit<T, "latitude" | "longitude"> & { latitude?: number | null; longitude?: number | null };
+
+const makeObservation = (
+  { latitude = 37.5, longitude = -122.5, ...overrides }:
+    Partial<Unparsed<ObservationPOJO>> = {}
+): ObservationPOJO => ( {
   uuidString: `observation-${nextId()}`,
   date: new Date( "2024-06-01T12:00:00Z" ),
   taxon: makeTaxon(),
-  latitude: 37.5,
-  longitude: -122.5,
+  ...makeCoordinates( latitude, longitude ),
   ...overrides,
 } );
 
@@ -67,4 +75,5 @@ const makeBadge = (
   earnedDate,
 } );
 
-export { makeBadge, makeChallenge, makeObservation, makeTaxon };
+export type { Unparsed };
+export { makeBadge, makeChallenge, makeCoordinates, makeObservation, makeTaxon };

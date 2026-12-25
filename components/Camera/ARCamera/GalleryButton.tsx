@@ -16,9 +16,10 @@ import { log } from "../../../react-native-logs.config";
 import { viewStyles } from "../../../styles/camera/arCameraOverlay";
 import type { ObservationImage } from "../../../types/domain";
 import { requestGalleryMediaPermissions } from "../../../utility/androidHelpers.android";
+import type { MaybeCoordinates } from "../../../utility/coordinates";
+import { parseRecordedCoordinates } from "../../../utility/coordinates";
 import { dirGeomodel, dirModel, dirTaxonomy } from "../../../utility/dirStorage";
 import readExifFromMultiplePhotos from "../../../utility/parseExif";
-import { checkForPhotoMetaData } from "../../../utility/photoHelpers";
 import type { RootStackScreenProps } from "../../Navigation/types";
 import { useObservation } from "../../Providers/ObservationProvider";
 import { useUser } from "../../Providers/UserLoginProvider";
@@ -26,11 +27,6 @@ import LoadingWheel from "../../UIComponents/LoadingWheel";
 import InatVision from "./helpers/visionPluginWrapper";
 
 const logger = log.extend( "GalleryButton.tsx" );
-
-interface ExifLocation {
-  latitude?: number;
-  longitude?: number;
-}
 
 interface Props {
   onOpen?: ( ) => void;
@@ -46,7 +42,7 @@ const GalleryButton = ( { onOpen, onCancel }: Props ) => {
   const navigateToResults = (
     uri: string,
     time: number,
-    location: ExifLocation,
+    location: MaybeCoordinates,
     predictions: InatVision.Prediction[],
   ) => {
     const image: ObservationImage = {
@@ -54,29 +50,10 @@ const GalleryButton = ( { onOpen, onCancel }: Props ) => {
       uri,
       predictions: [],
       errorCode: 0,
-      latitude: null,
-      longitude: null,
+      ...location,
+      // the user is posting to iNat
+      ...( login && { preciseCoords: { ...location, accuracy: null } } ),
     };
-
-    if ( checkForPhotoMetaData( location ) ) {
-      const { latitude, longitude } = location;
-      image.latitude = latitude || null;
-      image.longitude = longitude || null;
-
-      if ( login ) {
-        image.preciseCoords = {
-          latitude: latitude ?? null,
-          longitude: longitude ?? null,
-          accuracy: null,
-        };
-      }
-    } else if ( login ) {
-      image.preciseCoords = {
-        latitude: null,
-        longitude: null,
-        accuracy: null,
-      };
-    }
 
     if ( predictions && predictions.length > 0 ) {
       image.predictions = predictions;
@@ -101,12 +78,11 @@ const GalleryButton = ( { onOpen, onCancel }: Props ) => {
     }
   };
 
-  const getPredictions = ( uri: string, timestamp: number, location: ExifLocation ) => {
+  const getPredictions = ( uri: string, timestamp: number, location: MaybeCoordinates ) => {
     const path = uri.split( "file://" );
     const reactUri = Platform.OS === "android" ? path[1] : uri;
 
-    const { latitude, longitude } = location;
-    const hasLocation = latitude != null && longitude != null;
+    const hasLocation = location.latitude !== null;
     InatVision.getPredictionsForImage( {
       version: "2.13",
       uri: reactUri,
@@ -114,9 +90,7 @@ const GalleryButton = ( { onOpen, onCancel }: Props ) => {
       taxonomyPath: dirTaxonomy,
       useGeomodel: hasLocation,
       geomodelPath: dirGeomodel,
-      location: hasLocation
-        ? { latitude, longitude }
-        : undefined,
+      location: hasLocation ? location : undefined,
     } )
       .then( ( result ) => {
         const { predictions } = result;
@@ -160,8 +134,8 @@ const GalleryButton = ( { onOpen, onCancel }: Props ) => {
     }
 
     const exif = await readExifFromMultiplePhotos( [uri] );
-    const { latitude, longitude, observed_on_string } = exif;
-    const location = { latitude, longitude };
+    const { observed_on_string } = exif;
+    const location = parseRecordedCoordinates( exif.latitude, exif.longitude, "the photo" );
     const unixTimestamp = getUnixTime( new Date( observed_on_string ?? 0 ) );
     // the picker only returns an ISO timestamp with includeExtra, Match expects unix seconds
     getPredictions( uri, timestamp ? getUnixTime( new Date( timestamp ) ) : unixTimestamp, location );

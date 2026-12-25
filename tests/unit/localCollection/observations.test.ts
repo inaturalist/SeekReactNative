@@ -18,6 +18,7 @@ import {
   saveCommonNames,
   speciesCount,
 } from "../../../localCollection/observations";
+import { makeCoordinates } from "../../factories";
 
 // the module opens the app's config, so point it at a fresh in-memory Realm for each test file
 jest.mock( "../../../localCollection/models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
@@ -145,7 +146,7 @@ describe( "fetchSpeciesSeenDate", () => {
 
 describe( "addToCollection", () => {
   const observation = { taxon: { id: 3, name: "Pinus strobus", iconic_taxon_id: 47126, ancestor_ids: [47126] } };
-  const image = { predictions: [], errorCode: 0, uri: "file:///new.jpg", latitude: 10, longitude: 20, time: 1700000000 };
+  const image = { predictions: [], errorCode: 0, uri: "file:///new.jpg", ...makeCoordinates( 10, 20 ), time: 1700000000 };
 
   it( "adds the observation with its taxon, photo, date and location", async () => {
     await addToCollection( observation, image );
@@ -173,7 +174,7 @@ describe( "addToCollection", () => {
 
 describe( "replacePhoto", () => {
   it( "swaps in the new photo and location for the taxon's observation", async () => {
-    await replacePhoto( 1, { uri: "file:///new.jpg", latitude: 10, longitude: 20 } );
+    await replacePhoto( 1, { uri: "file:///new.jpg", ...makeCoordinates( 10, 20 ) } );
 
     await waitFor( async () => expect( ( await observationOfTaxon( 1 ) )?.taxon?.defaultPhoto?.mediumUrl ).toBe( "file:///new.jpg" ) );
     const replaced = await observationOfTaxon( 1 );

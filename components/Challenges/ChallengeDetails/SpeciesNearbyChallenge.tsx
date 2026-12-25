@@ -11,6 +11,7 @@ import type { NearbyTaxon } from "../../../types/domain";
 import assertNever from "../../../utility/assertNever";
 import { loadedOr } from "../../../utility/asyncResult";
 import { fetchUnobservedChallengeTaxaIds } from "../../../utility/challengeHelpers";
+import { noCoordinates } from "../../../utility/coordinates";
 import { useInternetStatus } from "../../../utility/customHooks";
 import GreenText from "../../UIComponents/GreenText";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
@@ -27,7 +28,7 @@ const SpeciesNearbyChallenge = ( { challenge }: Props ) => {
   // null until the user asks for them
   const [taxa, setTaxa] = useState<AsyncResult<NearbyTaxon[], ApiError> | null>( null );
   const missions = useFetchMissions( challenge );
-  const { latitude, longitude } = loadedOr( useFetchTruncatedUserCoords( ), { latitude: null, longitude: null } );
+  const { latitude, longitude } = loadedOr( useFetchTruncatedUserCoords( ), noCoordinates );
   const internet = useInternetStatus( );
 
   const { index, percentComplete } = challenge;

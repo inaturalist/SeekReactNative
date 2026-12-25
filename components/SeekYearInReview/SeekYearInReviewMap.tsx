@@ -7,6 +7,7 @@ import MapView, { Marker, PROVIDER_DEFAULT } from "react-native-maps";
 import icons from "../../assets/icons";
 import { viewStyles } from "../../styles/seekYearInReview/seekYearInReview";
 import { loadedOr } from "../../utility/asyncResult";
+import type { Coordinates } from "../../utility/coordinates";
 import {
   useLocationPermission,
   useTruncatedUserCoords,
@@ -16,11 +17,7 @@ import GreenButton from "../UIComponents/Buttons/GreenButton";
 
 interface Props {
   readonly year: number;
-  readonly observations: {
-    latitude: number;
-    longitude: number;
-    uuidString: string | null;
-  }[];
+  readonly observations: ( Coordinates & { uuidString: string | null } )[];
 }
 
 const SeekYearInReviewMap = ( { year, observations }: Props ) => {
@@ -83,13 +80,8 @@ const SeekYearInReviewMap = ( { year, observations }: Props ) => {
               );
             } )
         }
-        {userCoords?.latitude && (
-          <Marker
-            coordinate={{
-              latitude: userCoords.latitude,
-              longitude: userCoords.longitude,
-            }}
-          >
+        {userCoords && (
+          <Marker coordinate={userCoords}>
             <Image source={icons.locationPin} />
           </Marker>
         )}

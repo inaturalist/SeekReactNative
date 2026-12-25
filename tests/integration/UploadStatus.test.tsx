@@ -6,6 +6,7 @@ import * as observationsApi from "../../api/observations";
 import type { ApiObservation } from "../../api/types";
 import { pendingUploads, saveUpload } from "../../localCollection/uploads";
 import { uploadObservation } from "../../utility/uploadHelpers";
+import { makeCoordinates } from "../factories";
 import { failNextWrite } from "../helpers/localCollection";
 import { fireEvent, renderApp, screen, waitFor } from "../helpers/renderApp";
 import { signIn } from "../helpers/signIn";
@@ -16,8 +17,7 @@ const queueObservation = ( ) => saveUpload( {
   geoprivacy: "open",
   captive_flag: false,
   place_guess: null,
-  latitude: 1,
-  longitude: 2,
+  ...makeCoordinates( 1, 2 ),
   positional_accuracy: null,
   description: null,
   vision: true,

@@ -2,6 +2,7 @@ import Realm from "realm";
 import * as createUUID from "uuid";
 
 import type { ObservationImage } from "../types/domain";
+import type { MaybeCoordinates } from "../utility/coordinates";
 import { formatShortMonthDayYear, setISOTime, yearRange } from "../utility/dateHelpers";
 import { dirPictures } from "../utility/dirStorage";
 import { createBackupUri, deleteFile } from "../utility/photoHelpers";
@@ -161,8 +162,8 @@ const addToCollection = async ( observation: {
         uuidString: createUUID.v4(),
         date: time ? new Date( setISOTime( time ) ) : new Date(),
         taxon: newTaxon,
-        latitude: latitude || null,
-        longitude: longitude || null,
+        latitude,
+        longitude,
       } );
     } );
     const newLength = realm.objects( TaxonRealm ).length;
@@ -173,9 +174,7 @@ const addToCollection = async ( observation: {
 };
 
 // swaps in a new photo and location for the taxon's observation; returns before the write
-const replacePhoto = async ( id: number, image: {
-  latitude?: number | null;
-  longitude?: number | null;
+const replacePhoto = async ( id: number, image: MaybeCoordinates & {
   uri: string;
   time?: number;
 } ): Promise<void> => {
@@ -197,8 +196,8 @@ const replacePhoto = async ( id: number, image: {
         return;
       }
 
-      obsToEdit.latitude = latitude || null;
-      obsToEdit.longitude = longitude || null;
+      obsToEdit.latitude = latitude;
+      obsToEdit.longitude = longitude;
 
       photoToEdit.backupUri = backupUri;
       photoToEdit.mediumUrl = uri;

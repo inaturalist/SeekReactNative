@@ -1,6 +1,5 @@
 import { CameraRoll } from "@react-native-camera-roll/camera-roll";
 import { useFocusEffect, useIsFocused, useNavigation } from "@react-navigation/native";
-import isNumber from "lodash/isNumber";
 import React, {
   useCallback,
   useEffect,
@@ -30,6 +29,7 @@ import {
   handleLog,
   showCameraSaveFailureAlert,
 } from "../../../utility/cameraHelpers";
+import { noCoordinates } from "../../../utility/coordinates";
 import { createTimestamp } from "../../../utility/dateHelpers";
 import { checkIfCameraLaunched, savePostingSuccess } from "../../../utility/deviceSettings";
 import { resetRouter } from "../../../utility/navigationHelpers";
@@ -174,6 +174,7 @@ const ARCamera = ( ) => {
 
   const navigateToResults = useCallback( async ( uri: string, predictions: SortedPrediction[] ) => {
     const userImage = {
+      ...noCoordinates,
       time: createTimestamp( ), // add current time to AR camera photos
       uri,
       predictions,
@@ -183,7 +184,7 @@ const ARCamera = ( ) => {
     // especially when user has location permissions off
     // this is also needed for ancestor screen, species nearby
     const { image, errorCode } = await fetchImageLocationOrErrorCode( userImage, login );
-    const hasCoordinates = isNumber( image?.latitude ) && isNumber( image?.longitude );
+    const hasCoordinates = image.latitude !== null;
     logToApi( {
       level: LogLevels.INFO,
       message: `hasCoordinates ${hasCoordinates}`,

@@ -1,4 +1,6 @@
-import { by, device, element, expect, waitFor } from "detox";
+import { by, element, expect, waitFor } from "detox";
+
+import { skipIntroduction, startAsNewUser } from "./journey";
 
 const TIMEOUT = 15_000;
 // After the shutter tap the real example model runs on the photo, which takes ~16s on CI simulators
@@ -14,27 +16,10 @@ const openMenuItem = async ( item: string ) => {
 };
 
 describe( "Camera test", () => {
-  beforeAll( async () => {
-    await device.launchApp( {
-      newInstance: true,
-      permissions: { location: "always", camera: "YES", microphone: "YES", medialibrary: "YES", photos: "YES" },
-      languageAndLocale: { language: "en", locale: "US" },
-    } );
-  } );
-
-  beforeEach( async () => {
-    await device.reloadReactNative();
-  } );
+  startAsNewUser( );
 
   it( "should navigate to camera screen", async () => {
-    // Await the loading of the home screen
-    const getStarted = element( by.text( "GET STARTED" ) );
-    await waitFor( getStarted ).toBeVisible().withTimeout( TIMEOUT );
-    const continueButton = element( by.text( "CONTINUE" ) );
-    await waitFor( continueButton ).toBeVisible().withTimeout( TIMEOUT );
-    await continueButton.tap();
-    const speciesNearby = element( by.text( "SPECIES NEARBY" ) );
-    await waitFor( speciesNearby ).toBeVisible().withTimeout( TIMEOUT );
+    await skipIntroduction( );
     // The latest challenge (December 2024) is "observe 10 species" of any taxon,
     // so it includes whatever taxon the example model matches
     const challengeName = "seek_2024_challenges.december_2024_challenge_name_solstice";

@@ -124,14 +124,6 @@ jobs:
         brew trust --formula wix/brew/applesimutils
         brew install applesimutils
 
-    - name: Ensure servers are running
-      id: status_check
-      run: |
-        # is rails running?
-        curl -I --fail "https://staging.inaturalist.org/ping"
-        # is node running & is ES working?
-        curl -I --fail "https://stagingapi.inaturalist.org/v2/taxa"
-
     - name: Run e2e test
       # don't mark job as error so that we can rely on the retry to succeed and mark job & workflow green
       continue-on-error: true

@@ -80,7 +80,7 @@ describe( "the date of a photo", () => {
     await fc.assert( fc.property( anyMoment, anyTimeZone, ( moment, timeZone ) => {
       inZone( timeZone );
       const text = exifText( moment, timeZone );
-      // a camera whose clock was reset
+      // what a camera with a reset clock writes, and the moment stored for one in UTC, are both taken as no date
       fc.pre( text !== EPOCH_RESET && moment.getTime() !== 0 );
 
       const parsed = parseObservationDate( text, "a test" );
@@ -108,6 +108,27 @@ describe( "the date of a photo", () => {
   } );
 } );
 
+describe( "the date of a photo taken in the hour that daylight saving skips", () => {
+  it( "is an hour later, on the same day", () => {
+    inZone( "Europe/Prague" );
+
+    const parsed = parseObservationDate( "2024:03:31 02:30:00", "a test" );
+
+    expect( parsed.status === "loaded" && parsed.data && exifText( parsed.data, "Europe/Prague" ) ).toBe( "2024:03:31 03:30:00" );
+  } );
+} );
+
+describe( "the date of a stored observation", () => {
+  it( "is never the 1970 date of a camera whose clock was reset, in every time zone", async () => {
+    await fc.assert( fc.property( anyTimeZone, ( timeZone ) => {
+      inZone( timeZone );
+
+      expect( parseObservationDate( new Date( 0 ), "a test" ).status ).toBe( "failed" );
+      expect( parseObservationDate( new Date( 1970, 0, 1 ), "a test" ).status ).toBe( "failed" );
+    } ) );
+  } );
+} );
+
 describe( "the date posted to iNaturalist", () => {
   // Hermes keeps the zone the app started in when the device moves to another
   it( "is the same moment, in the local time of the device, whatever zone the app started in", async () => {
@@ -117,10 +138,15 @@ describe( "the date posted to iNaturalist", () => {
       // fails, see the next test
       fc.pre( !isSkipped( exifText( moment, timeZone ), startZone ) );
 
-      const { dateForServer } = formatGMTTimeWithTimeZone( moment );
+      const { dateForDisplay, dateForServer } = formatGMTTimeWithTimeZone( moment );
 
       const [localTime] = String( dateForServer ).split( " GMT" );
       expect( exifText( new Date( `${localTime} UTC` ), "UTC" ) ).toBe( exifText( moment, timeZone ) );
+      const shown = ( options: Intl.DateTimeFormatOptions ) => moment.toLocaleString( "en-US", { timeZone, ...options } );
+      const [shownTime, half] = shown( { hour: "numeric", minute: "2-digit" } ).split( /\s/ );
+      expect( String( dateForDisplay ).replace( /(st|nd|rd|th),/, "," ) ).toBe(
+        `${shown( { dateStyle: "full" } )} at ${shownTime} ${half === "AM" ? "a.m." : "p.m."}`
+      );
       // the text has no seconds in its offset, which some zones had until 1972
       expect( Math.abs( new Date( String( dateForServer ) ).getTime() - moment.getTime() ) ).toBeLessThan( 60 * 1000 );
     } ) );

@@ -116,7 +116,8 @@ describe( "startChallenge", () => {
 
     const started = await challenge( 3 );
     expect( started?.startedDate ).toBeInstanceOf( Date );
-    expect( started?.numbersObserved ).toEqual( [0, 0, 0, 0, 0] );
+    // it has one mission
+    expect( started?.numbersObserved ).toEqual( [0] );
   } );
 } );
 

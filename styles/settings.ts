@@ -79,9 +79,8 @@ const viewStyles = StyleSheet.create( {
     paddingVertical: 19 / 2,
     marginRight: 16,
   },
-  inputIOS: greenButton,
+  pickerButton: greenButton,
   inputIOSContainer: buttonContainer,
-  inputAndroid: greenButton,
   inputAndroidContainer: buttonContainer,
 } );
 

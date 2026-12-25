@@ -36,6 +36,7 @@ const LanguagePicker = () => {
   const displayLanguage = preferredLanguage && setDisplayLanguage( preferredLanguage );
   const isChecked = preferredLanguage === "device" || displayLanguage === languageCode;
 
+  // the language the iOS wheel is on, which only applies once the user confirms it
   const [pickerValue, setPickerValue] = useState( displayLanguage );
 
   const showAlert = useCallback( ( value: string ) => {
@@ -91,6 +92,9 @@ const LanguagePicker = () => {
     }
   }, [showAlert, pickerValue] );
 
+  // start from the current language, not from one that was picked but not confirmed
+  const resetPickerValue = useCallback( () => setPickerValue( displayLanguage ), [displayLanguage] );
+
   const setDeviceLanguage = useCallback( () => handleValueChange( "device" ), [handleValueChange] );
 
   const renderDeviceCheckbox = useMemo( () => (
@@ -118,6 +122,7 @@ const LanguagePicker = () => {
         items={localeList}
         onValueChange={handleValueChange}
         onDonePress={onDonePress}
+        onOpen={resetPickerValue}
         placeholder={placeholder}
         useNativeAndroidPickerStyle={false}
         value={Platform.OS === "ios" ? pickerValue : displayLanguage}
@@ -125,7 +130,12 @@ const LanguagePicker = () => {
         disabled={!displayLanguage}
         style={pickerStyles}
         pickerProps={pickerProps}
-      />
+      >
+        {/* the TextInput shown without children keeps the width of the previous language's name */}
+        <StyledText style={viewStyles.pickerButton}>
+          {displayLanguage && languages[displayLanguage].toLocaleUpperCase()}
+        </StyledText>
+      </RNPickerSelect>
     </View>
   );
 };

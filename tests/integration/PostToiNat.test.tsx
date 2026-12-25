@@ -1,0 +1,98 @@
+import { read } from "@lodev09/react-native-exify";
+import * as ImagePicker from "react-native-image-picker";
+import { getPredictionsForImage } from "vision-camera-plugin-inatvision";
+
+import * as observationsApi from "../../api/observations";
+import * as taxaApi from "../../api/taxa";
+import type { ApiTaxon } from "../../api/types";
+import { fireEvent, imageSources, renderApp, screen, waitFor, within } from "../helpers/renderApp";
+import { signIn } from "../helpers/signIn";
+
+const photo = "file:///gallery/oak.jpg";
+
+const oak = {
+  name: "Quercus alba",
+  taxon_id: 54779,
+  rank: "species",
+  rank_level: 10,
+  combined_score: 96,
+  ancestor_ids: [47126, 54779],
+};
+
+const maple: ApiTaxon = {
+  ancestor_ids: [],
+  default_photo: null,
+  iconic_taxon_id: 47126,
+  iconic_taxon_name: "Plantae",
+  id: 48098,
+  is_active: true,
+  name: "Acer rubrum",
+  observations_count: 42,
+  preferred_common_name: "red maple",
+  rank: "species",
+  rank_level: 10,
+};
+
+// picks a photo that the vision model says is an oak, and goes on to post it
+const openPostScreen = async () => {
+  jest.spyOn( ImagePicker, "launchImageLibrary" )
+    .mockResolvedValue( { assets: [{ uri: photo, timestamp: "2024-06-01T12:00:00Z" }] } );
+  jest.mocked( read ).mockResolvedValue( { GPSLatitude: 37.5, GPSLongitude: 122.5, GPSLongitudeRef: "W" } );
+  jest.mocked( getPredictionsForImage )
+    .mockResolvedValue( { predictions: [oak], commonAncestor: undefined } as never );
+  await signIn();
+  renderApp( "Camera" );
+
+  fireEvent.press( await screen.findByLabelText( "Open photo gallery" ) );
+  fireEvent.press( await screen.findByText( "POST TO INATURALIST" ) );
+  // the screen fades in
+  await waitFor( () => expect( screen.getByPlaceholderText( "Add notes here" ) ).toBeVisible() );
+};
+
+const picker = () => screen.getByTestId( "select-species-container" );
+const openSpeciesPicker = async () => {
+  // without a common name the card shows the scientific name on both lines
+  fireEvent.press( screen.getAllByText( "Quercus alba" ).at( -1 )! );
+  expect( await screen.findByText( "WHAT DID YOU SEE?" ) ).toBeVisible();
+};
+
+describe( "Post to iNaturalist", () => {
+  it( "offers Seek's identification and the major taxa to choose from", async () => {
+    await openPostScreen();
+    await openSpeciesPicker();
+
+    expect( within( picker() ).getByText( "SEEK'S IDENTIFICATION" ) ).toBeVisible();
+    expect( within( picker() ).getAllByText( "Quercus alba" )[0] ).toBeVisible();
+    // at the top of the screen and on Seek's identification
+    expect( imageSources( picker() ).filter( source => ( source as { uri?: string } | undefined )?.uri === photo ) ).toHaveLength( 2 );
+    expect( within( picker() ).getByText( "MAJOR TAXA" ) ).toBeVisible();
+    expect( within( picker() ).getByText( "Plants" ) ).toBeVisible();
+    expect( within( picker() ).getByText( "Plantae" ) ).toBeVisible();
+  } );
+
+  it( "posts the species the user searched for instead", async () => {
+    const autocompleteTaxa = jest.spyOn( taxaApi, "autocompleteTaxa" )
+      .mockResolvedValue( { page: 1, per_page: 5, results: [maple], total_results: 1 } );
+    // the upload stops here
+    const createObservation = jest.spyOn( observationsApi, "createObservation" ).mockReturnValue( new Promise( () => {} ) );
+    await openPostScreen();
+    await openSpeciesPicker();
+
+    fireEvent.changeText( screen.getByPlaceholderText( "Look up a species by name" ), "maple" );
+    fireEvent.press( await screen.findByText( "Red Maple" ) );
+
+    expect( autocompleteTaxa ).toHaveBeenCalledWith( expect.objectContaining( { q: "maple" } ) );
+    await waitFor( () => expect( screen.queryByTestId( "select-species-container" ) ).not.toBeOnTheScreen() );
+    expect( screen.getByText( "Acer rubrum" ) ).toBeVisible();
+    fireEvent.press( screen.getAllByText( "POST TO INATURALIST" ).at( -1 )! );
+
+    // the community has to know that this is not the vision model's identification
+    await waitFor( () => expect( createObservation ).toHaveBeenCalledWith(
+      expect.objectContaining( { observation: expect.objectContaining( {
+        taxon_id: maple.id,
+        owners_identification_from_vision_requested: false,
+      } ) as unknown } ),
+      expect.anything()
+    ) );
+  } );
+} );

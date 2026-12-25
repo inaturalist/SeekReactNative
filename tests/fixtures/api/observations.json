@@ -1,0 +1,61 @@
+{
+  "request": "GET https://api.inaturalist.org/v1/observations?lat=37.77&lng=-122.42&radius=50&taxon_id=48484&per_page=1",
+  "status": 200,
+  "body": {
+    "total_results": 4709,
+    "page": 1,
+    "per_page": 1,
+    "results": [
+      {
+        "uuid": "00000000-0000-0000-0000-000000000001",
+        "id": 1,
+        "license_code": "cc-by-nc",
+        "taxon": {
+          "is_active": true,
+          "endemic": false,
+          "iconic_taxon_id": 47158,
+          "threatened": false,
+          "rank_level": 10,
+          "introduced": true,
+          "native": false,
+          "name": "Harmonia axyridis",
+          "rank": "species",
+          "id": 48484,
+          "ancestor_ids": [
+            48460,
+            1,
+            47120,
+            372739,
+            47158,
+            184884,
+            47208,
+            71130,
+            372852,
+            471714,
+            48486,
+            333790,
+            333796,
+            48487,
+            48484
+          ],
+          "default_photo": {
+            "id": 1,
+            "license_code": "cc-by-nc",
+            "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+            "original_dimensions": {
+              "height": 600,
+              "width": 800
+            },
+            "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"
+          },
+          "observations_count": 601269,
+          "current_synonymous_taxon_ids": null,
+          "wikipedia_url": "http://en.wikipedia.org/wiki/Harmonia_axyridis",
+          "iconic_taxon_name": "Insecta",
+          "preferred_common_name": "Asian Lady Beetle"
+        }
+      }
+    ]
+  }
+}

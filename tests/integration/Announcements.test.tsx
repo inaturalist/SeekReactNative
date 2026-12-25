@@ -19,8 +19,8 @@ const newerDismissibleAnnouncement: ApiAnnouncement = {
   placement: "mobile/home",
 };
 
-const serverHas = ( results: ApiAnnouncement[] ) => jest.spyOn( announcementsApi, "searchAnnouncements" )
-  .mockResolvedValue( { page: 1, per_page: 20, results, total_results: results.length } );
+const serverHas = ( announcements: ApiAnnouncement[] ) => jest.spyOn( announcementsApi, "searchAnnouncements" )
+  .mockResolvedValue( announcements );
 
 const shownAnnouncement = () => screen.findByTestId( "announcements-webview" );
 

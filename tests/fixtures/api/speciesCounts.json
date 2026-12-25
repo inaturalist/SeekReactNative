@@ -1,0 +1,92 @@
+{
+  "request": "GET https://api.inaturalist.org/v1/observations/species_counts?lat=37.77&lng=-122.42&radius=50&per_page=2",
+  "status": 200,
+  "body": {
+    "total_results": 22988,
+    "page": 1,
+    "per_page": 2,
+    "results": [
+      {
+        "count": 23375,
+        "taxon": {
+          "id": 36204,
+          "rank": "species",
+          "rank_level": 10,
+          "iconic_taxon_id": 26036,
+          "ancestor_ids": [
+            48460,
+            1,
+            2,
+            355675,
+            26036,
+            26172,
+            85552,
+            1563907,
+            1567779,
+            36074,
+            797562,
+            36141,
+            36204
+          ],
+          "is_active": true,
+          "name": "Sceloporus occidentalis",
+          "default_photo": {
+            "id": 1,
+            "license_code": "cc-by-nc",
+            "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpeg",
+            "original_dimensions": {
+              "height": 1365,
+              "width": 2048
+            },
+            "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpeg"
+          },
+          "observations_count": 212391,
+          "current_synonymous_taxon_ids": null,
+          "wikipedia_url": "http://en.wikipedia.org/wiki/Western_fence_lizard",
+          "iconic_taxon_name": "Reptilia",
+          "preferred_common_name": "Western Fence Lizard"
+        }
+      },
+      {
+        "count": 20539,
+        "taxon": {
+          "id": 5212,
+          "rank": "species",
+          "rank_level": 10,
+          "iconic_taxon_id": 3,
+          "ancestor_ids": [
+            48460,
+            1,
+            2,
+            355675,
+            3,
+            71261,
+            5067,
+            1542783,
+            5179,
+            5212
+          ],
+          "is_active": true,
+          "name": "Buteo jamaicensis",
+          "default_photo": {
+            "id": 1,
+            "license_code": "cc-by-nc",
+            "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+            "original_dimensions": {
+              "height": 2048,
+              "width": 1281
+            },
+            "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"
+          },
+          "observations_count": 381980,
+          "current_synonymous_taxon_ids": null,
+          "wikipedia_url": "https://en.wikipedia.org/wiki/Red-tailed_hawk",
+          "iconic_taxon_name": "Aves",
+          "preferred_common_name": "Red-tailed Hawk"
+        }
+      }
+    ]
+  }
+}

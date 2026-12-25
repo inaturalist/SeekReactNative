@@ -1,0 +1,222 @@
+{
+  "request": "GET https://api.inaturalist.org/v1/taxa/48484?locale=en",
+  "status": 200,
+  "body": {
+    "total_results": 1,
+    "page": 1,
+    "per_page": 30,
+    "results": [
+      {
+        "id": 48484,
+        "rank": "species",
+        "rank_level": 10,
+        "iconic_taxon_id": 47158,
+        "ancestor_ids": [
+          48460,
+          1,
+          47120,
+          372739,
+          47158,
+          184884,
+          47208,
+          71130,
+          372852,
+          471714,
+          48486,
+          333790,
+          333796,
+          48487
+        ],
+        "is_active": true,
+        "name": "Harmonia axyridis",
+        "default_photo": {
+          "id": 1,
+          "license_code": "cc-by-nc",
+          "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+          "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+          "original_dimensions": {
+            "height": 600,
+            "width": 800
+          },
+          "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"
+        },
+        "observations_count": 601269,
+        "current_synonymous_taxon_ids": null,
+        "taxon_photos": [
+          {
+            "photo": {
+              "id": 1,
+              "license_code": "cc-by-nc",
+              "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+              "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+              "original_dimensions": {
+                "height": 600,
+                "width": 800
+              },
+              "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"
+            },
+            "taxon": {
+              "id": 48484,
+              "rank": "species",
+              "rank_level": 10,
+              "iconic_taxon_id": 47158,
+              "ancestor_ids": [
+                48460,
+                1,
+                47120,
+                372739,
+                47158,
+                184884,
+                47208,
+                71130,
+                372852,
+                471714,
+                48486,
+                333790,
+                333796,
+                48487,
+                48484
+              ],
+              "is_active": true,
+              "name": "Harmonia axyridis",
+              "default_photo": {
+                "id": 1,
+                "license_code": "cc-by-nc",
+                "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+                "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+                "original_dimensions": {
+                  "height": 600,
+                  "width": 800
+                },
+                "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"
+              },
+              "observations_count": 601269,
+              "current_synonymous_taxon_ids": null,
+              "wikipedia_url": "http://en.wikipedia.org/wiki/Harmonia_axyridis",
+              "iconic_taxon_name": "Insecta",
+              "preferred_common_name": "Asian Lady Beetle"
+            }
+          },
+          {
+            "photo": {
+              "id": 1,
+              "license_code": "cc-by-nc-sa",
+              "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+              "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+              "original_dimensions": {
+                "height": 800,
+                "width": 1200
+              },
+              "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"
+            },
+            "taxon": {
+              "id": 48484,
+              "rank": "species",
+              "rank_level": 10,
+              "iconic_taxon_id": 47158,
+              "ancestor_ids": [
+                48460,
+                1,
+                47120,
+                372739,
+                47158,
+                184884,
+                47208,
+                71130,
+                372852,
+                471714,
+                48486,
+                333790,
+                333796,
+                48487,
+                48484
+              ],
+              "is_active": true,
+              "name": "Harmonia axyridis",
+              "default_photo": {
+                "id": 1,
+                "license_code": "cc-by-nc",
+                "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+                "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+                "original_dimensions": {
+                  "height": 600,
+                  "width": 800
+                },
+                "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"
+              },
+              "observations_count": 601269,
+              "current_synonymous_taxon_ids": null,
+              "wikipedia_url": "http://en.wikipedia.org/wiki/Harmonia_axyridis",
+              "iconic_taxon_name": "Insecta",
+              "preferred_common_name": "Asian Lady Beetle"
+            }
+          }
+        ],
+        "wikipedia_url": "https://en.wikipedia.org/wiki/Harmonia axyridis",
+        "iconic_taxon_name": "Insecta",
+        "preferred_common_name": "Asian Lady Beetle",
+        "ancestors": [
+          {
+            "id": 1,
+            "rank": "kingdom",
+            "rank_level": 70,
+            "iconic_taxon_id": 1,
+            "ancestor_ids": [
+              48460,
+              1
+            ],
+            "is_active": true,
+            "name": "Animalia",
+            "default_photo": {
+              "id": 1,
+              "license_code": "cc0",
+              "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+              "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+              "original_dimensions": {
+                "height": 2000,
+                "width": 2000
+              },
+              "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"
+            },
+            "observations_count": 208854488,
+            "current_synonymous_taxon_ids": null,
+            "wikipedia_url": "http://en.wikipedia.org/wiki/Animal",
+            "iconic_taxon_name": "Animalia",
+            "preferred_common_name": "Animals"
+          },
+          {
+            "id": 47120,
+            "rank": "phylum",
+            "rank_level": 60,
+            "iconic_taxon_id": 1,
+            "ancestor_ids": [
+              48460,
+              1,
+              47120
+            ],
+            "is_active": true,
+            "name": "Arthropoda",
+            "default_photo": {
+              "id": 1,
+              "license_code": null,
+              "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+              "url": "https://static.inaturalist.org/photos/1/square.jpg",
+              "original_dimensions": {
+                "height": 1366,
+                "width": 2048
+              },
+              "medium_url": "https://static.inaturalist.org/photos/1/medium.jpg"
+            },
+            "observations_count": 117811626,
+            "current_synonymous_taxon_ids": null,
+            "wikipedia_url": "http://en.wikipedia.org/wiki/Arthropod",
+            "iconic_taxon_name": "Animalia",
+            "preferred_common_name": "Arthropods"
+          }
+        ],
+        "conservation_status": null,
+        "wikipedia_summary": "<i><b>Harmonia axyridis</b></i>, most commonly known as the <b>harlequin</b>, <b>multicolored Asian</b>, or simply <b>Asian ladybeetle</b>, is a large coccinellid beetle. This is one of the most variable species in the world, with an exceptionally wide range of color forms. It is native to eastern Asia, but has been artificially introduced to North America and Europe to control aphids and scale insects. It is now common, well known, and spreading in those regions, and has also established in..."
+      }
+    ]
+  }
+}

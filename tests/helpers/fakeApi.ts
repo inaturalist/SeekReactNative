@@ -20,7 +20,7 @@ const unanswered = ( name: string ) => (): Promise<never> => Promise.reject( new
 
 const announcements: typeof Announcements = {
   dismissAnnouncement: unanswered( "dismissAnnouncement" ),
-  searchAnnouncements: nothing,
+  searchAnnouncements: () => Promise.resolve( [] ),
 };
 
 const auth: typeof Auth = {

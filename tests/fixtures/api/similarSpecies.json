@@ -1,0 +1,153 @@
+{
+  "request": "GET https://api.inaturalist.org/v1/identifications/similar_species?taxon_id=48484&locale=en",
+  "status": 200,
+  "body": {
+    "total_results": 24,
+    "page": 1,
+    "per_page": 24,
+    "results": [
+      {
+        "taxon": {
+          "id": 51702,
+          "rank": "species",
+          "rank_level": 10,
+          "iconic_taxon_id": 47158,
+          "ancestor_ids": [
+            48460,
+            1,
+            47120,
+            372739,
+            47158,
+            184884,
+            47208,
+            71130,
+            372852,
+            471714,
+            48486,
+            333790,
+            333796,
+            51703
+          ],
+          "is_active": true,
+          "name": "Coccinella septempunctata",
+          "default_photo": {
+            "id": 1,
+            "license_code": "cc-by-nc",
+            "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+            "original_dimensions": {
+              "height": 1280,
+              "width": 1920
+            },
+            "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"
+          },
+          "observations_count": 318118,
+          "current_synonymous_taxon_ids": null,
+          "taxon_photos": [
+            {
+              "photo": {
+                "id": 1,
+                "license_code": "cc-by-nc",
+                "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+                "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+                "original_dimensions": {
+                  "height": 1280,
+                  "width": 1920
+                },
+                "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"
+              }
+            },
+            {
+              "photo": {
+                "id": 1,
+                "license_code": "cc-by-nc",
+                "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+                "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpeg",
+                "original_dimensions": {
+                  "height": 648,
+                  "width": 649
+                },
+                "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpeg"
+              }
+            }
+          ],
+          "wikipedia_url": "http://en.wikipedia.org/wiki/Coccinella_septempunctata",
+          "iconic_taxon_name": "Insecta",
+          "preferred_common_name": "Seven-spotted Lady Beetle"
+        },
+        "count": 2075
+      },
+      {
+        "taxon": {
+          "id": 52506,
+          "rank": "species",
+          "rank_level": 10,
+          "iconic_taxon_id": 47158,
+          "ancestor_ids": [
+            48460,
+            1,
+            47120,
+            372739,
+            47158,
+            184884,
+            47208,
+            71130,
+            372852,
+            471714,
+            48486,
+            333790,
+            333796,
+            52507
+          ],
+          "is_active": true,
+          "name": "Adalia bipunctata",
+          "default_photo": {
+            "id": 1,
+            "license_code": "cc-by",
+            "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+            "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpeg",
+            "original_dimensions": {
+              "height": 1536,
+              "width": 2048
+            },
+            "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpeg"
+          },
+          "observations_count": 33836,
+          "current_synonymous_taxon_ids": null,
+          "taxon_photos": [
+            {
+              "photo": {
+                "id": 1,
+                "license_code": "cc-by",
+                "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+                "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpeg",
+                "original_dimensions": {
+                  "height": 1536,
+                  "width": 2048
+                },
+                "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpeg"
+              }
+            },
+            {
+              "photo": {
+                "id": 1,
+                "license_code": "cc-by-nc-nd",
+                "attribution": "(c) someone, some rights reserved (CC BY-NC)",
+                "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+                "original_dimensions": {
+                  "height": 585,
+                  "width": 800
+                },
+                "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"
+              }
+            }
+          ],
+          "wikipedia_url": "http://en.wikipedia.org/wiki/Adalia_bipunctata",
+          "iconic_taxon_name": "Insecta",
+          "preferred_common_name": "Two-spotted Lady Beetle"
+        },
+        "count": 1534
+      }
+    ]
+  }
+}

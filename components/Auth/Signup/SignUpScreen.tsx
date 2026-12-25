@@ -39,21 +39,19 @@ const SignUpScreen = ( { route, navigation }: Props ) => {
   const retrieveOAuthToken = ( ) => {
     fetchOAuthToken( user.login, user.password )
       .then( ( responseJson ) => {
-        const errorDescription = responseJson.error_description;
-        if ( errorDescription ) {
-          setError( errorDescription );
-        } else if ( responseJson.error === 400 ) {
-          setError( i18n.t( "inat_login.authentication_failed" ) );
+        const accessToken = responseJson.access_token;
+        if ( !accessToken ) {
+          setError( responseJson.error_description ?? i18n.t( "inat_login.authentication_failed" ) );
+          return;
         }
 
-        const accessToken = responseJson.access_token;
         saveAccessToken( accessToken );
         updateLogin( );
         resetForm( );
         navigation.navigate( "LoginSuccess" );
       } ).catch( ( e ) => {
         console.log( e, "couldn't get /oauth/token" );
-        setError( null );
+        setError( i18n.t( "inat_login.authentication_failed" ) );
       } );
   };
 
@@ -66,16 +64,15 @@ const SignUpScreen = ( { route, navigation }: Props ) => {
       .then( ( responseJson ) => {
         const { errors, id, message } = responseJson;
 
-        if ( responseJson.status === 201 ) {
-          // message for the user to check their email confirmation
+        if ( message ) {
           setError( message );
-        } else if ( errors?.length > 0 ) {
+        } else if ( errors?.length ) {
           setError( errors[0] );
         } else if ( id ) {
           retrieveOAuthToken( );
         }
-      } ).catch( ( err ) => {
-        setError( err );
+      } ).catch( ( err: Error ) => {
+        setError( err.message );
       } );
   };
 

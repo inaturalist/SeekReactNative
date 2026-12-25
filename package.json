@@ -23,6 +23,7 @@
     "test:watch": "TZ=UTC jest --watch tests/unit",
     "prepare": "husky",
     "postinstall": "patch-package",
+    "api:record": "RECORD_API=1 TZ=UTC jest tests/unit/api/contract.test.ts",
     "e2e:build:ios": "npx detox build --configuration ios.release",
     "e2e:test:ios": "npx detox test --configuration ios.release",
     "e2e:ios": "npm run e2e:build:ios && npm run e2e:test:ios",

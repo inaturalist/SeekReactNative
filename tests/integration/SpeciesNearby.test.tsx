@@ -17,8 +17,6 @@ const makeNearbyTaxon = ( id: number, name: string ): NearbyTaxon => ( {
   name,
   iconic_taxon_id: 3,
   default_photo: { medium_url: `https://example.org/${id}.jpg`, license_code: "cc-by" },
-  taxonPhotos: [],
-  taxon_photos: [],
 } );
 
 type Answer = Awaited<ReturnType<typeof taxaApi.fetchSpeciesNearby>>;

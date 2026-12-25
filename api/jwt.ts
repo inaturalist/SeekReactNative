@@ -12,7 +12,7 @@ export interface TokenError {
   numOfHours?: number;
 }
 
-// loginToken is null when logged out; the server then answers without an api_token, and data is undefined
+// loginToken is null when logged out; the server then answers without a body, which counts as a login error
 const fetchJSONWebToken = async ( loginToken: string | null ): Promise<SettledResult<string | undefined, TokenError>> => {
   const headers = {
     "Content-Type": "application/json",

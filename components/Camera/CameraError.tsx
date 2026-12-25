@@ -7,20 +7,20 @@ import { textStyles, viewStyles } from "../../styles/camera/cameraError";
 import { baseTextStyles } from "../../styles/textStyles";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
 import StyledText from "../UIComponents/StyledText";
+import type { CameraFailure } from "./ARCamera/cameraState";
 import GalleryButton from "./ARCamera/GalleryButton";
 
 interface Props {
-  readonly error: string;
-  readonly errorEvent: string | null;
+  readonly error: CameraFailure;
 }
 
-const CameraError = ( { error, errorEvent }: Props ) => {
+const CameraError = ( { error }: Props ) => {
 
-  const setCameraErrorText = ( err: string, event: string | null ) => {
-    let errorText = i18n.t( `camera.error_${err}` );
+  const cameraErrorText = ( ) => {
+    let errorText = i18n.t( `camera.error_${error.type}` );
 
-    if ( event ) {
-      errorText += `\n\n${event.toString()}`;
+    if ( error.type !== "permissions" && error.reason ) {
+      errorText += `\n\n${error.reason}`;
     } else if ( Platform.OS === "ios" ) {
       const OS = getSystemVersion( );
       const majorVersionNumber = Number( OS.split( "." )[0] );
@@ -61,12 +61,12 @@ const CameraError = ( { error, errorEvent }: Props ) => {
   return (
     <View style={[viewStyles.blackBackground, viewStyles.center]}>
       <StyledText allowFontScaling={false} numberOfLines={23} style={[baseTextStyles.emptyStateWhite, textStyles.errorText]}>
-        {setCameraErrorText( error, errorEvent )}
+        {cameraErrorText( )}
       </StyledText>
-      {( error === "permissions" || error === "gallery" ) && showPermissionsButton()}
+      {error.type === "permissions" && showPermissionsButton()}
       <View style={viewStyles.margin} />
       <View style={viewStyles.margin} />
-      <GalleryButton setIsActive={() => {}}/>
+      <GalleryButton />
     </View>
   );
 };

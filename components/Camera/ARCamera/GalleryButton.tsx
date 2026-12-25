@@ -33,10 +33,11 @@ interface ExifLocation {
 }
 
 interface Props {
-  setIsActive: ( arg0: boolean ) => void;
+  onOpen?: ( ) => void;
+  onCancel?: ( ) => void;
 }
 
-const GalleryButton = ( { setIsActive }: Props ) => {
+const GalleryButton = ( { onOpen, onCancel }: Props ) => {
   const { startObservationWithImage } = useObservation();
   const { login } = useUser( );
   const navigation = useNavigation<RootStackScreenProps<"Camera">["navigation"]>( );
@@ -127,7 +128,7 @@ const GalleryButton = ( { setIsActive }: Props ) => {
   };
 
   const showPhotoGallery = async () => {
-    setIsActive( false );
+    onOpen?.( );
     // Android: ACCESS_MEDIA_LOCATION must be granted before the picker copies photos,
     // or GPS EXIF is redacted from the cached copy we read later (MOB-1656).
     if ( Platform.OS === "android" ) {
@@ -146,7 +147,7 @@ const GalleryButton = ( { setIsActive }: Props ) => {
 
     if ( !response || response.didCancel || !response.assets || response.errorCode ) {
       // User cancelled selection of photos - nothing to do here
-      setIsActive( true );
+      onCancel?.( );
       return;
     }
 

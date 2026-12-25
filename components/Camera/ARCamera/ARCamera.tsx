@@ -4,7 +4,6 @@ import isNumber from "lodash/isNumber";
 import React, {
   useCallback,
   useEffect,
-  useReducer,
   useState,
 } from "react";
 import {
@@ -27,7 +26,6 @@ import { colors } from "../../../styles/global";
 import {
   checkSavePermissions,
 } from "../../../utility/androidHelpers.android";
-import assertNever from "../../../utility/assertNever";
 import {
   handleLog,
   showCameraSaveFailureAlert,
@@ -44,7 +42,9 @@ import { useUser } from "../../Providers/UserLoginProvider";
 import Modal from "../../UIComponents/Modals/Modal";
 import CameraError from "../CameraError";
 import ARCameraOverlay from "./ARCameraOverlay";
-import type { ErrorMessage, ReasonMessage } from "./FrameProcessorCamera";
+import type { CameraFailure, CameraState } from "./cameraState";
+import { isLive, loading, predictionsIn, transition } from "./cameraState";
+import type { ErrorMessage } from "./FrameProcessorCamera";
 import FrameProcessorCamera from "./FrameProcessorCamera";
 import { useCameraDevice,
   useCameraPermission,
@@ -55,38 +55,12 @@ import { TOAST } from "./toast";
 
 const logger = log.extend( "ARCamera.js" );
 
-interface State {
-  allPredictions: Prediction[];
-  error: string | null;
-  errorEvent: string | null;
+export type SortedPrediction = Omit<Prediction, "score" | "vision_score" | "geo_score">
+
+interface Filter {
   taxonId: string | null;
   negativeFilter: boolean;
 }
-
-const initialState: State = {
-  allPredictions: [],
-  error: null,
-  errorEvent: null,
-  negativeFilter: false,
-  taxonId: null,
-};
-
-enum ACTION {
-  RESET_PREDICTIONS = "RESET_PREDICTIONS",
-  SET_PREDICTIONS = "SET_PREDICTIONS",
-  PHOTO_TAKEN = "PHOTO_TAKEN",
-  RESET_STATE = "RESET_STATE",
-  FILTER_TAXON = "FILTER_TAXON",
-  ERROR = "ERROR"
-}
-
-type Action = { type: ACTION.RESET_PREDICTIONS }
-  | { type: ACTION.SET_PREDICTIONS; predictions: Prediction[] }
-  | { type: ACTION.RESET_STATE }
-  | { type: ACTION.FILTER_TAXON; taxonId: string | null; negativeFilter: boolean }
-  | { type: ACTION.ERROR; error: string; errorEvent?: string };
-
-export type SortedPrediction = Omit<Prediction, "score" | "vision_score" | "geo_score">
 
 interface HandledPhoto {
   predictions: SortedPrediction[];
@@ -101,7 +75,8 @@ const ARCamera = ( ) => {
   const isFocused = useIsFocused( );
   const navigation = useNavigation<RootStackScreenProps<"Camera">["navigation"]>( );
   const { startObservationWithImage, setObservation } = useObservation();
-  const [isActive, setIsActive] = useState( true );
+  const [state, setState] = useState<CameraState>( loading );
+  const [{ taxonId, negativeFilter }, setFilter] = useState<Filter>( { taxonId: null, negativeFilter: false } );
 
   const [cameraPosition, setCameraPosition] = useState<"front" | "back">( "back" );
   const backDevice = useCameraDevice( "back", {
@@ -155,50 +130,11 @@ const ARCamera = ( ) => {
   // determines whether or not to fetch untruncated coords or precise coords for posting to iNat
   const { login } = useUser( );
 
-  const pictureTaken = useSharedValue( false );
-
-  const [state, dispatch] = useReducer( ( prevState: State, action: Action ) => {
-    switch ( action.type ) {
-      case ACTION.RESET_PREDICTIONS:
-        return { ...prevState, allPredictions: [] };
-      case ACTION.SET_PREDICTIONS:
-        return { ...prevState, allPredictions: action.predictions };
-      case ACTION.RESET_STATE:
-        pictureTaken.set( false );
-        return {
-          ...prevState,
-          error: null,
-          allPredictions: [],
-        };
-      case ACTION.FILTER_TAXON:
-        pictureTaken.set( false );
-        return {
-          ...prevState,
-          negativeFilter: action.negativeFilter,
-          taxonId: action.taxonId,
-          error: null,
-          allPredictions: [],
-        };
-      case ACTION.ERROR:
-        return { ...prevState, error: action.error, errorEvent: action.errorEvent ?? null };
-      default:
-        return assertNever( action );
-    }
-  }, initialState );
-
-  const {
-    allPredictions,
-    error,
-    errorEvent,
-    negativeFilter,
-    taxonId,
-  } = state;
-
   // As of react-native-worklets-core v1.3.3 there is a discrepancy in the way objects are returned from
   // worklets. The "object" returned is not possible to be used with ...spread syntax or Object.assign which
   // we are using in other places that reference these prediction objects here after thy are attached to a
   // taken photo.
-  const sortedPredictions = allPredictions
+  const sortedPredictions = predictionsIn( state )
     .map( ( p: Prediction ) => ( {
       name: p.name,
       rank_level: p.rank_level,
@@ -211,7 +147,6 @@ const ARCamera = ( ) => {
   const lowestRankPrediction = sortedPredictions[sortedPredictions.length - 1];
 
   const [showModal, setShowModal] = useState( false );
-  const cameraLoaded = useSharedValue( false );
   const speciesTimeoutSet = useSharedValue( false );
 
   const flipCamera = () => {
@@ -229,13 +164,13 @@ const ARCamera = ( ) => {
     setVisibleToast( takePhotoOptions.flashMode === "on" ? TOAST.FLASH_OFF : TOAST.FLASH_ON );
   };
 
-  const updateError = useCallback( ( err: string, errEvent?: string ) => {
-    // don't update error on first camera load
-    if ( err === null && error === null ) {
-      return;
-    }
-    dispatch( { type: ACTION.ERROR, error: err, errorEvent: errEvent } );
-  }, [error] );
+  const fail = useCallback( ( error: CameraFailure ) => {
+    setState( ( current ) => transition( current, { type: "fail", error } ) );
+  }, [] );
+
+  const restart = useCallback( ( ) => {
+    setState( ( current ) => transition( current, { type: "restart" } ) );
+  }, [] );
 
   const navigateToResults = useCallback( async ( uri: string, predictions: SortedPrediction[] ) => {
     const userImage = {
@@ -294,20 +229,29 @@ const ARCamera = ( ) => {
   }, [handleCameraRollSaveError, navigateToResults] );
 
   const filterByTaxonId = useCallback( ( id: string | null, filter: boolean ) => {
-    dispatch( { type: ACTION.FILTER_TAXON, taxonId: id, negativeFilter: filter } );
+    setFilter( { taxonId: id, negativeFilter: filter } );
+    setState( ( current ) => ( isLive( current ) ? transition( current, { type: "changeFilter" } ) : current ) );
   }, [] );
+
+  const openGallery = ( ) => {
+    setState( ( current ) => ( isLive( current ) ? transition( current, { type: "openGallery" } ) : current ) );
+  };
+
+  const closeGallery = ( ) => {
+    setState( ( current ) => (
+      current.status === "inGallery" ? transition( current, { type: "closeGallery" } ) : current
+    ) );
+  };
 
   const handleTaxaDetected = ( event: { predictions: Prediction[] } ) => {
     const { predictions } = event;
 
-    if ( pictureTaken.value ) {
+    // a frame can still be on its way when the user takes a photo or opens the gallery
+    if ( !isLive( state ) ) {
       return;
     }
-    if ( predictions && !cameraLoaded.value ) {
-      cameraLoaded.value = true;
-    }
     // don't bother with trying to set predictions if a species timeout is in place
-    if ( speciesTimeoutSet.value ) {
+    if ( speciesTimeoutSet.value && state.status !== "loading" ) {
       return;
     }
 
@@ -317,7 +261,9 @@ const ARCamera = ( ) => {
     const unwantedTaxa = [1044608, 1044607, 973699, 152504, 1128037];
     wantedPredictions = wantedPredictions.filter( p => !unwantedTaxa.includes( p.taxon_id ) );
 
-    dispatch( { type: ACTION.SET_PREDICTIONS, predictions: wantedPredictions } );
+    setState( ( current ) => (
+      isLive( current ) ? transition( current, { type: "detect", predictions: wantedPredictions } ) : current
+    ) );
 
     // Find species prediction
     const speciesPredictions = predictions.filter( p => p.rank === "species" );
@@ -331,29 +277,12 @@ const ARCamera = ( ) => {
   };
 
   const handleCameraError = useCallback( ( event: ErrorMessage ) => {
-    // iOS camera permissions error is handled by handleCameraError, not permission missing
-    if ( error === "device" ) {
-      // do nothing if there is already a device error
-      return;
-    }
-    updateError( "camera", event.nativeEvent.error );
-  }, [ error, updateError ] );
+    fail( { type: "camera", reason: event.nativeEvent.error } );
+  }, [fail] );
 
   const handleClassifierError = ( event: ErrorMessage ) => {
-    if ( event.nativeEvent && event.nativeEvent.error ) {
-      updateError( "classifier", event.nativeEvent.error );
-    } else {
-      updateError( "classifier" );
-    }
+    fail( { type: "classifier", reason: event.nativeEvent.error } );
   };
-
-  const handleCaptureError = useCallback( ( event: ReasonMessage ) => {
-    if ( event.nativeEvent && event.nativeEvent.reason ) {
-      updateError( "take", event.nativeEvent.reason );
-    } else {
-      updateError( "take" );
-    }
-  }, [updateError] );
 
   const requestAndroidSavePermissions = useCallback( ( photo: HandledPhoto ) => {
     const checkPermissions = async ( ) => {
@@ -386,7 +315,9 @@ const ARCamera = ( ) => {
         // pauseAfterCapture: true, would pause the classifier after taking a photo in legacy camera
         // setting the camera as inactive here is the closest thing to that, although there is a small delay visible
         // TODO: if the delay is too frustrating to users we would need to patch this into react-native-vision-camera directly
-        onDidCapturePhoto: () => setIsActive( false ),
+        onDidCapturePhoto: () => setState( ( current ) => (
+          current.status === "capturing" ? transition( current, { type: "capture" } ) : current
+        ) ),
       } );
       // Use last prediction as the prediction for the photo, in legacy camera this was given by the classifier callback
       const photoWithPredictions = {
@@ -403,13 +334,17 @@ const ARCamera = ( ) => {
         errorType: err?.constructor.name,
         backtrace: err?.stack,
       } );
-      handleCaptureError( { nativeEvent: { reason: String( e ) } } );
-
+      fail( { type: "take", reason: String( e ) } );
     }
-  }, [sortedPredictions, handleCaptureError, takePhotoOptions, location, photoOutput] );
+  }, [sortedPredictions, fail, takePhotoOptions, location, photoOutput] );
 
   const takePicture = useCallback( async () => {
-    pictureTaken.set( true );
+    if ( state.status !== "scanning" ) {
+      return;
+    }
+    setState( ( current ) => (
+      current.status === "scanning" ? transition( current, { type: "pressShutter" } ) : current
+    ) );
 
     if ( Platform.OS === "ios" ) {
       await visionCameraTakePhoto( ( photo: HandledPhoto ) => savePhoto( photo ) );
@@ -420,10 +355,8 @@ const ARCamera = ( ) => {
     savePhoto,
     requestAndroidSavePermissions,
     visionCameraTakePhoto,
-    pictureTaken,
+    state,
   ] );
-
-  const resetState = ( ) => dispatch( { type: ACTION.RESET_STATE } );
 
   const {
     status,
@@ -433,7 +366,7 @@ const ARCamera = ( ) => {
   useFocusEffect(
     useCallback( () => {
       // reset when camera loads, not when leaving page, for quicker transition
-      resetState();
+      restart();
 
       // Checking camera permission status, if granted set it and return
       console.log(
@@ -445,12 +378,13 @@ const ARCamera = ( ) => {
       }
       if ( status === "denied" ) {
         // If the user has not granted permission we have to show an error message
-        updateError( "permissions" );
+        fail( { type: "permissions" } );
       }
     }, [
       status,
       hasCameraPermission,
-      updateError,
+      fail,
+      restart,
       requestCameraPermission,
     ] ),
   );
@@ -524,7 +458,7 @@ const ARCamera = ( ) => {
         filterByTaxonId={taxonId}
         negativeFilter={negativeFilter}
         // type is replaced with logic in FrameProcessorCamera
-        isActive={isActive}
+        isActive={state.status !== "captured" && state.status !== "inGallery"}
         useLocation={useLocation2}
         hasPermission={hasPermission}
         photoOutput={photoOutput}
@@ -540,16 +474,17 @@ const ARCamera = ( ) => {
         closeModal={closeModal}
         modal={<WarningModal closeModal={closeModal} />}
       />
-      {error ? (
-        <CameraError error={error} errorEvent={errorEvent} />
+      {state.status === "failed" ? (
+        <CameraError error={state.error} />
       ) : (
         <ARCameraOverlay
           prediction={lowestRankPrediction}
-          pictureTaken={pictureTaken.value}
+          pictureTaken={state.status === "capturing" || state.status === "captured"}
           takePicture={takePicture}
-          cameraLoaded={cameraLoaded.value}
+          cameraLoaded={state.status !== "loading"}
           filterByTaxonId={filterByTaxonId}
-          setIsActive={setIsActive}
+          openGallery={openGallery}
+          closeGallery={closeGallery}
           flipCamera={flipCamera}
           hasFlash={hasFlash}
           takePhotoOptions={takePhotoOptions}

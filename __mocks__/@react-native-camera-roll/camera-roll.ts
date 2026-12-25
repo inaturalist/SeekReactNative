@@ -29,5 +29,5 @@ export const CameraRoll = {
     // Expecting album titles as keys and photo counts as values
     // "My Amazing album": 12
   } ) ),
-  save: jest.fn( ( _uri, _options = {} ) => "test_url" ),
+  save: jest.fn( async ( _uri, _options = {} ) => "test_url" ),
 };

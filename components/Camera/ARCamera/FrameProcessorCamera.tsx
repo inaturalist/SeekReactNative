@@ -27,11 +27,6 @@ export interface ErrorMessage {
     error?: string;
   };
 }
-export interface ReasonMessage {
-  nativeEvent: {
-    reason?: string;
-  };
-}
 
 interface Props {
   device: CameraDevice;

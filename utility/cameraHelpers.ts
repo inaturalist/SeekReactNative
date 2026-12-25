@@ -1,5 +1,4 @@
 import { Alert, Platform } from "react-native";
-import { getSystemVersion } from "react-native-device-info";
 
 import i18n from "../i18n";
 import { checkPhotoSize, writeToDebugLog } from "./photoHelpers";
@@ -25,16 +24,7 @@ const showCameraSaveFailureAlert = async ( e: unknown, uri: string ): Promise<vo
   );
 };
 
-const checkForSystemVersion = ( ): string => {
-  if ( Platform.OS === "ios" ) {
-    const OS = getSystemVersion( );
-    return i18n.t( "camera.error_version", { OS } );
-  }
-  return "";
-};
-
 export {
-  checkForSystemVersion,
   handleLog,
   showCameraSaveFailureAlert,
 };

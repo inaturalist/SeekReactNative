@@ -61,7 +61,6 @@ const saveObservationCount = async ( count: number ): Promise<number> => {
   return saved[0].observationCount;
 };
 
-export type { SavedLogin };
 export {
   deleteLogin,
   saveLogin,

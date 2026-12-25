@@ -1,0 +1,32 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  "entry": [
+    "index.js",
+    ".detoxrc.js",
+    // CI and new contributors copy it to config.ts
+    "config.example.ts",
+    // Metro picks these in place of their siblings in an e2e build
+    "**/*.e2e-mock.ts",
+    // run by hand
+    "scripts/*.mts",
+    // a test runs ESLint on it
+    "tests/unit/utility/fixtures/nonExhaustiveSwitch.ts"
+  ],
+  "jest": { "config": ["jest.config.ts", "e2e/jest.config.js"] },
+  "ignoreDependencies": [
+    // loaded by React Navigation's header when installed
+    "@react-native-masked-view/masked-view",
+    // pinned to the version that fits the other navigation packages
+    "@react-navigation/elements",
+    // imported by our patches of react-native-check-box and react-native-progress-circle
+    "deprecated-react-native-prop-types",
+    // loaded by react-native-vision-camera for frame processors
+    "react-native-vision-camera-worklets",
+    // native code only: shows WebP images on iOS
+    "react-native-webp-format",
+    // adds the command that `npm run clean-start` calls
+    "react-native-clean-project",
+    // Jest reads jest.config.ts with it
+    "ts-node"
+  ]
+}

@@ -178,7 +178,6 @@ const downloadCommonNames = async () => {
 
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-expressions -- reading .argv at the end of the chain runs the CLI
 yargs( hideBin( process.argv ) )
   .usage( "Usage: $0 [args]" )
   .option( "androidFlavor", {
@@ -197,4 +196,4 @@ yargs( hideBin( process.argv ) )
       await downloadCommonNames();
     }
   )
-  .help().argv;
+  .help().parse();

@@ -83,5 +83,4 @@ export {
   localeNoHyphens,
   setDeviceLanguageOrFallback,
   setDisplayLanguage,
-  setLanguageCodeOrFallback,
 };

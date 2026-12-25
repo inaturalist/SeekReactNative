@@ -2,12 +2,6 @@
   "root": true,
   "ignorePatterns": ["**/vendor/**"],
   "parser": "@typescript-eslint/parser",
-  "parserOptions": {
-    "requireConfigFile": false,
-    "babelOptions": {
-      "presets": ["@babel/preset-react"]
-    }
-  },
   "extends": [
     "@react-native",
     "plugin:@typescript-eslint/recommended",
@@ -17,8 +11,8 @@
   "plugins": [
     "@stylistic",
     "@typescript-eslint",
+    "eslint-comments",
     "import",
-    "lodash",
     "module-resolver",
     "react-hooks",
     "simple-import-sort"
@@ -82,7 +76,6 @@
       }
     ],
     "import/no-cycle": [2, { "ignoreExternal": true }],
-    "lodash/import-scope": 2,
     "module-resolver/use-alias": 2,
     "no-restricted-syntax": [
       2,

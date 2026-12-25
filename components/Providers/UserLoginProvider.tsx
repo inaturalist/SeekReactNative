@@ -86,7 +86,6 @@ function useUser( ) {
 }
 
 export {
-  UserContext,
   UserLoginProvider,
   useUser,
 };

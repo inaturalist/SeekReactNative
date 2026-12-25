@@ -92,7 +92,7 @@ async function emailLogFile(
   );
 }
 
-export const temporaryLogForSharingPath
+const temporaryLogForSharingPath
   = `${TemporaryDirectoryPath}/${logFileNamePrefix}-recent.txt`;
 
 const concatenateLogsForSharing = async () => {

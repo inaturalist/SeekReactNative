@@ -67,6 +67,9 @@ Then run `npm run check`: the type-check fails when a type no longer matches an 
 ### Before pushing
 `npm run check` looks for unused files, exports and packages, then runs lint, the type-check, and the unit and integration tests, and fails if any of them fails. Delete what `npm run unused` reports. Only a file or package that a tool, native code or a person needs goes in `knip.jsonc`, with the reason. CI runs the same command, with `config.example.ts` copied to `config.ts` and the common-names dictionaries mocked.
 
+### Mutation testing
+`npm run test:mutation` checks the tests: it breaks the domain logic (dates, photo data, challenges, badges and parsers) in one place at a time and lists the breaks that no test notices, as a score and in `reports/mutation/mutation.html`. All files take hours, so give it one: `npm run test:mutation -- --mutate utility/taxonId.ts`. A listed break needs a test, or its code can go. CI runs all of it once a week and shows the result in the run's summary. It never blocks a pull request.
+
 ### E2E tests
 We're using [Detox](https://wix.github.io/Detox/docs/19.x/) for E2E tests. If you want to run the e2e tests on your local machine (MacOS only), make sure you fulfill the RN development requirements, see above, and also follow the test-specific [environment setup](https://wix.github.io/Detox/docs/19.x/introduction/ios-dev-env/).
 

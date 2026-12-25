@@ -103,3 +103,7 @@ utility/commonNames/*
 
 # Eslint cache
 .eslintcache
+
+# Mutation testing
+.stryker-tmp/
+reports/

@@ -12,7 +12,7 @@ import { anyTimeZone, setTimeZone } from "../../helpers/timeZone";
 
 // When a property fails, fast-check prints { seed, path }. Pass that to fc.assert as its second argument to replay the failure.
 
-fc.configureGlobal( { numRuns: 1000 } );
+fc.configureGlobal( { ...fc.readConfigureGlobal( ), numRuns: 1000 } );
 
 const DAY = 24 * 60 * 60 * 1000;
 const EPOCH_RESET = "1970:01:01 00:00:00";

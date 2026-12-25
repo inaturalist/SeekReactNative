@@ -18,7 +18,7 @@ describe( "a new user", ( ) => {
     await takePhoto( );
 
     await seen( by.text( "YOU OBSERVED A NEW SPECIES!" ) );
-    // the mocked camera sees this species, and the example model finds it in the simulator's sample photo
+    // the species the mocked camera sees
     await expect( element( by.id( "taxonText" ) ) ).toHaveText( "Sempervivum tectorum" );
   } );
 } );

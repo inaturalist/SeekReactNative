@@ -4,8 +4,8 @@ import { by, device, element, waitFor } from "detox";
 import { startServer, stopServer } from "./fakeServer";
 
 const TIMEOUT = 15_000;
-// After the shutter tap the real example model runs on the photo, which takes ~16s on CI simulators
-const PREDICTION_TIMEOUT = 60_000;
+// From the shutter tap to the match, which takes ~16s on CI simulators
+const MATCH_TIMEOUT = 60_000;
 
 const seen = ( matcher: Detox.NativeMatcher, timeout = TIMEOUT ) => waitFor( element( matcher ) ).toBeVisible( ).withTimeout( timeout );
 
@@ -55,14 +55,14 @@ const takePhoto = async ( ) => {
   // the camera has recognized something
   await seen( by.id( "headerPrediction" ) );
   await tap( by.id( "takePhotoButton" ) );
-  await seen( by.id( "taxonText" ), PREDICTION_TIMEOUT );
+  await seen( by.id( "taxonText" ), MATCH_TIMEOUT );
 };
 
 export {
   closeWelcome,
+  MATCH_TIMEOUT,
   openCamera,
   openMenuItem,
-  PREDICTION_TIMEOUT,
   seen,
   skipIntroduction,
   startAsNewUser,

@@ -1,11 +1,11 @@
 import { by, element, expect, waitFor } from "detox";
 
-import { openCamera, openMenuItem, PREDICTION_TIMEOUT, seen, skipIntroduction, startAsNewUser, takePhoto, tap } from "./journey";
+import { MATCH_TIMEOUT, openCamera, openMenuItem, seen, skipIntroduction, startAsNewUser, takePhoto, tap } from "./journey";
 
 const NO_OBSERVATIONS = "YOU DON’T HAVE ANY OBSERVATIONS YET!";
 const card = by.id( "observation-card" );
 
-// the example model runs twice, for up to a minute each on CI
+// waits for two matches
 jest.setTimeout( 240_000 );
 
 describe( "an observation", ( ) => {
@@ -21,7 +21,7 @@ describe( "an observation", ( ) => {
 
     await tap( by.id( "backToCamera" ) );
     await tap( by.id( "takePhotoButton" ) );
-    await tap( by.id( "replacePhoto" ), PREDICTION_TIMEOUT );
+    await tap( by.id( "replacePhoto" ), MATCH_TIMEOUT );
     await seen( by.text( "YOU RESIGHTED A SPECIES!" ) );
 
     await openMenuItem( "observations" );

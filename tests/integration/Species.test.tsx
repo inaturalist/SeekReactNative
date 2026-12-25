@@ -1,6 +1,10 @@
 import { exists } from "@dr.pogodin/react-native-fs";
+import Clipboard from "@react-native-clipboard/clipboard";
 import { Dimensions } from "react-native";
+import Geolocation from "react-native-geolocation-service";
+import MapView from "react-native-maps";
 
+import * as observationsApi from "../../api/observations";
 import * as taxaApi from "../../api/taxa";
 import type { ApiPhoto, ApiResponse, ApiTaxon, ApiTaxonDetails } from "../../api/types";
 import { makeObservation, makeTaxon } from "../factories";
@@ -54,6 +58,88 @@ const oakDetails: ApiTaxonDetails = {
   wikipedia_summary: null,
   wikipedia_url: null,
 };
+
+const serverHasOak = () => jest.spyOn( taxaApi, "fetchTaxon" )
+  .mockResolvedValue( { page: 1, per_page: 1, results: [oakDetails], total_results: 1 } );
+
+const openSeenOak = async ( location: { latitude: number | null; longitude: number | null } ) => {
+  await seedLocalCollection( { observations: [makeObservation( { taxon: oak, ...location } )] } );
+  renderApp( "Drawer", { screen: "Observations" } );
+  fireEvent.press( await screen.findByText( "White Oak" ) );
+};
+
+const openUnseenOak = async () => {
+  jest.spyOn( taxaApi, "fetchNearbyTaxa" ).mockResolvedValue( [{
+    id: oak.id,
+    name: oak.name,
+    iconic_taxon_id: oak.iconicTaxonId,
+    default_photo: { medium_url: "https://example.org/oak.jpg", license_code: "cc-by" },
+    taxonPhotos: [],
+    taxon_photos: [],
+  }] );
+  renderApp( "Drawer", { screen: "Home" } );
+  fireEvent.press( await screen.findByRole( "button", { name: "Quercus alba" } ) );
+};
+
+describe( "Species", () => {
+  beforeEach( serverHasOak );
+
+  it( "copies the scientific name on tap", async () => {
+    await openSeenOak( { latitude: 37.5, longitude: -122.5 } );
+
+    await screen.findByText( "TAXONOMY" );
+    // the card on the previous screen, and in the taxonomy, have it too
+    fireEvent.press( screen.getAllByText( "Quercus alba" )[0] );
+
+    expect( Clipboard.setString ).toHaveBeenCalledWith( "Quercus alba" );
+    expect( screen.getByText( "COPIED!" ) ).toBeOnTheScreen();
+    await waitFor( () => expect( screen.queryByText( "COPIED!" ) ).not.toBeOnTheScreen() );
+  } );
+
+  describe( "the location its map and numbers are for", () => {
+    const deviceIsAt = ( latitude: number, longitude: number ) => jest.spyOn( Geolocation, "getCurrentPosition" )
+      .mockImplementation( ( onSuccess ) => onSuccess( { coords: { latitude, longitude, accuracy: 10 } } as never ) );
+    const mapRegion = async () => {
+      await screen.findByText( "RANGE MAP" );
+      return screen.UNSAFE_getByType( MapView ).props.region as unknown;
+    };
+
+    it( "is where the user saw it", async () => {
+      deviceIsAt( 1, 2 );
+      await openSeenOak( { latitude: 37.5, longitude: -122.5 } );
+
+      await waitFor( async () => expect( await mapRegion() ).toMatchObject( { latitude: 37.5, longitude: -122.5 } ) );
+    } );
+
+    it( "is where the user is when they have not seen it", async () => {
+      deviceIsAt( 1, 2 );
+      await openUnseenOak();
+
+      expect( await mapRegion() ).toMatchObject( { latitude: 1, longitude: 2 } );
+    } );
+
+    it( "can be on the equator and the prime meridian", async () => {
+      const fetchSpeciesCounts = jest.spyOn( observationsApi, "fetchSpeciesCounts" );
+      deviceIsAt( 1, 2 );
+      await openSeenOak( { latitude: 0, longitude: 0 } );
+
+      await waitFor( () => expect( fetchSpeciesCounts )
+        .toHaveBeenLastCalledWith( expect.objectContaining( { lat: 0, lng: 0, taxon_id: oak.id } ) ) );
+    } );
+
+    it( "is unknown when neither the observation nor the device has one", async () => {
+      jest.spyOn( Geolocation, "getCurrentPosition" ).mockImplementation( ( _onSuccess, onError ) => onError?.( { code: 1, message: "" } ) );
+      jest.spyOn( observationsApi, "fetchSpeciesCounts" ).mockResolvedValue( {
+        page: 1, per_page: 1, results: [{ count: 7, taxon: apiOak }], total_results: 1,
+      } );
+      await openSeenOak( { latitude: null, longitude: null } );
+
+      expect( await screen.findByText( "Worldwide" ) ).toBeOnTheScreen();
+      expect( screen.queryByText( "Nearby" ) ).not.toBeOnTheScreen();
+      expect( screen.queryByText( "RANGE MAP" ) ).not.toBeOnTheScreen();
+    } );
+  } );
+} );
 
 describe( "Species in landscape", () => {
   beforeEach( () => {

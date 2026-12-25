@@ -2,10 +2,7 @@ import { readdirSync } from "fs";
 import { join, parse } from "path";
 import { NativeModules } from "react-native";
 
-// Runs after jest.setup.ts, for tests/integration only: undoes the fakes above the boundary modules,
-// so only the network and native modules stay fake.
-jest.unmock( "@react-navigation/native" );
-jest.unmock( "realm" );
+// Runs after jest.setup.ts, for tests/integration only
 
 // dev tool that looks for its desktop client and logs an error without one
 jest.mock( "@rozenite/react-navigation-plugin", () => ( { useReactNavigationDevTools: () => {} } ) );

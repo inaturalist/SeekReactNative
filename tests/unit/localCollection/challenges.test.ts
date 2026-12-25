@@ -24,7 +24,6 @@ import { checkIfChallengeAvailable } from "../../../utility/dateHelpers";
 import { getChallengesCompleted, setChallengeProgress, setChallengesCompleted } from "../../../utility/deviceSettings";
 import challengesDict from "../../../utility/dictionaries/challengesDict";
 
-jest.unmock( "realm" );
 // the module opens the app's config, so point it at a fresh in-memory Realm for each test file
 jest.mock( "../../../localCollection/models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
 

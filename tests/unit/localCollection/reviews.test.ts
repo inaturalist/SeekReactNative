@@ -4,7 +4,6 @@ import realmConfig from "../../../localCollection/models";
 import ReviewRealm from "../../../localCollection/models/ReviewRealm";
 import { showStoreReview } from "../../../localCollection/reviews";
 
-jest.unmock( "realm" );
 // the module opens the app's config, so point it at a fresh in-memory Realm for each test file
 jest.mock( "../../../localCollection/models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
 

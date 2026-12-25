@@ -41,6 +41,11 @@ const skipIntroduction = async ( ) => {
   await closeWelcome( );
 };
 
+const openMenuItem = async ( item: string ) => {
+  await tap( by.label( "Open menu" ) );
+  await tap( by.id( `side-menu-${item}` ) );
+};
+
 const openCamera = async ( ) => {
   await tap( by.id( "openCameraButton" ) );
   await tap( by.id( "warningContinue" ) );
@@ -56,6 +61,8 @@ const takePhoto = async ( ) => {
 export {
   closeWelcome,
   openCamera,
+  openMenuItem,
+  PREDICTION_TIMEOUT,
   seen,
   skipIntroduction,
   startAsNewUser,

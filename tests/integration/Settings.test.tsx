@@ -23,7 +23,7 @@ describe( "In-app language", () => {
     const alert = jest.spyOn( Alert, "alert" ).mockImplementation( () => {} );
     const picker = await openSettings();
     expect( screen.getByText( "IN-APP LANGUAGE" ) ).toBeVisible();
-    expect( screen.getByDisplayValue( "ENGLISH" ) ).toBeVisible();
+    expect( screen.getByText( "ENGLISH" ) ).toBeVisible();
 
     fireEvent( picker, "onValueChange", "es" );
     expect( alert ).not.toHaveBeenCalled();
@@ -33,7 +33,7 @@ describe( "In-app language", () => {
     const confirm = alert.mock.calls[0][2]?.find( ( { text } ) => text === "Confirm" );
     await act( async () => confirm?.onPress?.() );
 
-    expect( screen.getByDisplayValue( "ESPAÑOL" ) ).toBeVisible();
+    expect( screen.getByText( "ESPAÑOL" ) ).toBeVisible();
     openAnotherScreen();
     expect( await screen.findByText( "TU OBSERVACIÓN PUEDE MARCAR LA DIFERENCIA" ) ).toBeVisible();
     // the next launch starts in it

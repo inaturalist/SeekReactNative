@@ -56,6 +56,7 @@
     "inaturalistjs": "github:inaturalist/inaturalistjs#e1bef3c5ab3a73d98673230ae3d0770fa8d436b4",
     "jsrsasign": "^11.1.1",
     "lodash": "^4.18.1",
+    "make-plural": "^7.3.0",
     "react": "19.2.3",
     "react-native": "0.85.3",
     "react-native-check-app-install": "github:redpandatronicsuk/react-native-check-app-install",

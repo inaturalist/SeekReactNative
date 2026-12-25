@@ -18,4 +18,7 @@ beforeEach( async () => {
 // just finished would update outside act()
 afterEach( cleanup );
 
+// undoes setToday
+afterEach( () => { jest.useRealTimers(); } );
+
 afterAll( () => realm?.close() );

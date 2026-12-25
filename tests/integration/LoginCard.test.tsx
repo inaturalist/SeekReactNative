@@ -1,8 +1,7 @@
-import * as usersApi from "../../api/users";
-import { saveAccessToken } from "../../utility/deviceSettings";
 import { makeBadge } from "../factories";
 import { seedLocalCollection } from "../helpers/localCollection";
 import { fireEvent, renderApp, screen, waitFor } from "../helpers/renderApp";
+import { signIn } from "../helpers/signIn";
 
 describe( "LoginCard", () => {
   // the Achievements screen shows the card once it has loaded the user's level
@@ -18,13 +17,7 @@ describe( "LoginCard", () => {
   } );
 
   it( "signs a signed-in user out", async () => {
-    await saveAccessToken( "token" );
-    jest.spyOn( usersApi, "fetchUserMe" ).mockResolvedValue( {
-      page: 1,
-      per_page: 1,
-      results: [{ icon_url: null, id: 1, login: "seeker", roles: [] }],
-      total_results: 1,
-    } );
+    await signIn();
     renderApp( "Drawer", { screen: "Achievements" } );
 
     fireEvent.press( await screen.findByText( "SIGN OUT OF INATURALIST" ) );

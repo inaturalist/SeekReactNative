@@ -31,12 +31,13 @@ const topInList = ( node: ReactTestInstance | null ): number => {
   return typeof top === "number" ? top : topInList( node.parent );
 };
 
+// Elements in the order the user reads them, also when they are in a vertical FlashList
+const topToBottom = ( nodes: ReactTestInstance[] ) => [...nodes].sort( ( a, b ) => topInList( a ) - topInList( b ) );
+
 // The sources of the photos and icons inside an element; those in a vertical FlashList come top to bottom.
 // Most images have no label, so no other query finds them.
-const imageSources = ( container: ReactTestInstance ) => within( container )
-  .UNSAFE_queryAllByType( Image )
-  .sort( ( a, b ) => topInList( a ) - topInList( b ) )
+const imageSources = ( container: ReactTestInstance ) => topToBottom( within( container ).UNSAFE_queryAllByType( Image ) )
   .map( ( { props } ) => ( props as ImageProps ).source );
 
 export * from "@testing-library/react-native";
-export { imageSources, renderApp };
+export { imageSources, renderApp, topToBottom };

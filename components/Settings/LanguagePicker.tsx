@@ -76,6 +76,8 @@ const LanguagePicker = () => {
       i18n.locale = value;
       toggleLanguage( value );
       toggleLanguagePreference();
+      // the iOS picker shows its own state, so move it to the device's language too
+      setPickerValue( setDisplayLanguage( value ) );
       return;
     }
     if ( Platform.OS === "ios" ) {

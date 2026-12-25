@@ -1,3 +1,5 @@
+import type { ApiError, SettledResult } from "../types/asyncResult";
+import { settleApi } from "../utility/asyncResult";
 import EnvConfig from "../utility/envConfig";
 import createUserAgent from "../utility/userAgent";
 import { createJwtToken } from "./jwt";
@@ -15,7 +17,7 @@ interface Log {
   errorType?: string;
   backtrace?: string;
 }
-const logToApi = async ( { level, message, context, errorType, backtrace }: Log ): Promise<Response | string> => {
+const logToApi = async ( { level, message, context, errorType, backtrace }: Log ): Promise<SettledResult<Response, ApiError>> => {
   const site = `${EnvConfig.apiHost}/v2/log`;
 
   const formData = {
@@ -37,12 +39,7 @@ const logToApi = async ( { level, message, context, errorType, backtrace }: Log 
     body: JSON.stringify( formData ),
   };
 
-  try {
-    const response = await fetch( site, options );
-    return response;
-  } catch ( _e ) {
-    return "unknown";
-  }
+  return settleApi( fetch( site, options ), "sending the log" );
 };
 
 export { logToApi };

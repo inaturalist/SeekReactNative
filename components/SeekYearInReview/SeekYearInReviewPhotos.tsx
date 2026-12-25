@@ -7,13 +7,14 @@ import {
 } from "react-native";
 
 import i18n from "../../i18n";
-import type { ObservationPOJO } from "../../localCollection/types";
+import type { DatedObservation } from "../../localCollection/types";
 import {
   imageStyles,
   textStyles,
   viewStyles,
 } from "../../styles/seekYearInReview/seekYearInReview";
 import { baseTextStyles } from "../../styles/textStyles";
+import { loadedOr } from "../../utility/asyncResult";
 import { useSeenTaxa } from "../../utility/customHooks/useSeenTaxa";
 import { useUserPhoto } from "../../utility/customHooks/useUserPhoto";
 import { formatDateToDisplayShort } from "../../utility/dateHelpers";
@@ -24,17 +25,17 @@ import HorizontalScroll from "../UIComponents/HorizontalScroll";
 import StyledText from "../UIComponents/StyledText";
 
 interface PhotoItemProps {
-  observation: ObservationPOJO;
+  observation: DatedObservation;
   index: number;
 }
 
 interface Props {
-  observations: ObservationPOJO[];
+  observations: DatedObservation[];
 }
 
 const SeekYearInReviewPhotoItem = ( { observation, index }: PhotoItemProps ) => {
-  const seenTaxa = useSeenTaxa( observation?.taxon?.id );
-  const userPhoto = useUserPhoto( seenTaxa );
+  const seenTaxa = loadedOr( useSeenTaxa( observation?.taxon?.id ), null );
+  const userPhoto = loadedOr( useUserPhoto( seenTaxa ), null );
 
   const { setId } = useSpeciesDetail();
   const navigation = useNavigation<DrawerStackScreenProps<"SeekYearInReview">["navigation"]>( );
@@ -60,7 +61,7 @@ const SeekYearInReviewPhotoItem = ( { observation, index }: PhotoItemProps ) => 
         {i18n.t( "seek_year_in_review.observed_on", {
           speciesName:
             observation?.taxon?.preferredCommonName || observation?.taxon?.name,
-          date: formatDateToDisplayShort( observation.date! ),
+          date: formatDateToDisplayShort( observation.date ),
         } )}
       </StyledText>
     </Pressable>

@@ -6,6 +6,7 @@ import i18n from "../../i18n";
 import { textStyles, viewStyles } from "../../styles/badges/achievements";
 import { colors } from "../../styles/global";
 import { baseTextStyles } from "../../styles/textStyles";
+import { loadedOr } from "../../utility/asyncResult";
 import { useSpeciesCount } from "../../utility/customHooks";
 import { setRoute, StoredRoutes } from "../../utility/deviceSettings";
 import { localizeNumber } from "../../utility/helpers";
@@ -21,9 +22,11 @@ import { useFetchAchievements } from "./hooks/achievementHooks";
 import LevelHeader from "./LevelHeader";
 import SpeciesBadges from "./SpeciesBadges";
 
+const noAchievements = { speciesBadges: [], level: null, nextLevelCount: 0, badgesEarned: null };
+
 const AchievementsScreen = ( ) => {
-  const state = useFetchAchievements( );
-  const speciesCount = useSpeciesCount();
+  const state = loadedOr( useFetchAchievements( ), noAchievements );
+  const speciesCount = loadedOr( useSpeciesCount( ), null );
   const navigation = useNavigation<DrawerStackScreenProps<"Achievements">["navigation"]>( );
 
   const navToObservations = useCallback( ( ) => {

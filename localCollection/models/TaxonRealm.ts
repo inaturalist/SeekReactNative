@@ -1,6 +1,8 @@
 import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
+import { loadedOr } from "../../utility/asyncResult";
+import { parseTaxonId } from "../../utility/taxonId";
 import type PhotoRealm from "./PhotoRealm";
 import { photoToPOJO } from "./PhotoRealm";
 
@@ -26,16 +28,20 @@ class TaxonRealm extends Realm.Object<TaxonRealm> {
   };
 }
 
-const taxonToPOJO = ( taxon: TaxonRealm ) => ( {
-  name: taxon.name,
-  id: taxon.id,
-  preferredCommonName: taxon.preferredCommonName,
-  defaultPhoto: taxon.defaultPhoto && photoToPOJO( taxon.defaultPhoto ),
-  iconicTaxonId: taxon.iconicTaxonId,
-  ancestorIds: Array.from( taxon.ancestorIds ),
-} );
+// null for a taxon with an invalid id
+const taxonToPOJO = ( taxon: TaxonRealm ) => {
+  const id = loadedOr( parseTaxonId( taxon.id, "the local collection" ), null );
+  return id === null ? null : {
+    name: taxon.name,
+    id,
+    preferredCommonName: taxon.preferredCommonName,
+    defaultPhoto: taxon.defaultPhoto && photoToPOJO( taxon.defaultPhoto ),
+    iconicTaxonId: taxon.iconicTaxonId,
+    ancestorIds: Array.from( taxon.ancestorIds ),
+  };
+};
 
-type TaxonPOJO = ReturnType<typeof taxonToPOJO>;
+type TaxonPOJO = NonNullable<ReturnType<typeof taxonToPOJO>>;
 
 export default TaxonRealm;
 export type { TaxonPOJO };

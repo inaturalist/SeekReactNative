@@ -1,21 +1,22 @@
-import { useNetInfo } from "@react-native-community/netinfo";
 import type { PropsWithChildren } from "react";
 import React, { useState } from "react";
 
+import type { ApiError, AsyncResult, LocationError } from "../../types/asyncResult";
 import type { NearbyTaxon } from "../../types/domain";
+import type { MaybeCoordinates } from "../../utility/coordinates";
+import { noCoordinates } from "../../utility/coordinates";
 import { useLocationName } from "../../utility/customHooks";
 
-interface SpeciesNearbyState {
-  latitude: number | null;
-  longitude: number | null;
+// location: the user has to allow it or pick a place; androidAccuracy: location services are off
+type SpeciesNearbyFailure = ApiError | { type: "location" | "androidAccuracy" };
+
+type SpeciesNearbyState = MaybeCoordinates & {
   taxaType: string;
-  // Result of query to: EnvConfig.apiURL/taxa/nearby
-  taxa: NearbyTaxon[];
-  isConnected: boolean | null;
-}
-interface SpeciesNearby extends SpeciesNearbyState {
-  location: string | null;
-}
+  taxa: AsyncResult<NearbyTaxon[], SpeciesNearbyFailure>;
+};
+type SpeciesNearby = SpeciesNearbyState & {
+  location: AsyncResult<string, LocationError>;
+};
 const SpeciesNearbyContext = React.createContext<
   {
     speciesNearby: SpeciesNearby;
@@ -24,14 +25,10 @@ const SpeciesNearbyContext = React.createContext<
 >( undefined );
 
 const SpeciesNearbyProvider = ( { children }: PropsWithChildren ) => {
-  const netInfo = useNetInfo( );
-  const { isConnected } = netInfo;
   const [speciesNearby, setSpeciesNearby] = useState<SpeciesNearbyState>( {
-    latitude: null,
-    longitude: null,
+    ...noCoordinates,
     taxaType: "all",
-    taxa: [],
-    isConnected,
+    taxa: { status: "loading" },
   } );
 
   const location = useLocationName( speciesNearby.latitude, speciesNearby.longitude );
@@ -59,4 +56,5 @@ function useSpeciesNearby() {
   return context;
 }
 
+export type { SpeciesNearbyFailure };
 export { SpeciesNearbyProvider, useSpeciesNearby };

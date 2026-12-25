@@ -12,17 +12,19 @@ import icons from "../../../assets/icons";
 import i18n from "../../../i18n";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { textStyles, viewStyles } from "../../../styles/uiComponents/speciesNearby/speciesObservedCell";
+import { loadedOr } from "../../../utility/asyncResult";
 import { useCommonName } from "../../../utility/customHooks/useCommonName";
 import { useSeenTaxa } from "../../../utility/customHooks/useSeenTaxa";
 import { useUserPhoto } from "../../../utility/customHooks/useUserPhoto";
 import { setRoute, StoredRoutes } from "../../../utility/deviceSettings";
+import type { TaxonId } from "../../../utility/taxonId";
 import type { DrawerParamList, DrawerStackScreenProps } from "../../Navigation/types";
 import { useSpeciesDetail } from "../../Providers/SpeciesDetailProvider";
 import StyledText from "../StyledText";
 
 interface ObservedTaxon {
   taxon: {
-    id: number;
+    id: TaxonId;
     name: string;
     iconicTaxonId: number;
   };
@@ -36,10 +38,10 @@ const SpeciesObservedCell = ( { item }: Props ) => {
   const { setId } = useSpeciesDetail();
   const { navigate } = useNavigation<DrawerStackScreenProps<keyof DrawerParamList>["navigation"]>( );
   const { taxon } = item;
-  const commonName = useCommonName( taxon.id );
+  const commonName = loadedOr( useCommonName( taxon.id ), undefined );
 
-  const seenTaxa = useSeenTaxa( taxon.id );
-  const currentUserPhoto = useUserPhoto( seenTaxa );
+  const seenTaxa = loadedOr( useSeenTaxa( taxon.id ), null );
+  const currentUserPhoto = loadedOr( useUserPhoto( seenTaxa ), null );
 
   const navToSpeciesDetails = () => {
     setRoute( StoredRoutes.ChallengeDetails );

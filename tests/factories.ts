@@ -1,8 +1,11 @@
 import type { BadgePOJO, ChallengePOJO, ObservationPOJO, TaxonPOJO } from "../localCollection/types";
 import { calculatePercent, setChallengeDetails } from "../utility/challengeHelpers";
+import type { MaybeCoordinates } from "../utility/coordinates";
 import badgesDict from "../utility/dictionaries/badgesDict";
 import challengesDict from "../utility/dictionaries/challengesDict";
 import { taxonIds } from "../utility/dictionaries/taxonomyDicts";
+import type { ObservationDate } from "../utility/observationDate";
+import type { TaxonId } from "../utility/taxonId";
 
 // above every real taxon id, so a made-up species never counts as the bird or plant taxon of a mission
 let lastId = 100_000_000;
@@ -11,26 +14,39 @@ const nextId = () => {
   return lastId;
 };
 
-const makeTaxon = ( overrides: Partial<TaxonPOJO> = {} ): TaxonPOJO => {
-  const id = overrides.id ?? nextId();
+const makeTaxonId = ( id: number ) => id as TaxonId;
+
+const makeTaxon = ( overrides: Partial<Omit<TaxonPOJO, "id">> & { id?: number } = {} ): TaxonPOJO => {
+  const id = makeTaxonId( overrides.id ?? nextId() );
   const iconicTaxonId = overrides.iconicTaxonId ?? taxonIds.plants ?? 0;
   return {
-    id,
     name: `Species ${id}`,
     preferredCommonName: `Common Name ${id}`,
     defaultPhoto: { mediumUrl: `file:///photo-${id}.jpg`, backupUri: null, lastUpdated: null },
     iconicTaxonId,
     ancestorIds: [iconicTaxonId, id],
     ...overrides,
+    id,
   };
 };
 
-const makeObservation = ( overrides: Partial<ObservationPOJO> = {} ): ObservationPOJO => ( {
+// as numbers in the database, which can hold anything: the app parses them when it reads them
+const makeCoordinates = ( latitude: number | null, longitude: number | null ) => ( { latitude, longitude } as MaybeCoordinates );
+
+type Unparsed<T> = Omit<T, "latitude" | "longitude" | "date"> & {
+  latitude?: number | null;
+  longitude?: number | null;
+  date?: Date | null;
+};
+
+const makeObservation = (
+  { latitude = 37.5, longitude = -122.5, date = new Date( "2024-06-01T12:00:00Z" ), ...overrides }:
+    Partial<Unparsed<ObservationPOJO>> = {}
+): ObservationPOJO => ( {
   uuidString: `observation-${nextId()}`,
-  date: new Date( "2024-06-01T12:00:00Z" ),
+  date: date as ObservationDate | null,
   taxon: makeTaxon(),
-  latitude: 37.5,
-  longitude: -122.5,
+  ...makeCoordinates( latitude, longitude ),
   ...overrides,
 } );
 
@@ -67,4 +83,5 @@ const makeBadge = (
   earnedDate,
 } );
 
-export { makeBadge, makeChallenge, makeObservation, makeTaxon };
+export type { Unparsed };
+export { makeBadge, makeChallenge, makeCoordinates, makeObservation, makeTaxon, makeTaxonId };

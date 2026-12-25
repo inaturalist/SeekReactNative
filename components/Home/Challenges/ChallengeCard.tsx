@@ -8,6 +8,7 @@ import type { ChallengePOJO } from "../../../localCollection/types";
 import { colors } from "../../../styles/global";
 import { textStyles, viewStyles } from "../../../styles/home/challenges";
 import { baseTextStyles } from "../../../styles/textStyles";
+import { loadedOr } from "../../../utility/asyncResult";
 import type { DrawerStackScreenProps } from "../../Navigation/types";
 import { useChallenge } from "../../Providers/ChallengeProvider";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
@@ -21,7 +22,7 @@ import NoChallenges from "./NoChallenges";
 const ChallengeCard = ( ) => {
   const { setIndex } = useChallenge( );
   const { navigate } = useNavigation<DrawerStackScreenProps<"Home">["navigation"]>( );
-  const challenge = useLatestChallenge( );
+  const challenge = loadedOr( useLatestChallenge( ), null );
 
   const navToChallenges = ( ) => navigate( "Challenges" );
 

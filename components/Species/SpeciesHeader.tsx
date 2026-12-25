@@ -5,6 +5,7 @@ import { BackHandler } from "react-native";
 import { viewStyles } from "../../styles/species/species";
 import { getRoute, StoredRoutes } from "../../utility/deviceSettings";
 import { resetRouter } from "../../utility/navigationHelpers";
+import type { TaxonId } from "../../utility/taxonId";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import CustomBackArrow from "../UIComponents/Buttons/CustomBackArrow";
 import IconicTaxaName from "./IconicTaxaName";
@@ -34,7 +35,7 @@ interface Props {
     scientificName: string;
     iconicTaxonId: number | null;
   } | null;
-  readonly id: number;
+  readonly id: TaxonId;
   readonly selectedText: boolean;
   readonly highlightSelectedText: ( ) => void;
 }

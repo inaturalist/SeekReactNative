@@ -1,18 +1,20 @@
-import React, { useCallback, useEffect, useReducer } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Modal, Platform, View } from "react-native";
 import type { PositionError } from "react-native-geolocation-service";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { fetchNearbyTaxa } from "../../../api/taxa";
-import type { ApiTaxaNearbyParams } from "../../../api/types";
+import { fetchSpeciesNearby } from "../../../api/taxa";
 import i18n from "../../../i18n";
 import { colors } from "../../../styles/global";
 import { viewStyles } from "../../../styles/home/speciesNearby";
 import { baseTextStyles } from "../../../styles/textStyles";
 import assertNever from "../../../utility/assertNever";
+import { loadedOr } from "../../../utility/asyncResult";
+import type { Coordinates } from "../../../utility/coordinates";
 import { useLocationPermission } from "../../../utility/customHooks";
 import { taxonIds } from "../../../utility/dictionaries/taxonomyDicts";
 import { fetchTruncatedUserLocation } from "../../../utility/locationHelpers";
+import type { SpeciesNearbyFailure } from "../../Providers/SpeciesNearbyProvider";
 import { useSpeciesNearby } from "../../Providers/SpeciesNearbyProvider";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
 import SpeciesNearbyList from "../../UIComponents/SpeciesNearby/SpeciesNearbyList";
@@ -22,183 +24,80 @@ import LocationPickerButton from "./LocationPickerButton";
 import SpeciesNearbyError from "./SpeciesNearbyError";
 import TaxonPicker from "./TaxonPicker";
 
-interface State {
-  error: string | null;
-  showModal: boolean;
-  loading: boolean;
-  fetching: boolean;
-}
-
-enum ACTION_TYPE {
-  ERROR = "ERROR",
-  NO_ERROR = "NO_ERROR",
-  SHOW_MODAL = "SHOW_MODAL",
-  SET_LOADING = "SET_LOADING",
-  SET_FETCHING = "SET_FETCHING"
-}
-
-type Action =
-  | { type: ACTION_TYPE.ERROR; error: string }
-  | { type: ACTION_TYPE.NO_ERROR }
-  | { type: ACTION_TYPE.SHOW_MODAL; showModal: boolean }
-  | { type: ACTION_TYPE.SET_LOADING; loading: boolean }
-  | { type: ACTION_TYPE.SET_FETCHING };
-
-function reducer( state: State, action: Action ) {
-    switch ( action.type ) {
-      case ACTION_TYPE.ERROR:
-        return { ...state, error: action.error };
-      case ACTION_TYPE.NO_ERROR:
-        return { ...state, error: null, fetching: false };
-      case ACTION_TYPE.SHOW_MODAL:
-        return { ...state, showModal: action.showModal };
-      case ACTION_TYPE.SET_LOADING:
-        return { ...state, loading: action.loading, fetching: false, error: null };
-      case ACTION_TYPE.SET_FETCHING:
-        return { ...state, fetching: true };
-      default:
-        return assertNever( action );
-    }
-}
-
 const SpeciesNearby = ( ) => {
   const { speciesNearby, setSpeciesNearby } = useSpeciesNearby( );
+  const { latitude, longitude, taxaType, taxa } = speciesNearby;
   const granted = useLocationPermission( );
+  const [showModal, setShowModal] = useState( false );
 
-  const [state, dispatch] = useReducer( reducer, {
-    error: speciesNearby.isConnected === false ? "internet_error" : null,
-    showModal: false,
-    loading: speciesNearby.taxa.length === 0,
-    fetching: false,
-  } );
-
-  const { error, showModal, loading, fetching } = state;
-
-  const updateLatLng = useCallback( ( latitude: number, longitude: number ) => {
-    setSpeciesNearby( {
-      ...speciesNearby,
-      latitude,
-      longitude,
-    } );
-    dispatch( { type: ACTION_TYPE.SET_LOADING, loading: true } );
-  }, [speciesNearby, setSpeciesNearby] );
+  const updateLatLng = useCallback( ( coordinates: Coordinates ) => {
+    setSpeciesNearby( current => ( {
+      ...current,
+      ...coordinates,
+      taxa: { status: "loading" },
+    } ) );
+  }, [setSpeciesNearby] );
 
   const updateTaxaType = useCallback( ( type: string ) => {
-    setSpeciesNearby( {
-      ...speciesNearby,
-      taxaType: type,
-    } );
-    dispatch( { type: ACTION_TYPE.SET_LOADING, loading: true } );
-  }, [speciesNearby, setSpeciesNearby] );
+    setSpeciesNearby( current => ( { ...current, taxaType: type, taxa: { status: "loading" } } ) );
+  }, [setSpeciesNearby] );
 
-  const updateDowntimeError = useCallback( ( ) => dispatch( { type: ACTION_TYPE.ERROR, error: "downtime" } ), [] );
+  const retry = ( ) => setSpeciesNearby( current => ( { ...current, taxa: { status: "loading" } } ) );
 
-  const setLocationError = useCallback( ( ) => {
-    if ( error !== "species_nearby_requires_location" ) {
-      dispatch( { type: ACTION_TYPE.ERROR, error: "species_nearby_requires_location" } );
-    }
-   }, [error] );
+  const openLocationPicker = ( ) => setShowModal( true );
+  const closeLocationPicker = ( ) => setShowModal( false );
 
-  const setAndroidAccuracyLocationError = useCallback( ( ) => {
-    if ( error !== "species_nearby_requires_android_accuracy" ) {
-      dispatch( { type: ACTION_TYPE.ERROR, error: "species_nearby_requires_android_accuracy" } );
-    }
-  }, [error] );
+  const checkLocation = useCallback( ( ) => {
+    const fail = ( type: SpeciesNearbyFailure["type"] ) => setSpeciesNearby( current => (
+      // the user may have picked a place on the map in the meantime
+      current.latitude === null
+        ? { ...current, taxa: { status: "failed", error: { type } } }
+        : current
+    ) );
 
-  const openLocationPicker = useCallback( ( ) => dispatch( { type: ACTION_TYPE.SHOW_MODAL, showModal: true } ), [] );
-  const closeLocationPicker = useCallback( ( ) => dispatch( { type: ACTION_TYPE.SHOW_MODAL, showModal: false } ), [] );
-
-  const getGeolocation = useCallback( ( ) => {
-    fetchTruncatedUserLocation( ).then( ( { latitude, longitude } ) => {
-      updateLatLng( latitude, longitude );
-    } ).catch( ( code: PositionError ) => {
-      if ( code === 5 ) {
-        setAndroidAccuracyLocationError( );
-      } else {
-        setLocationError( );
-      }
-    } );
-  }, [setLocationError, updateLatLng, setAndroidAccuracyLocationError] );
-
-  const checkLocationPermissions = useCallback( ( ) => {
     if ( Platform.OS === "android" && granted === false ) {
-      setLocationError( );
-    } else {
-      getGeolocation( );
+      fail( "location" );
+      return;
     }
-  }, [getGeolocation, granted, setLocationError] );
+    fetchTruncatedUserLocation( )
+      .then( updateLatLng )
+      .catch( ( code: PositionError ) => fail( code === 5 ? "androidAccuracy" : "location" ) );
+  }, [granted, setSpeciesNearby, updateLatLng] );
 
-  const checkInternet = useCallback( ( ) => {
-    const { isConnected } = speciesNearby;
-    if ( isConnected === false ) {
-      dispatch( { type: ACTION_TYPE.ERROR, error: "internet_error" } );
-    } else if ( error === "internet_error" && isConnected ) {
-      dispatch( { type: ACTION_TYPE.NO_ERROR } );
+  // the provider outlives this screen; try again when the user comes back to it without species
+  useEffect( ( ) => {
+    setSpeciesNearby( current => (
+      current.taxa.status === "loaded" && current.taxa.data.length > 0
+        ? current
+        : { ...current, taxa: { status: "loading" } }
+    ) );
+  }, [setSpeciesNearby] );
+
+  // also runs when the status changes: a first failure gets one more try, and so does every new attempt to load
+  useEffect( ( ) => {
+    if ( latitude === null ) {
+      checkLocation( );
     }
-  }, [error, speciesNearby] );
+  }, [checkLocation, latitude, taxa.status] );
 
   useEffect( ( ) => {
-    let isCurrent = true;
+    if ( taxa.status !== "loading" || latitude === null ) { return; }
 
-    if ( isCurrent && !speciesNearby.latitude ) {
-      checkLocationPermissions( );
-    }
+    // false once the user picks another place or taxon, so a late answer can't replace the new one
+    let isCurrent = true;
+    fetchSpeciesNearby( {
+      lat: latitude,
+      lng: longitude,
+      ...( taxonIds[taxaType] && { taxon_id: taxonIds[taxaType] } ),
+    } ).then( ( result ) => {
+      if ( isCurrent ) {
+        setSpeciesNearby( current => ( { ...current, taxa: result } ) );
+      }
+    } );
     return ( ) => {
       isCurrent = false;
     };
-  }, [checkLocationPermissions, speciesNearby, error] );
-
-  useEffect( ( ) => {
-    let isCurrent = true;
-
-    const fetchSpeciesNearby = ( ) => {
-      const { latitude, longitude, taxaType } = speciesNearby;
-
-      if ( !latitude ) {
-        return;
-      }
-
-      const params: ApiTaxaNearbyParams = {
-        per_page: 20,
-        lat: latitude,
-        lng: longitude,
-        observed_on: new Date(),
-        seek_exceptions: true,
-        locale: i18n.locale,
-      };
-
-      if ( taxonIds[taxaType] ) {
-        params.taxon_id = taxonIds[taxaType];
-      }
-
-      dispatch( { type: ACTION_TYPE.SET_FETCHING } );
-
-      fetchNearbyTaxa( params )
-        .then( ( newTaxa ) => {
-          setSpeciesNearby( {
-            ...speciesNearby,
-            taxa: newTaxa,
-          } );
-          dispatch( { type: ACTION_TYPE.SET_LOADING, loading: false } );
-         } )
-        .catch( ( e ) => { // SyntaxError: JSON Parse error: Unrecognized token '<'
-          if ( e instanceof SyntaxError ) { // this is from the iNat server being down
-            updateDowntimeError( );
-          } else if ( e.message === "Network request failed" ) {
-            dispatch( { type: ACTION_TYPE.ERROR, error: "internet_error" } );
-          }
-        } );
-    };
-
-    if ( loading && isCurrent && !fetching ) {
-      fetchSpeciesNearby( );
-    }
-    return ( ) => {
-      isCurrent = false;
-    };
-  }, [loading, speciesNearby, setLocationError, updateDowntimeError, checkInternet, setSpeciesNearby, fetching] );
-
-  const disabled = error === "internet_error";
+  }, [taxa.status, latitude, longitude, taxaType, setSpeciesNearby] );
 
   const renderModal = ( ) => (
     <Modal visible={showModal}>
@@ -211,16 +110,35 @@ const SpeciesNearby = ( ) => {
     </Modal>
   );
 
-  const renderSpeciesNearbyList = ( ) => (
+  const renderRow = ( content: React.JSX.Element ) => (
     <>
-      <View style={viewStyles.speciesNearbyContainer}>
-        {loading
-          ? <LoadingWheel color={colors.white} />
-          : <SpeciesNearbyList taxa={speciesNearby.taxa} />}
-      </View>
+      <View style={viewStyles.speciesNearbyContainer}>{content}</View>
       <View style={viewStyles.speciesNearbyPadding} />
     </>
   );
+
+  const renderTaxa = ( ) => {
+    switch ( taxa.status ) {
+      case "loading":
+        return renderRow( <LoadingWheel color={colors.white} /> );
+      case "failed":
+        // there is no text for an unknown error
+        return taxa.error.type === "unknown"
+          ? renderRow( <LoadingWheel color={colors.white} /> )
+          : (
+            <SpeciesNearbyError
+              type={taxa.error.type}
+              retry={retry}
+              checkLocation={checkLocation}
+              openLocationPicker={openLocationPicker}
+            />
+          );
+      case "loaded":
+        return renderRow( <SpeciesNearbyList taxa={taxa.data} /> );
+      default:
+        return assertNever( taxa );
+    }
+  };
 
   return (
     <View style={viewStyles.container}>
@@ -229,20 +147,16 @@ const SpeciesNearby = ( ) => {
         {i18n.t( "species_nearby.header" ).toLocaleUpperCase( )}
       </StyledText>
       <LocationPickerButton
-        disabled={disabled}
-        location={speciesNearby.location}
+        disabled={taxa.status === "failed" && taxa.error.type === "offline"}
+        location={loadedOr( speciesNearby.location, null )}
         openLocationPicker={openLocationPicker}
       />
-      <TaxonPicker updateTaxaType={updateTaxaType} error={error} />
+      <TaxonPicker
+        updateTaxaType={updateTaxaType}
+        disabled={taxa.status === "failed" && taxa.error.type !== "unknown"}
+      />
       <View style={viewStyles.marginBottom} />
-      {error ? (
-        <SpeciesNearbyError
-          error={error}
-          checkInternet={checkInternet}
-          checkLocation={checkLocationPermissions}
-          openLocationPicker={openLocationPicker}
-        />
-      ) : renderSpeciesNearbyList( )}
+      {renderTaxa( )}
     </View>
   );
 };

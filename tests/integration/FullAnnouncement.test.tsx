@@ -2,8 +2,8 @@ import type { TokenError } from "../../api/jwt";
 import * as jwtApi from "../../api/jwt";
 import { renderApp, screen, waitFor } from "../helpers/renderApp";
 
-const openPage = ( error: TokenError["error"] ) => {
-  jest.spyOn( jwtApi, "fetchJSONWebToken" ).mockResolvedValue( { error } );
+const openPage = ( error: TokenError ) => {
+  jest.spyOn( jwtApi, "fetchJSONWebToken" ).mockResolvedValue( { status: "failed", error } );
   renderApp( "FullAnnouncement", { uri: "https://example.org", loggedIn: true } );
 };
 

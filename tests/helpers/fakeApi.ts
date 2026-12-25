@@ -34,12 +34,12 @@ const identifications: typeof Identifications = { fetchSimilarSpecies: nothing }
 
 const jwt: typeof Jwt = {
   createJwtToken: () => "fake-jwt",
-  fetchJSONWebToken: () => Promise.resolve( "fake-jwt" ),
+  fetchJSONWebToken: () => Promise.resolve( { status: "loaded", data: "fake-jwt" } ),
 };
 
 const log: typeof Log = {
   LogLevels: jest.requireActual<typeof Log>( "../../api/log" ).LogLevels,
-  logToApi: () => Promise.resolve( "unknown" ),
+  logToApi: () => Promise.resolve( { status: "failed", error: { type: "unknown" } } ),
 };
 
 const observationPhotos: typeof ObservationPhotos = { createObservationPhoto: unanswered( "createObservationPhoto" ) };
@@ -53,8 +53,7 @@ const observations: typeof Observations = {
 
 const taxa: typeof Taxa = {
   autocompleteTaxa: nothing,
-  fetchNearbyTaxa: () => Promise.resolve( [] ),
-  fetchSpeciesNearby: () => Promise.resolve( [] ),
+  fetchSpeciesNearby: () => Promise.resolve( { status: "loaded", data: [] } ),
   fetchTaxon: nothing,
 };
 

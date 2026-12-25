@@ -10,6 +10,10 @@ import ChallengeModal from "../Modals/ChallengeEarnedModal";
 import Modal from "../UIComponents/Modals/Modal";
 import type { YearChallengeBadge } from "./hooks/seekYearInReviewHooks";
 
+const isCompleted = ( badge: YearChallengeBadge | null ): badge is ChallengePOJO => (
+  badge !== null && "percentComplete" in badge && badge.percentComplete === 100
+);
+
 interface Props {
   challengeBadges: YearChallengeBadge[];
 }
@@ -31,12 +35,12 @@ const SeekYearInReviewChallengeBadges = ( { challengeBadges }: Props ) => {
         openModal();
         setChallenge( item );
       };
-      const isComplete = item.percentComplete === 100;
-      const Container = isComplete ? TouchableOpacity : View;
+      const earnedIcon = isCompleted( item ) ? item.earnedIconName ?? "" : null;
+      const Container = earnedIcon !== null ? TouchableOpacity : View;
       return (
-        <Container onPress={openChallengeBadgeModal} key={item.earnedIconName ?? item.name}>
+        <Container onPress={openChallengeBadgeModal} key={item.name}>
           <Image
-            source={isComplete ? badgeImages[item.earnedIconName ?? ""] : badgeImages.badge_empty}
+            source={earnedIcon !== null ? badgeImages[earnedIcon] : badgeImages.badge_empty}
             style={imageStyles.badgeIcon}
           />
         </Container>
@@ -53,20 +57,18 @@ const SeekYearInReviewChallengeBadges = ( { challengeBadges }: Props ) => {
     );
   } ), [challengeBadges, sets, openModal] );
 
-  const isCompletedChallenge = selectedChallenge?.percentComplete === 100;
+  const completedChallenge = isCompleted( selectedChallenge ) ? selectedChallenge : null;
 
   return (
     <>
       {selectedChallenge && (
         <Modal
-          showModal={isCompletedChallenge ? showModal : false}
+          showModal={completedChallenge ? showModal : false}
           closeModal={closeModal}
           modal={
-            isCompletedChallenge ? (
+            completedChallenge ? (
               <ChallengeModal
-                // only completed challenges open this modal, and those are always real
-                // stored challenges (never placeholders), so the challenge fields are present
-                challenge={selectedChallenge as ChallengePOJO}
+                challenge={completedChallenge}
                 closeModal={closeModal}
               />
             ) : null

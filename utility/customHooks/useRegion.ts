@@ -1,40 +1,28 @@
 import { useState } from "react";
 import type { Region } from "react-native-maps";
 
-// Empty until a seen observation or the user location provides coordinates
-export type MaybeRegion = Region | { latitude?: undefined; longitude?: undefined };
+import type { Coordinates, MaybeCoordinates } from "../coordinates";
+import { noCoordinates } from "../coordinates";
 
-const createRegion = ( region: { latitude: number; longitude: number } ) => {
-  const latitudeDelta = 0.2;
-  const longitudeDelta = 0.2;
+// Without coordinates until a seen observation or the user location provides them
+export type MaybeRegion = ( Region & Coordinates ) | Exclude<MaybeCoordinates, Coordinates>;
 
-  return {
-    latitude: region.latitude,
-    longitude: region.longitude,
-    latitudeDelta,
-    longitudeDelta,
-  };
-};
-
-interface Coords {
-  latitude?: number | null;
-  longitude?: number | null;
-}
-
-// A missing coordinate is stored as null, and 0 is a valid coordinate, so check by type
-const hasCoords = ( c: Coords | null ): c is { latitude: number; longitude: number } =>
-  !!c && typeof c.latitude === "number" && typeof c.longitude === "number";
+const createRegion = ( { latitude, longitude }: Coordinates ): MaybeRegion => ( {
+  latitude,
+  longitude,
+  latitudeDelta: 0.2,
+  longitudeDelta: 0.2,
+} );
 
 // the seen observation's location wins; the user location is only used when nothing is seen
-const initialRegion = ( coords: Coords | null, seenTaxa: Coords | null ): MaybeRegion => {
-  if ( hasCoords( seenTaxa ) ) { return createRegion( seenTaxa ); }
-  if ( !seenTaxa && hasCoords( coords ) ) { return createRegion( coords ); }
-  return {};
+const initialRegion = ( coords: MaybeCoordinates | null, seenTaxa: MaybeCoordinates | null ): MaybeRegion => {
+  const place = seenTaxa ?? coords;
+  return place && place.latitude !== null ? createRegion( place ) : noCoordinates;
 };
 
 const useRegion = (
-  coords: Coords | null,
-  seenTaxa: Coords | null
+  coords: MaybeCoordinates | null,
+  seenTaxa: MaybeCoordinates | null
 ) => {
   const [region, setRegion] = useState<MaybeRegion>( ( ) => initialRegion( coords, seenTaxa ) );
   const [prevInputs, setPrevInputs] = useState( { coords, seenTaxa } );
@@ -43,9 +31,9 @@ const useRegion = (
   if ( prevInputs.coords !== coords || prevInputs.seenTaxa !== seenTaxa ) {
     const seenTaxaChanged = prevInputs.seenTaxa !== seenTaxa;
     setPrevInputs( { coords, seenTaxa } );
-    if ( seenTaxaChanged && hasCoords( seenTaxa ) ) {
+    if ( seenTaxaChanged && seenTaxa && seenTaxa.latitude !== null ) {
       setRegion( createRegion( seenTaxa ) );
-    } else if ( !seenTaxa && hasCoords( coords ) ) {
+    } else if ( !seenTaxa && coords && coords.latitude !== null ) {
       setRegion( createRegion( coords ) );
     }
   }

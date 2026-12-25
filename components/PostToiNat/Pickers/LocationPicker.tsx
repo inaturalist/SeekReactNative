@@ -12,6 +12,9 @@ import i18n from "../../../i18n";
 import { colors, dimensions } from "../../../styles/global";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/home/locationPicker";
 import { baseTextStyles } from "../../../styles/textStyles";
+import { loadedOr } from "../../../utility/asyncResult";
+import type { Coordinates, Latitude, Longitude } from "../../../utility/coordinates";
+import { parsePlace } from "../../../utility/coordinates";
 import type { Coords } from "../../../utility/locationHelpers";
 import {
   fetchCoordsByLocationName,
@@ -27,9 +30,9 @@ const longitudeDelta = latitudeDelta;
 const COORD_EPSILON = 1e-6;
 
 interface Props {
-  readonly latitude: number | null;
-  readonly longitude: number | null;
-  readonly updateLocation: ( latitude: number | null, longitude: number | null, accuracy: number ) => void;
+  readonly latitude: Latitude | null;
+  readonly longitude: Longitude | null;
+  readonly updateLocation: ( coordinates: Coordinates, accuracy: number ) => void;
   readonly closeLocationPicker: ( ) => void;
   readonly location: string | null;
 }
@@ -56,7 +59,7 @@ const LocationPicker = ( {
   } );
   const [inputLocation, setInputLocation] = useState<string | undefined>( undefined );
   const [initialCenter, setInitialCenter] = useState<{ latitude: number; longitude: number } | null>( null );
-  const userCoords = useFetchUserLocation( );
+  const userCoords = loadedOr( useFetchUserLocation( ), null );
 
   // set while rendering: the first region shown is the center to compare against
   if ( region.latitude != null && region.longitude != null && initialCenter === null ) {
@@ -119,7 +122,7 @@ const LocationPicker = ( {
     || prevInputs.longitude !== longitude
     || prevInputs.userCoords !== userCoords ) {
     setPrevInputs( { latitude, longitude, userCoords } );
-    if ( latitude && longitude ) {
+    if ( latitude !== null && longitude !== null ) {
       // if photo has location, set map to that location
       updateRegion( latitude, longitude );
     } else {
@@ -129,26 +132,17 @@ const LocationPicker = ( {
   }
 
   const handleLocationChange = ( ) => {
-    updateLocation( region.latitude, region.longitude, accuracy );
+    const picked = parsePlace( region.latitude, region.longitude, "the map" );
+    if ( picked ) { updateLocation( picked, accuracy ); }
     closeLocationPicker( );
   };
 
   const setCoordsByLocationName = async ( newLocation: string ) => {
-    const { placeName, position } =
-      await fetchCoordsByLocationName( newLocation );
-    const { lng, lat } = position;
+    const place = await fetchCoordsByLocationName( newLocation );
+    if ( !place ) { return; }
 
-    if ( !placeName || !lng || lat == null ) {
-      return;
-    }
-
-    setInputLocation( placeName );
-    setRegion( {
-      latitude: lat,
-      longitude: lng,
-      latitudeDelta,
-      longitudeDelta,
-    } );
+    setInputLocation( place.placeName );
+    updateRegion( place.latitude, place.longitude );
   };
 
   const changeText = ( text: string ) => setCoordsByLocationName( text );
@@ -188,7 +182,7 @@ const LocationPicker = ( {
           />
         </View>
       </View>
-      {region.latitude && displayMap( )}
+      {region.latitude !== null && displayMap( )}
       <View style={viewStyles.footer}>
         <SafeAreaView edges={["bottom"]}>
           <GreenButton

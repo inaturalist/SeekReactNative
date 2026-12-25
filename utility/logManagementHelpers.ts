@@ -8,7 +8,6 @@ import {
   unlink,
   writeFile,
 } from "@dr.pogodin/react-native-fs";
-import { useEffect, useState } from "react";
 import {
   getBuildNumber,
   getSystemName,
@@ -21,6 +20,9 @@ import {
   logFileDirectory,
   logFileNamePrefix,
 } from "../react-native-logs.config";
+import type { AsyncResult, LogFilesError } from "../types/asyncResult";
+import { settle } from "./asyncResult";
+import { useAsyncResult } from "./customHooks/useAsyncResult";
 
 const getSortedDailyLogFileInfo = async ( n?: number ) => {
   const dir = await readDir( logFileDirectory );
@@ -146,22 +148,11 @@ async function getRecentLogContentPreview() {
   return aggregatedContents;
 }
 
-export function useLogPreview( ): LogPreview | null {
-  const [logPreview, setLogPreview] = useState<LogPreview | null>( null );
+const loadLogPreview = ( ) => settle( getRecentLogContentPreview( ).then( ( logContents ): LogPreview => {
+  const lines = logContents.split( "\n" );
+  return { text: lines.slice( -1000 ).join( "\n" ), length: lines.length };
+} ), "log preview", ( ): LogFilesError => ( { type: "logFiles" } ) );
 
-  useEffect( ( ) => {
-    const getLogPreview = async () => {
-      const logContents = await getRecentLogContentPreview();
-
-      const lines = logContents.split( "\n" );
-      const trimmedContent = lines
-        .slice( lines.length - 1000, lines.length )
-        .join( "\n" );
-      setLogPreview( { text: trimmedContent, length: lines.length } );
-    };
-
-    getLogPreview();
-  }, [] );
-
-  return logPreview;
+export function useLogPreview( ): AsyncResult<LogPreview, LogFilesError> {
+  return useAsyncResult( loadLogPreview );
 }

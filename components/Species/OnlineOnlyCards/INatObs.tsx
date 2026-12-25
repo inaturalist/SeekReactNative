@@ -11,7 +11,9 @@ import logos from "../../../assets/logos";
 import i18n from "../../../i18n";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/species/iNatObs";
 import { baseTextStyles } from "../../../styles/textStyles";
+import type { ApiError, AsyncResult } from "../../../types/asyncResult";
 import { withRateLimitRetry } from "../../../utility/apiRetry";
+import { loadedOr, settleApi } from "../../../utility/asyncResult";
 import type { MaybeRegion } from "../../../utility/customHooks/useRegion";
 import { localizeNumber } from "../../../utility/helpers";
 import type { DrawerStackScreenProps } from "../../Navigation/types";
@@ -26,7 +28,8 @@ interface Props {
 
 const INatObs = ( { id, timesSeen, region }: Props ) => {
   const navigation = useNavigation<DrawerStackScreenProps<"Species">["navigation"]>( );
-  const [nearbySpeciesCount, setNearbySpeciesCount] = useState<number | null>( null );
+  const [nearbyCount, setNearbyCount] = useState<AsyncResult<number, ApiError>>( { status: "loading" } );
+  const nearbySpeciesCount = loadedOr( nearbyCount, null );
 
   useEffect( () => {
     let isFocused = true;
@@ -34,26 +37,23 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
     const fetchNearbySpeciesCount = () => {
       if ( id === null ) { return; }
       const params = {
-        lat: region.latitude,
-        lng: region.longitude,
+        // without a region the count is worldwide
+        ...( region.latitude !== null && { lat: region.latitude, lng: region.longitude } ),
         radius: 50,
         taxon_id: id,
       };
 
-      withRateLimitRetry( ( ) => fetchSpeciesCounts( params ) ).then( ( { results } ) => {
-        if ( isFocused ) {
-          setNearbySpeciesCount( results.length > 0 ? results[0].count : 0 );
-        }
-      } ).catch( () => {
-        if ( isFocused ) {
-          setNearbySpeciesCount( 0 );
-        }
+      settleApi(
+        withRateLimitRetry( ( ) => fetchSpeciesCounts( params ) )
+          .then( ( { results } ) => ( results.length > 0 ? results[0].count : 0 ) ),
+        "nearby species count"
+      ).then( ( result ) => {
+        // a failure replaces the count, which was for another region
+        if ( isFocused ) { setNearbyCount( result ); }
       } );
     };
 
-    if ( region && region.latitude !== null ) {
-      fetchNearbySpeciesCount();
-    }
+    fetchNearbySpeciesCount();
     return () => { isFocused = false; };
   }, [region, id] );
 
@@ -74,7 +74,7 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
               <Image source={logos.bird} style={imageStyles.bird} />
             </TouchableOpacity>
             <View style={viewStyles.textContainer}>
-              {region.latitude && (
+              {region.latitude !== null && (
                 <>
                   <StyledText style={baseTextStyles.emptyState}>
                     {i18n.t( "species_detail.near" )}
@@ -86,7 +86,7 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
               )}
               <StyledText style={[
                 baseTextStyles.emptyState,
-                region.latitude ? viewStyles.margin : undefined,
+                region.latitude !== null ? viewStyles.margin : undefined,
               ]}
               >
                 {i18n.t( "species_detail.worldwide" )}

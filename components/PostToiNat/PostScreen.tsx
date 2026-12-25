@@ -6,8 +6,11 @@ import i18n from "../../i18n";
 import styles from "../../styles/posting/postToiNat";
 import type { EditedObservation, ObservationImage, PostTaxon } from "../../types/domain";
 import assertNever from "../../utility/assertNever";
+import { loadedOr } from "../../utility/asyncResult";
+import type { Coordinates } from "../../utility/coordinates";
+import { noCoordinates } from "../../utility/coordinates";
 import { useLocationName } from "../../utility/customHooks";
-import { formatGMTTimeWithTimeZone, isAndroidDateInFuture, setISOTime } from "../../utility/dateHelpers";
+import { formatGMTTimeWithTimeZone, isAndroidDateInFuture } from "../../utility/dateHelpers";
 import { savePostingSuccess } from "../../utility/deviceSettings";
 import { saveObservationToRealm } from "../../utility/uploadHelpers";
 import type { RootStackScreenProps } from "../Navigation/types";
@@ -49,11 +52,9 @@ const PostForm = ( { image }: { image: ObservationImage } ) => {
 
   const { preciseCoords } = image;
   const { taxaId, scientificName, commonName } = params;
-  const preciseLat = preciseCoords?.latitude ?? null;
-  const preciseLong = preciseCoords?.longitude ?? null;
-  const accuracy = preciseCoords?.accuracy;
+  const { accuracy, ...preciseCoordinates } = preciseCoords ?? { ...noCoordinates, accuracy: undefined };
 
-  const date = formatGMTTimeWithTimeZone( setISOTime( image.time ) );
+  const date = formatGMTTimeWithTimeZone( image.date );
 
   const initialDate = date.dateForServer;
   const initialDisplayDate = date.dateForDisplay;
@@ -84,8 +85,7 @@ const PostForm = ( { image }: { image: ObservationImage } ) => {
       captive_flag: false,
       description: null,
       geoprivacy: "open",
-      latitude: preciseLat,
-      longitude: preciseLong,
+      ...preciseCoordinates,
       observed_on_string: initialDate,
       place_guess: null,
       // NaN until a location is picked when the photo came without precise coordinates
@@ -105,25 +105,16 @@ const PostForm = ( { image }: { image: ObservationImage } ) => {
 
   const { editedObservation, taxon, disabled, displayDate } = state;
 
-  const location = useLocationName( editedObservation.latitude, editedObservation.longitude );
+  const location = loadedOr( useLocationName( editedObservation.latitude, editedObservation.longitude ), null );
 
-  const setLocation = useCallback( ( coords: {
-    latitude: number | null;
-    longitude: number | null;
-    accuracy: number;
-  } ) => {
-    dispatch( { type: "UPDATE_OBSERVATION", editedObservation: {
+  const updateLocation = ( coordinates: Coordinates, newAccuracy: number ) => dispatch( {
+    type: "UPDATE_OBSERVATION",
+    editedObservation: {
       ...editedObservation,
-      latitude: coords.latitude,
-      longitude: coords.longitude,
-      positional_accuracy: Math.trunc( coords.accuracy ),
-    } } );
-  }, [editedObservation] );
-
-  const updateLocation = ( latitude: number | null, longitude: number | null, newAccuracy: number ) => {
-    const coords = { latitude, longitude, accuracy: newAccuracy };
-    setLocation( coords );
-  };
+      ...coordinates,
+      positional_accuracy: Math.trunc( newAccuracy ),
+    },
+  } );
 
   const updateTaxon: UpdateTaxon = useCallback( ( id, updatedCommonName, name ) => {
     const selectedSpecies = { id, updatedCommonName, name };
@@ -168,7 +159,7 @@ const PostForm = ( { image }: { image: ObservationImage } ) => {
   const saveObservation = ( ) => {
     // If the location ended up with 0,0 coordinates. Not sure how but we do have som eobservations on null island.
     if (
-      editedObservation.latitude === 0 ||
+      editedObservation.latitude === 0 &&
       editedObservation.longitude === 0
     ) {
       Alert.alert(
@@ -186,7 +177,7 @@ const PostForm = ( { image }: { image: ObservationImage } ) => {
       return;
     }
     // If the location is undefined, i.e. location permissions were not granted
-    if ( !editedObservation.latitude || !editedObservation.longitude ) {
+    if ( editedObservation.latitude === null ) {
       Alert.alert(
         i18n.t( "posting.error_title_no_location" ),
         i18n.t( "posting.error_message_no_location" ),

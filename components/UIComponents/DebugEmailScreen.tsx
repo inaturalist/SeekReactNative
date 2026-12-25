@@ -3,6 +3,7 @@ import { View } from "react-native";
 
 import i18n from "../../i18n";
 import styles from "../../styles/uiComponents/debugAndroid";
+import { loadedOr } from "../../utility/asyncResult";
 import {
   emailRecentLogs,
   useLogPreview,
@@ -14,7 +15,7 @@ import StyledText from "./StyledText";
 // import LogFileText from "./LogFileText";
 
 const DebugEmailScreen = ( ) => {
-  const logPreview = useLogPreview();
+  const logPreview = loadedOr( useLogPreview( ), null );
   const [failed, setFailed] = useState( false );
 
   const sendEmailAttachment = ( ) => {

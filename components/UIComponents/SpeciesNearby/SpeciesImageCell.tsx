@@ -7,15 +7,17 @@ import icons from "../../../assets/icons";
 import i18n from "../../../i18n";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { textStyles, viewStyles } from "../../../styles/uiComponents/speciesNearby/speciesObservedCell";
+import { loadedOr } from "../../../utility/asyncResult";
 import { useCommonName } from "../../../utility/customHooks/useCommonName";
 import { useSeenTaxa } from "../../../utility/customHooks/useSeenTaxa";
 import { setRoute, StoredRoutes } from "../../../utility/deviceSettings";
+import type { TaxonId } from "../../../utility/taxonId";
 import type { DrawerParamList, DrawerStackScreenProps } from "../../Navigation/types";
 import { useSpeciesDetail } from "../../Providers/SpeciesDetailProvider";
 import StyledText from "../StyledText";
 
 export interface ImageCellTaxon {
-  id: number;
+  id: TaxonId;
   name: string;
   iconic_taxon_id: number | null;
   default_photo: {
@@ -35,8 +37,8 @@ const SpeciesImageCell = ( { item }: Props ) => {
   const route = useRoute<DrawerStackScreenProps<keyof DrawerParamList>["route"]>( );
   const { name } = route;
 
-  const seenTaxa = useSeenTaxa( item.id );
-  const commonName = useCommonName( item.id );
+  const seenTaxa = loadedOr( useSeenTaxa( item.id ), null );
+  const commonName = loadedOr( useCommonName( item.id ), undefined );
 
   const renderSpeciesImage = ( ) => {
     const photo = item.default_photo;

@@ -1,5 +1,6 @@
 import { getTaxonCommonName } from "../../localCollection/commonNames";
 import { setupUserSettings } from "../../localCollection/userSettings";
+import { makeTaxonId } from "../factories";
 import { act, renderApp, screen } from "../helpers/renderApp";
 
 // the app's common names file, as jest.config maps it
@@ -24,10 +25,10 @@ describe( "LanguageProvider", () => {
     renderApp( "Drawer", { screen: "About" } );
 
     await waitForLanguage();
-    expect( await getTaxonCommonName( 1 ) ).toBeNull();
+    expect( await getTaxonCommonName( makeTaxonId( 1 ) ) ).toBeNull();
     await waitForCommonNames();
 
-    expect( await getTaxonCommonName( 1 ) ).toBe( "White Oak" );
+    expect( await getTaxonCommonName( makeTaxonId( 1 ) ) ).toBe( "White Oak" );
   } );
 
   it( "does not load them once the app is unmounted", async () => {
@@ -37,6 +38,6 @@ describe( "LanguageProvider", () => {
     screen.unmount();
     await waitForCommonNames();
 
-    expect( await getTaxonCommonName( 1 ) ).toBeNull();
+    expect( await getTaxonCommonName( makeTaxonId( 1 ) ) ).toBeNull();
   } );
 } );

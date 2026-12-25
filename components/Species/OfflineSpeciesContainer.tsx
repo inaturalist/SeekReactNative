@@ -4,7 +4,9 @@ import { View } from "react-native";
 import i18n from "../../i18n";
 import { textStyles, viewStyles } from "../../styles/species/species";
 import { baseTextStyles } from "../../styles/textStyles";
+import { loadedOr } from "../../utility/asyncResult";
 import { useSeenTaxa } from "../../utility/customHooks/useSeenTaxa";
+import type { TaxonId } from "../../utility/taxonId";
 import Padding from "../UIComponents/Padding";
 import StyledText from "../UIComponents/StyledText";
 import type { TaxonDetails } from "./hooks/speciesDetailHooks";
@@ -13,7 +15,7 @@ import SpeciesTaxonomy from "./SpeciesTaxonomy";
 
 interface Props {
   readonly details?: TaxonDetails["details"];
-  readonly id: number;
+  readonly id: TaxonId;
   readonly checkForInternet: () => void;
 }
 
@@ -24,7 +26,7 @@ const OfflineSpeciesContainer = ( {
 }: Props ) => {
   const ancestors = details && details.ancestors;
 
-  const seenTaxa = useSeenTaxa( id );
+  const seenTaxa = loadedOr( useSeenTaxa( id ), null );
 
   const renderHumanCard = ( ) => (
     <View style={viewStyles.textContainer}>

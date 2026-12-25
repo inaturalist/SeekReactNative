@@ -6,25 +6,10 @@ import Geolocation from "react-native-geolocation-service";
 
 import i18n from "../i18n";
 import { onlyCheckLocationPermissions } from "./androidHelpers.android";
+import type { Coordinates } from "./coordinates";
+import { parsePlace, truncateCoordinates } from "./coordinates";
 
-export interface TruncatedCoords {
-  latitude: number;
-  longitude: number;
-}
-
-export interface Coords {
-  latitude: number;
-  longitude: number;
-  accuracy: number;
-}
-
-interface LocationResult {
-  placeName: string | null;
-  position: {
-    lat: number | null;
-    lng: number | null;
-  };
-}
+export type Coords = Coordinates & { accuracy: number };
 
 const requestiOSPermissions = async ( ): Promise<Geolocation.AuthorizationResult | undefined> => {
   if ( Platform.OS === "ios" ) {
@@ -42,15 +27,14 @@ const checkLocationPermissionGranted = async( ): Promise<boolean> => {
   }
 }
 
+// how react-native-geolocation-service says that there is no position, also used for an invalid one
+const POSITION_UNAVAILABLE = 2;
+
 const fetchUserLocation = ( enableHighAccuracy: boolean = false ): Promise<Coords> => (
   new Promise( ( resolve, reject ) => {
     Geolocation.getCurrentPosition( ( { coords } ) => {
-      const { latitude, longitude, accuracy } = coords;
-      resolve( {
-        latitude,
-        longitude,
-        accuracy,
-      } );
+      const place = parsePlace( coords.latitude, coords.longitude, "the device" );
+      if ( place ) { resolve( { ...place, accuracy: coords.accuracy } ); } else { reject( POSITION_UNAVAILABLE ); }
     }, ( { code } ) => {
       reject( code );
     }, {
@@ -66,19 +50,12 @@ const fetchUserLocation = ( enableHighAccuracy: boolean = false ): Promise<Coord
   } )
 );
 
-const truncateCoordinates = ( coordinate: number ): number => Number( coordinate.toFixed( 2 ) );
-
-const fetchTruncatedUserLocation = ( ): Promise<TruncatedCoords> => (
+const fetchTruncatedUserLocation = ( ): Promise<Coordinates> => (
   new Promise( ( resolve, reject ) => {
     requestiOSPermissions();
     Geolocation.getCurrentPosition( ( { coords } ) => {
-      const latitude = truncateCoordinates( coords.latitude );
-      const longitude = truncateCoordinates( coords.longitude );
-      const truncatedCoords = {
-        latitude,
-        longitude,
-      };
-      resolve( truncatedCoords );
+      const place = parsePlace( coords.latitude, coords.longitude, "the device" );
+      if ( place ) { resolve( truncateCoordinates( place ) ); } else { reject( POSITION_UNAVAILABLE ); }
     }, ( { code } ) => {
       reject( code );
       // remove annoying Google location accuracy popup on older Android devices
@@ -127,30 +104,20 @@ const fetchLocationName = ( lat: number | null, lng: number | null ): Promise<st
   } )
 );
 
-const fetchCoordsByLocationName = async ( location: string ): Promise<LocationResult> => {
-  const emptyResults: LocationResult = {
-    placeName: null,
-    position: {
-      lat: null,
-      lng: null,
-    },
-  };
-
+// null when there is no such place, or it could not be looked up
+const fetchCoordsByLocationName = async ( location: string ): Promise<( Coordinates & { placeName: string } ) | null> => {
   try {
     const results = await Geocoder.geocodeAddress( location );
-
-    if ( results.length === 0 ) { return emptyResults; }
+    if ( results.length === 0 ) { return null; }
 
     const placeName = setPlaceName( results );
-    const { position } = results[0];
+    const { lat, lng } = results[0].position;
+    const place = parsePlace( lat, lng, "the geocoder" );
 
-    return {
-      placeName,
-      position,
-    };
+    return placeName && place ? { ...place, placeName } : null;
   } catch ( e ) {
     console.log( e, "couldn't fetch coords by location name" );
-    return emptyResults;
+    return null;
   }
 };
 
@@ -173,19 +140,6 @@ const createLocationAlert = ( errorCode: number ): void => {
   }
 
   Alert.alert( i18n.t( "results.enable_location" ), body, button );
-};
-
-const checkForTruncatedCoordinates = ( latitude: number ): boolean => {
-  if ( latitude ) {
-    const string = latitude.toString();
-    const split = string.split( "." );
-
-    if ( split[1] && split[1].length === 2 ) {
-      return true;
-    }
-    return false;
-  }
-  return false;
 };
 
 const createAlertUserLocationOnMaps = ( errorCode: number ): void => {
@@ -212,7 +166,6 @@ const createAlertUserLocationOnMaps = ( errorCode: number ): void => {
 };
 
 export {
-  checkForTruncatedCoordinates,
   checkLocationPermissionGranted,
   createAlertUserLocationOnMaps,
   createLocationAlert,
@@ -220,5 +173,4 @@ export {
   fetchLocationName,
   fetchTruncatedUserLocation,
   fetchUserLocation,
-  truncateCoordinates,
 };

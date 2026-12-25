@@ -1,5 +1,4 @@
 import { useNavigation } from "@react-navigation/native";
-import { getUnixTime } from "date-fns";
 import React, { useState } from "react";
 import {
   Image,
@@ -16,9 +15,12 @@ import { log } from "../../../react-native-logs.config";
 import { viewStyles } from "../../../styles/camera/arCameraOverlay";
 import type { ObservationImage } from "../../../types/domain";
 import { requestGalleryMediaPermissions } from "../../../utility/androidHelpers.android";
+import { loadedOr } from "../../../utility/asyncResult";
+import type { MaybeCoordinates } from "../../../utility/coordinates";
+import { noCoordinates } from "../../../utility/coordinates";
 import { dirGeomodel, dirModel, dirTaxonomy } from "../../../utility/dirStorage";
-import readExifFromMultiplePhotos from "../../../utility/parseExif";
-import { checkForPhotoMetaData } from "../../../utility/photoHelpers";
+import type { ObservationDate } from "../../../utility/observationDate";
+import readPhotoExif from "../../../utility/parseExif";
 import type { RootStackScreenProps } from "../../Navigation/types";
 import { useObservation } from "../../Providers/ObservationProvider";
 import { useUser } from "../../Providers/UserLoginProvider";
@@ -27,16 +29,12 @@ import InatVision from "./helpers/visionPluginWrapper";
 
 const logger = log.extend( "GalleryButton.tsx" );
 
-interface ExifLocation {
-  latitude?: number;
-  longitude?: number;
-}
-
 interface Props {
-  setIsActive: ( arg0: boolean ) => void;
+  onOpen?: ( ) => void;
+  onCancel?: ( ) => void;
 }
 
-const GalleryButton = ( { setIsActive }: Props ) => {
+const GalleryButton = ( { onOpen, onCancel }: Props ) => {
   const { startObservationWithImage } = useObservation();
   const { login } = useUser( );
   const navigation = useNavigation<RootStackScreenProps<"Camera">["navigation"]>( );
@@ -44,38 +42,19 @@ const GalleryButton = ( { setIsActive }: Props ) => {
 
   const navigateToResults = (
     uri: string,
-    time: number,
-    location: ExifLocation,
+    date: ObservationDate | null,
+    location: MaybeCoordinates,
     predictions: InatVision.Prediction[],
   ) => {
     const image: ObservationImage = {
-      time,
+      date,
       uri,
       predictions: [],
       errorCode: 0,
-      latitude: null,
-      longitude: null,
+      ...location,
+      // the user is posting to iNat
+      ...( login && { preciseCoords: { ...location, accuracy: null } } ),
     };
-
-    if ( checkForPhotoMetaData( location ) ) {
-      const { latitude, longitude } = location;
-      image.latitude = latitude || null;
-      image.longitude = longitude || null;
-
-      if ( login ) {
-        image.preciseCoords = {
-          latitude: latitude ?? null,
-          longitude: longitude ?? null,
-          accuracy: null,
-        };
-      }
-    } else if ( login ) {
-      image.preciseCoords = {
-        latitude: null,
-        longitude: null,
-        accuracy: null,
-      };
-    }
 
     if ( predictions && predictions.length > 0 ) {
       image.predictions = predictions;
@@ -100,12 +79,11 @@ const GalleryButton = ( { setIsActive }: Props ) => {
     }
   };
 
-  const getPredictions = ( uri: string, timestamp: number, location: ExifLocation ) => {
+  const getPredictions = ( uri: string, date: ObservationDate | null, location: MaybeCoordinates ) => {
     const path = uri.split( "file://" );
     const reactUri = Platform.OS === "android" ? path[1] : uri;
 
-    const { latitude, longitude } = location;
-    const hasLocation = latitude != null && longitude != null;
+    const hasLocation = location.latitude !== null;
     InatVision.getPredictionsForImage( {
       version: "2.13",
       uri: reactUri,
@@ -113,13 +91,11 @@ const GalleryButton = ( { setIsActive }: Props ) => {
       taxonomyPath: dirTaxonomy,
       useGeomodel: hasLocation,
       geomodelPath: dirGeomodel,
-      location: hasLocation
-        ? { latitude, longitude }
-        : undefined,
+      location: hasLocation ? location : undefined,
     } )
       .then( ( result ) => {
         const { predictions } = result;
-        navigateToResults( uri, timestamp, location, predictions );
+        navigateToResults( uri, date, location, predictions );
       } )
       .catch( ( err ) => {
         console.log( "Error", err );
@@ -127,7 +103,7 @@ const GalleryButton = ( { setIsActive }: Props ) => {
   };
 
   const showPhotoGallery = async () => {
-    setIsActive( false );
+    onOpen?.( );
     // Android: ACCESS_MEDIA_LOCATION must be granted before the picker copies photos,
     // or GPS EXIF is redacted from the cached copy we read later (MOB-1656).
     if ( Platform.OS === "android" ) {
@@ -146,24 +122,20 @@ const GalleryButton = ( { setIsActive }: Props ) => {
 
     if ( !response || response.didCancel || !response.assets || response.errorCode ) {
       // User cancelled selection of photos - nothing to do here
-      setIsActive( true );
+      onCancel?.( );
       return;
     }
 
     setImageSelected( true );
 
     const asset = response.assets[0];
-    const { timestamp, uri } = asset;
+    const { uri } = asset;
     if ( !uri ) {
       throw new Error( "No URI in pick photo response" );
     }
 
-    const exif = await readExifFromMultiplePhotos( [uri] );
-    const { latitude, longitude, observed_on_string } = exif;
-    const location = { latitude, longitude };
-    const unixTimestamp = getUnixTime( new Date( observed_on_string ?? 0 ) );
-    // the picker only returns an ISO timestamp with includeExtra, Match expects unix seconds
-    getPredictions( uri, timestamp ? getUnixTime( new Date( timestamp ) ) : unixTimestamp, location );
+    const { coordinates, date } = loadedOr( await readPhotoExif( uri ), { coordinates: noCoordinates, date: null } );
+    getPredictions( uri, date, coordinates );
   };
 
   if ( imageSelected ) {

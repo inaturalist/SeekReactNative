@@ -13,13 +13,14 @@ import i18n from "../../../i18n";
 import styles from "../../../styles/posting/postToiNat";
 import { baseTextStyles } from "../../../styles/textStyles";
 import type { EditedObservation } from "../../../types/domain";
-import { truncateCoordinates } from "../../../utility/locationHelpers";
+import type { Coordinates } from "../../../utility/coordinates";
+import { truncateCoordinates } from "../../../utility/coordinates";
 import StyledText from "../../UIComponents/StyledText";
 import LocationPicker from "./LocationPicker";
 
 interface Props {
   location: string | null;
-  updateLocation: ( lat: number | null, long: number | null, accuracy: number ) => void;
+  updateLocation: ( coordinates: Coordinates, accuracy: number ) => void;
   observation: EditedObservation;
 }
 
@@ -29,12 +30,9 @@ const LocationPickerCard = ( { location, updateLocation, observation }: Props ) 
   const openModal = ( ) => setShowModal( true );
   const closeModal = useCallback( ( ) => setShowModal( false ), [] );
 
-  const latString = observation.latitude && truncateCoordinates( observation.latitude );
-  const longString = observation.longitude && truncateCoordinates( observation.longitude );
-
-  const coordinateString = ( latString && longString )
-    ? `${i18n.t( "posting.latitude_longitude", { latitude: latString, longitude: longString } )}`
-    : null;
+  const coordinateString = observation.latitude === null
+    ? null
+    : i18n.t( "posting.latitude_longitude", { ...truncateCoordinates( observation ) } );
 
   return (
     <>

@@ -20,11 +20,6 @@ import {
   getTodayLogFilePath,
 } from "./logManagementHelpers";
 
-interface Location {
-  latitude?: number;
-  longitude?: number;
-}
-
 const writeToDebugLog = ( newLine: string ): void => {
   let line = newLine;
 
@@ -39,16 +34,6 @@ const writeToDebugLog = ( newLine: string ): void => {
     .catch( ( e ) => {
       console.log( e, "error while appending debug log" );
     } );
-};
-
-const checkForPhotoMetaData = ( location: Location | null ): boolean => {
-  if ( location ) {
-    if ( Object.keys( location ).length !== 0 && location.latitude ) {
-      return true;
-    }
-    return false;
-  }
-  return false;
 };
 
 const resizeImage = async ( path: string, width: number, height?: number, outputPath?: string ): Promise<string> => {
@@ -81,19 +66,16 @@ const resizeImage = async ( path: string, width: number, height?: number, output
   }
 };
 
-const movePhotoToAppStorage = async ( filePath: string, newFilepath: string ): Promise<boolean | string> => (
-  new Promise( ( resolve ) => {
-    mkdir( dirPictures ) // doesn't throw error if directory already exists
-      .then( () => {
-        moveFile( filePath, newFilepath )
-          .then( () => {
-            resolve( true );
-          } ).catch( ( error ) => {
-            resolve( `${error} : error moving file from ${filePath} to: ${newFilepath}` );
-          } );
-      } );
-  } )
-);
+const movePhotoToAppStorage = async ( filePath: string, newFilepath: string ): Promise<boolean> => {
+  try {
+    await mkdir( dirPictures ); // doesn't throw error if directory already exists
+    await moveFile( filePath, newFilepath );
+    return true;
+  } catch ( e ) {
+    console.log( e, `error moving file from ${filePath} to: ${newFilepath}` );
+    return false;
+  }
+};
 
 const localizeAttributions = (
   attribution: string,
@@ -193,7 +175,6 @@ const checkPhotoSize = async ( file: string ): Promise<string> => {
 };
 
 export {
-  checkForPhotoMetaData,
   checkPhotoSize,
   createBackupUri,
   deleteFile,

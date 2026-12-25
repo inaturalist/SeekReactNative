@@ -14,10 +14,10 @@ import StyledText from "../../UIComponents/StyledText";
 
 interface Props {
   readonly updateTaxaType: ( value: string ) => void;
-  readonly error?: string | null;
+  readonly disabled: boolean;
 }
 
-const TaxonPicker = ( { updateTaxaType, error }: Props ) => {
+const TaxonPicker = ( { updateTaxaType, disabled }: Props ) => {
   const { speciesNearby } = useSpeciesNearby( );
   const { taxaType } = speciesNearby;
 
@@ -47,7 +47,7 @@ const TaxonPicker = ( { updateTaxaType, error }: Props ) => {
     <Picker
       itemList={types}
       handleValueChange={handleValueChange}
-      disabled={error !== null}
+      disabled={disabled}
     >
       {renderTaxonPicker}
     </Picker>

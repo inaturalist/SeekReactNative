@@ -1,9 +1,10 @@
 import { exists } from "@dr.pogodin/react-native-fs";
 import Clipboard from "@react-native-clipboard/clipboard";
-import { Dimensions } from "react-native";
+import { ActivityIndicator, Dimensions } from "react-native";
 import Geolocation from "react-native-geolocation-service";
 import MapView from "react-native-maps";
 
+import * as identificationsApi from "../../api/identifications";
 import * as observationsApi from "../../api/observations";
 import * as taxaApi from "../../api/taxa";
 import type { ApiPhoto, ApiResponse, ApiTaxon, ApiTaxonDetails } from "../../api/types";
@@ -69,14 +70,14 @@ const openSeenOak = async ( location: { latitude: number | null; longitude: numb
 };
 
 const openUnseenOak = async () => {
-  jest.spyOn( taxaApi, "fetchNearbyTaxa" ).mockResolvedValue( [{
+  jest.spyOn( taxaApi, "fetchSpeciesNearby" ).mockResolvedValue( { status: "loaded", data: [{
     id: oak.id,
     name: oak.name,
     iconic_taxon_id: oak.iconicTaxonId,
     default_photo: { medium_url: "https://example.org/oak.jpg", license_code: "cc-by" },
     taxonPhotos: [],
     taxon_photos: [],
-  }] );
+  }] } );
   renderApp( "Drawer", { screen: "Home" } );
   fireEvent.press( await screen.findByRole( "button", { name: "Quercus alba" } ) );
 };
@@ -94,6 +95,25 @@ describe( "Species", () => {
     expect( Clipboard.setString ).toHaveBeenCalledWith( "Quercus alba" );
     expect( screen.getByText( "COPIED!" ) ).toBeOnTheScreen();
     await waitFor( () => expect( screen.queryByText( "COPIED!" ) ).not.toBeOnTheScreen() );
+  } );
+
+  it( "leaves out what the server fails to answer, and keeps the rest", async () => {
+    const down = new Error( "Network request failed" );
+    jest.spyOn( observationsApi, "fetchObservationsHistogram" ).mockRejectedValue( down );
+    jest.spyOn( observationsApi, "fetchSpeciesCounts" ).mockRejectedValue( down );
+    jest.spyOn( observationsApi, "searchObservations" ).mockRejectedValue( down );
+    let failSimilarSpecies = () => {};
+    jest.spyOn( identificationsApi, "fetchSimilarSpecies" )
+      .mockReturnValue( new Promise( ( _resolve, reject ) => { failSimilarSpecies = () => reject( down ); } ) );
+    await openSeenOak( { latitude: 37.5, longitude: -122.5 } );
+
+    expect( await screen.findByText( "SIMILAR SPECIES" ) ).toBeOnTheScreen();
+    expect( screen.UNSAFE_queryAllByType( ActivityIndicator ) ).toHaveLength( 1 );
+    await act( async () => failSimilarSpecies() );
+    expect( screen.UNSAFE_queryAllByType( ActivityIndicator ) ).toHaveLength( 0 );
+    expect( screen.getByText( "TAXONOMY" ) ).toBeOnTheScreen();
+    expect( screen.queryByText( "SEASONALITY" ) ).not.toBeOnTheScreen();
+    expect( screen.queryByText( "Worldwide" ) ).not.toBeOnTheScreen();
   } );
 
   describe( "the location its map and numbers are for", () => {
@@ -118,13 +138,21 @@ describe( "Species", () => {
       expect( await mapRegion() ).toMatchObject( { latitude: 1, longitude: 2 } );
     } );
 
-    it( "can be on the equator and the prime meridian", async () => {
-      const fetchSpeciesCounts = jest.spyOn( observationsApi, "fetchSpeciesCounts" );
+    it.each( [
+      ["equator", { latitude: 0, longitude: 32.5 }],
+      ["prime meridian", { latitude: 51.5, longitude: 0 }],
+    ] )( "can be on the %s", async ( _line, location ) => {
+      const fetchSpeciesCounts = jest.spyOn( observationsApi, "fetchSpeciesCounts" ).mockResolvedValue( {
+        page: 1, per_page: 1, results: [{ count: 7, taxon: apiOak }], total_results: 1,
+      } );
       deviceIsAt( 1, 2 );
-      await openSeenOak( { latitude: 0, longitude: 0 } );
+      await openSeenOak( location );
 
-      await waitFor( () => expect( fetchSpeciesCounts )
-        .toHaveBeenLastCalledWith( expect.objectContaining( { lat: 0, lng: 0, taxon_id: oak.id } ) ) );
+      await waitFor( async () => expect( await mapRegion() ).toMatchObject( location ) );
+      expect( await screen.findByText( "Nearby" ) ).toBeOnTheScreen();
+      expect( fetchSpeciesCounts ).toHaveBeenLastCalledWith(
+        expect.objectContaining( { lat: location.latitude, lng: location.longitude, taxon_id: oak.id } )
+      );
     } );
 
     it( "is unknown when neither the observation nor the device has one", async () => {

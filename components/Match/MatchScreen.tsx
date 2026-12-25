@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import styles from "../../styles/match/match";
 import assertNever from "../../utility/assertNever";
+import { loadedOr } from "../../utility/asyncResult";
 import { useScrollToTop } from "../../utility/customHooks";
 import { useFetchUserSettings } from "../../utility/customHooks/useFetchUserSettings";
 import { setGradients, setScreenType } from "../../utility/matchHelpers";
@@ -34,13 +35,12 @@ const MatchScreen = ( ) => {
   const { observation } = useObservation();
   const scrollView = useRef<ScrollView>( null );
   const navigation = useNavigation<DrawerStackScreenProps<"Match">["navigation"]>( );
-  const settings = useFetchUserSettings( );
+  const settings = loadedOr( useFetchUserSettings( ), null );
   const scientificNames = !!settings?.scientificNames;
   const taxon = observation?.taxon;
-  const seenDate = taxon && taxon.seenDate;
 
   // move this out of state, so can navigate with .navigate instead of .push
-  const screenType = setScreenType( taxon, seenDate );
+  const screenType = setScreenType( taxon );
 
 
   const [state, dispatch] = useReducer( ( prevState: State, action: Action ): State => {

@@ -15,7 +15,6 @@ import StyledText from "../UIComponents/StyledText";
 interface Props {
   taxon: MatchTaxon | undefined;
   closeModal: ( misidentified: boolean ) => void;
-  seenDate: string | null | undefined;
   scientificNames: boolean;
   commonName: string | null | undefined;
 }
@@ -23,7 +22,6 @@ interface Props {
 const FlagModal = ( {
   taxon,
   closeModal,
-  seenDate,
   scientificNames,
   commonName,
 }: Props ) => {
@@ -32,11 +30,11 @@ const FlagModal = ( {
     return null;
   }
   const { image } = observation;
-  const { scientificName, taxaId } = taxon || {};
+  const { scientificName, taxaId, isSeen } = taxon || {};
   const showScientificName = !commonName || scientificNames;
 
   const handlePress = () => {
-    if ( !seenDate && taxaId !== undefined ) {
+    if ( !isSeen && taxaId !== undefined ) {
       deleteObservation( taxaId );
     }
     closeModal( true );
@@ -56,7 +54,7 @@ const FlagModal = ( {
       <View style={viewStyles.marginSmall} />
       <Button
         handlePress={handlePress}
-        text={seenDate
+        text={isSeen
           ? "results.yes_resighted"
           : "results.yes"}
         large

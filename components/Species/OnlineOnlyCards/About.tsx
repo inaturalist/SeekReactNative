@@ -6,7 +6,9 @@ import i18n from "../../../i18n";
 import { htmlFonts } from "../../../styles/global";
 import { textStyles } from "../../../styles/species/species";
 import { baseTextStyles } from "../../../styles/textStyles";
+import { loadedOr } from "../../../utility/asyncResult";
 import { useCommonName } from "../../../utility/customHooks/useCommonName";
+import type { TaxonId } from "../../../utility/taxonId";
 import type { DrawerStackScreenProps } from "../../Navigation/types";
 import { useUser } from "../../Providers/UserLoginProvider";
 import SpeciesDetailCard from "../../UIComponents/SpeciesDetailCard";
@@ -16,7 +18,7 @@ interface Props {
   readonly loading: boolean;
   readonly about: string | null;
   readonly wikiUrl: string | null;
-  readonly id: number;
+  readonly id: TaxonId;
   readonly scientificName: string;
 }
 
@@ -29,7 +31,7 @@ const About = ( {
 }: Props ) => {
   const navigation = useNavigation<DrawerStackScreenProps<"Species">["navigation"]>( );
   const { login } = useUser( );
-  const commonName = useCommonName( id );
+  const commonName = loadedOr( useCommonName( id ), undefined );
 
   const html = about ? `${about}`.replace( /<b>/g, "" ) : null;
 

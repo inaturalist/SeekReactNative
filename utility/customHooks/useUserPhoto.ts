@@ -2,6 +2,8 @@ import { DocumentDirectoryPath, exists, readFile } from "@dr.pogodin/react-nativ
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 
+import type { AsyncResult, PhotoError } from "../../types/asyncResult";
+import { keepLoaded } from "../asyncResult";
 import { dirPictures } from "../dirStorage";
 
 interface Item {
@@ -66,12 +68,12 @@ const loadV1Photo = async ( item: Item ): Promise<Photo | null> => {
   }
 };
 
-const useUserPhoto = ( item: Item | null ): Photo | null => {
-  const [photo, setPhoto] = useState<Photo | null>( null );
+const useUserPhoto = ( item: Item | null ): AsyncResult<Photo, PhotoError> => {
+  const [photo, setPhoto] = useState<AsyncResult<Photo, PhotoError>>( { status: "loading" } );
 
   // reset while rendering when there is no item
-  if ( item === null && photo !== null ) {
-    setPhoto( null );
+  if ( item === null && photo.status !== "loading" ) {
+    setPhoto( { status: "loading" } );
   }
 
   useEffect( () => {
@@ -81,9 +83,9 @@ const useUserPhoto = ( item: Item | null ): Photo | null => {
     const load = Platform.OS === "ios" ? loadV1Photo : loadSeekV2Photo;
     // a photo that loads after the item changed is still set, as before
     load( item ).then( ( loaded ) => {
-      if ( loaded ) {
-        setPhoto( loaded );
-      }
+      setPhoto( keepLoaded( loaded
+        ? { status: "loaded", data: loaded }
+        : { status: "failed", error: { type: "noPhoto" } } ) );
     } );
   }, [item] );
 

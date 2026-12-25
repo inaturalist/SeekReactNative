@@ -7,6 +7,7 @@ import { View } from "react-native";
 import { markNotificationsAsViewed } from "../../localCollection/notifications";
 import type { NotificationPOJO } from "../../localCollection/types";
 import { viewStyles } from "../../styles/notifications";
+import { loadedOr } from "../../utility/asyncResult";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import BottomSpacer from "../UIComponents/BottomSpacer";
 import EmptyState from "../UIComponents/EmptyState";
@@ -18,7 +19,7 @@ import NotificationCard from "./NotificationCard";
 const NotificationsScreen = ( ) => {
   const navigation = useNavigation<DrawerStackScreenProps<"Notifications">["navigation"]>( );
   const scrollView = useRef<FlashListRef<NotificationPOJO>>( null );
-  const notifications = useFetchNotifications( );
+  const notifications = loadedOr( useFetchNotifications( ), [] );
 
   useScrollToTop( scrollView );
 

@@ -31,8 +31,7 @@ const LocationMap = ( {
   posting = false,
 }: Props ) => {
   const { latitude, longitude } = region;
-  // latitude 0 has always counted as "no location yet"
-  const hasCoords = !!latitude && longitude !== null;
+  const hasCoords = latitude !== null && longitude !== null;
   const onUserLocationPressed = async ( ) => {
     const granted = await checkLocationPermissionGranted();
     if ( !granted ) {

@@ -4,6 +4,7 @@ import { View } from "react-native";
 import i18n from "../../i18n";
 import { textStyles, viewStyles } from "../../styles/species/species";
 import { baseTextStyles } from "../../styles/textStyles";
+import { loadedOr } from "../../utility/asyncResult";
 import {
   useLocationPermission,
   useTruncatedUserCoords,
@@ -11,6 +12,7 @@ import {
 import { useRegion } from "../../utility/customHooks/useRegion";
 import { useSeenTaxa } from "../../utility/customHooks/useSeenTaxa";
 import { formatShortMonthDayYear } from "../../utility/dateHelpers";
+import type { TaxonId } from "../../utility/taxonId";
 import Padding from "../UIComponents/Padding";
 import StyledText from "../UIComponents/StyledText";
 import type { TaxonDetails } from "./hooks/speciesDetailHooks";
@@ -25,7 +27,7 @@ import SpeciesTaxonomy from "./SpeciesTaxonomy";
 
 interface Props {
   readonly loading: boolean;
-  readonly id: number;
+  readonly id: TaxonId;
   readonly details: TaxonDetails["details"];
   readonly scientificName: string;
 }
@@ -44,10 +46,10 @@ const OnlineSpeciesContainer = ( {
     timesSeen,
   } = details;
 
-  const seenTaxa = useSeenTaxa( id );
+  const seenTaxa = loadedOr( useSeenTaxa( id ), null );
   const seenDate = ( seenTaxa && seenTaxa.date ) ? formatShortMonthDayYear( seenTaxa.date ) : null;
   const granted = useLocationPermission( );
-  const coords = useTruncatedUserCoords( granted );
+  const coords = loadedOr( useTruncatedUserCoords( granted ), null );
   const region = useRegion( coords, seenTaxa );
 
   const renderHumanCard = ( ) => {

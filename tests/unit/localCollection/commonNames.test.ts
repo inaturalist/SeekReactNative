@@ -5,6 +5,7 @@ import i18n from "../../../i18n";
 import { getTaxonCommonName, setupCommonNames } from "../../../localCollection/commonNames";
 import realmConfig from "../../../localCollection/models";
 import UserSettingsRealm from "../../../localCollection/models/UserSettingsRealm";
+import { makeTaxonId } from "../../factories";
 
 // the module's common names file, as jest.config maps it
 jest.mock( "../../mocks/commonNames", () => ( {
@@ -38,8 +39,8 @@ describe( "setupCommonNames", () => {
 
     setupCommonNames( "en" );
 
-    await waitFor( async () => expect( await getTaxonCommonName( 1 ) ).toBe( "White Oak" ) );
-    expect( await getTaxonCommonName( 2 ) ).toBeNull();
+    await waitFor( async () => expect( await getTaxonCommonName( makeTaxonId( 1 ) ) ).toBe( "White Oak" ) );
+    expect( await getTaxonCommonName( makeTaxonId( 2 ) ) ).toBeNull();
     expect( realm.objects( UserSettingsRealm )[0].appVersion ).not.toBe( "old" );
     i18n.locale = previousLocale;
   } );

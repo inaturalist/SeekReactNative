@@ -1,20 +1,19 @@
 import rs from "jsrsasign";
 
+import type { SettledResult } from "../types/asyncResult";
 import { serverBackOnlineTime } from "../utility/dateHelpers";
 import EnvConfig from "../utility/envConfig";
 import createUserAgent from "../utility/userAgent";
 
 // Server downtime, timeout or login error, shared by the upload helpers, the upload card and the web view
 export interface TokenError {
-  error: {
-    type: "downtime" | "timeout" | "login";
-    errorText?: string;
-    numOfHours?: number;
-  };
+  type: "downtime" | "timeout" | "login";
+  errorText?: string;
+  numOfHours?: number;
 }
 
-// loginToken is null when logged out; the server then answers without an api_token
-const fetchJSONWebToken = async ( loginToken: string | null ): Promise<string | TokenError> => {
+// loginToken is null when logged out; the server then answers without an api_token, and data is undefined
+const fetchJSONWebToken = async ( loginToken: string | null ): Promise<SettledResult<string | undefined, TokenError>> => {
   const headers = {
     "Content-Type": "application/json",
     "User-Agent": createUserAgent(),
@@ -26,7 +25,7 @@ const fetchJSONWebToken = async ( loginToken: string | null ): Promise<string | 
   try {
     const r = await fetch( `${site}/users/api_token`, { headers } );
     const parsedResponse = await r.json();
-    return parsedResponse.api_token;
+    return { status: "loaded", data: parsedResponse.api_token };
   } catch ( e ) {
     const err = e as {
       message?: string;
@@ -35,6 +34,7 @@ const fetchJSONWebToken = async ( loginToken: string | null ): Promise<string | 
     if ( err.response && err.response.status && err.response.status === 503 ) {
       // not 100% sure if this is working
       return {
+        status: "failed",
         error: {
           type: "downtime",
           errorText: err.message,
@@ -44,12 +44,14 @@ const fetchJSONWebToken = async ( loginToken: string | null ): Promise<string | 
     }
     if ( err.message === "timeout" ) {
       return {
+        status: "failed",
         error: {
           type: "timeout",
         },
       };
     }
     return {
+      status: "failed",
       error: {
         type: "login",
         errorText: err.message,

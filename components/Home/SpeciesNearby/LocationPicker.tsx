@@ -12,7 +12,10 @@ import i18n from "../../../i18n";
 import { colors } from "../../../styles/global";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/home/locationPicker";
 import { baseTextStyles } from "../../../styles/textStyles";
-import { createAlertUserLocationOnMaps, fetchCoordsByLocationName, fetchLocationName, fetchTruncatedUserLocation, truncateCoordinates } from "../../../utility/locationHelpers";
+import { loadedOr } from "../../../utility/asyncResult";
+import type { Coordinates } from "../../../utility/coordinates";
+import { parsePlace, truncateCoordinates } from "../../../utility/coordinates";
+import { createAlertUserLocationOnMaps, fetchCoordsByLocationName, fetchLocationName, fetchTruncatedUserLocation } from "../../../utility/locationHelpers";
 import { useSpeciesNearby } from "../../Providers/SpeciesNearbyProvider";
 import BackArrow from "../../UIComponents/Buttons/BackArrowModal";
 import GreenButton from "../../UIComponents/Buttons/GreenButton";
@@ -22,8 +25,16 @@ import LocationMap from "./LocationMap";
 const latitudeDelta = 0.2;
 const longitudeDelta = 0.2;
 
+// the map gives plain numbers
+interface PickerRegion {
+  latitude: number | null;
+  longitude: number | null;
+  latitudeDelta: number;
+  longitudeDelta: number;
+}
+
 interface Props {
-  updateLatLng: ( lat: number, lng: number ) => void;
+  updateLatLng: ( coordinates: Coordinates ) => void;
   closeLocationPicker: ( ) => void;
 }
 
@@ -34,24 +45,22 @@ const LocationPicker = ( {
   const { speciesNearby } = useSpeciesNearby( );
   const { latitude, longitude, location } = speciesNearby;
 
-  const [region, setRegion] = useState( {
+  const [region, setRegion] = useState<PickerRegion>( {
     latitudeDelta,
     longitudeDelta,
     latitude,
     longitude,
   } );
-  const [inputLocation, setInputLocation] = useState( location );
+  const [inputLocation, setInputLocation] = useState( loadedOr( location, null ) );
 
   const setCoordsByLocationName = async ( newLocation: string ) => {
-    const { placeName, position } = await fetchCoordsByLocationName( newLocation );
-    const { lng, lat } = position;
+    const place = await fetchCoordsByLocationName( newLocation );
+    if ( !place ) { return; }
 
-    if ( !placeName || !lng ) { return; }
-
-    setInputLocation( placeName );
+    setInputLocation( place.placeName );
     setRegion( {
-      latitude: lat,
-      longitude: lng,
+      latitude: place.latitude,
+      longitude: place.longitude,
       latitudeDelta,
       longitudeDelta,
     } );
@@ -100,12 +109,8 @@ const LocationPicker = ( {
   };
 
   const searchNearLocation = ( ) => {
-    const lat = region.latitude ? truncateCoordinates( region.latitude ) : null;
-    const lng = region.longitude ? truncateCoordinates( region.longitude ) : null;
-
-    if ( lat && lng ) {
-      updateLatLng( lat, lng );
-    }
+    const picked = parsePlace( region.latitude, region.longitude, "the map" );
+    if ( picked ) { updateLatLng( truncateCoordinates( picked ) ); }
     closeLocationPicker( );
   };
 

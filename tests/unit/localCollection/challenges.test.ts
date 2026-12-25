@@ -146,7 +146,7 @@ describe( "watchChallenges", () => {
   it( "sends the challenges newest first, then again after each change, until unsubscribed", async () => {
     const onChange = jest.fn();
     let next = nextCall( onChange );
-    const unsubscribe = watchChallenges( onChange );
+    const unsubscribe = watchChallenges( onChange, jest.fn() );
 
     expect( ( await next ).map( ( c ) => c.index ) ).toEqual( [2, 1, 0] );
 
@@ -158,6 +158,15 @@ describe( "watchChallenges", () => {
     addChallenge( 4, new Date( "2024-05-01" ) );
     await startChallenge( 4 );
     expect( onChange ).toHaveBeenCalledTimes( 2 );
+  } );
+
+  it( "says so when it can't open the local collection", async () => {
+    jest.spyOn( Realm, "open" ).mockImplementationOnce( () => Promise.reject( new Error( "Realm is corrupted" ) ) as never );
+    const onChange = jest.fn();
+
+    await new Promise<void>( ( resolve ) => { watchChallenges( onChange, resolve ); } );
+
+    expect( onChange ).not.toHaveBeenCalled();
   } );
 } );
 

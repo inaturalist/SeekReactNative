@@ -6,3 +6,4 @@ export type { ObservationPOJO } from "./models/ObservationRealm";
 export type { TaxonPOJO } from "./models/TaxonRealm";
 export type { UploadObservationPOJO } from "./models/UploadObservationRealm";
 export type { UploadPhotoPOJO } from "./models/UploadPhotoRealm";
+export type { DatedObservation } from "./observations";

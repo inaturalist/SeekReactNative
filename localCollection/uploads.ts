@@ -2,6 +2,7 @@ import Realm from "realm";
 import * as createUUID from "uuid";
 
 import type { EditedObservation } from "../types/domain";
+import { invariant } from "../utility/invariant";
 import realmConfig from "./models";
 import type { UploadObservationPOJO } from "./models/UploadObservationRealm";
 import UploadObservationRealm, { uploadObservationToPOJO } from "./models/UploadObservationRealm";
@@ -10,6 +11,8 @@ import UploadPhotoRealm, { uploadPhotoToPOJO } from "./models/UploadPhotoRealm";
 
 // id is the iNaturalist observation id
 const saveUploadSucceeded = async ( id: number | null ): Promise<void> => {
+  // null would find the photo of another upload
+  if ( !invariant( id !== null, "an uploaded photo has an iNaturalist observation" ) ) { return; }
   const realm = await Realm.open( realmConfig );
   const photo = realm.objects( UploadPhotoRealm ).filtered( "id == $0", id )[0];
 
@@ -24,6 +27,8 @@ const saveUploadSucceeded = async ( id: number | null ): Promise<void> => {
 
 // id is the iNaturalist observation id
 const saveUploadFailed = async ( id: number | null ): Promise<void> => {
+  // null would find the photo of another upload
+  if ( !invariant( id !== null, "an uploaded photo has an iNaturalist observation" ) ) { return; }
   const realm = await Realm.open( realmConfig );
   const photo = realm.objects( UploadPhotoRealm ).filtered( "id == $0", id )[0];
 
@@ -49,6 +54,10 @@ const saveObservationId = async ( uuid: string, id: number ): Promise<UploadPhot
 // queues an observation and its photo for upload
 const saveUpload = async ( observation: EditedObservation, uri: string ): Promise<UploadObservationPOJO> => {
   const realm = await Realm.open( realmConfig );
+  invariant(
+    observation.observed_on_string !== null && observation.latitude !== null,
+    "an observation to upload has a date and a location"
+  );
   const obsUUID = createUUID.v4();
   const photoUUID = createUUID.v4();
 

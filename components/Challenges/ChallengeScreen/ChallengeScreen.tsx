@@ -3,6 +3,7 @@ import React, { useCallback } from "react";
 import { View } from "react-native";
 
 import styles from "../../../styles/challenges/challenges";
+import { loadedOr } from "../../../utility/asyncResult";
 import NoChallenges from "../../Home/Challenges/NoChallenges";
 import GreenText from "../../UIComponents/GreenText";
 import ViewWithHeader from "../../UIComponents/Screens/ViewWithHeader";
@@ -12,7 +13,7 @@ import ChallengeProgressCard from "./ChallengeProgressCard";
 import EmptyChallengesCard from "./EmptyChallengesCard";
 
 const ChallengeScreen = ( ) => {
-  const list = useFetchChallenges( );
+  const list = loadedOr( useFetchChallenges( ), [] );
 
   // every item stringifies to "[object Object]", so the index alone keeps keys unique
   const extractKey = ( item: ChallengeListItem, index: number ) => `${String( item )}${index}`;

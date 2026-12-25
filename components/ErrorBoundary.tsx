@@ -13,6 +13,9 @@ import StyledText from "./UIComponents/StyledText";
 
 const logger = log.extend( "ErrorBoundary" );
 
+// The logger prints only the message of an Error object, so give it the stack, which starts with the message
+const stackOf = ( error: unknown ) => ( error instanceof Error && error.stack ) || String( error );
+
 // https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary
 interface State {
   error: Error | null;
@@ -32,18 +35,16 @@ class ErrorBoundary extends React.Component<React.PropsWithChildren, State> {
 
   componentDidCatch( error: Error, info: React.ErrorInfo ) {
     this.setState( { info } );
-    if ( info?.componentStack ) {
-      // componentStack is a little more informative than what's generally in
-      // stack, so put that in there before logging
-      error.stack = info.componentStack;
-    }
-    logger.error( error );
+    logger.error( stackOf( error ) );
+    if ( error.cause ) { logger.error( `Caused by: ${stackOf( error.cause )}` ); }
+    logger.error( `Component stack: ${info?.componentStack}` );
     logToApi( {
       level: LogLevels.ERROR,
       context: "ErrorBoundary",
       message: error.message,
       errorType: error.constructor?.name,
-      backtrace: error.stack,
+      // componentStack is a little more informative than what's generally in stack
+      backtrace: info?.componentStack || error.stack,
     } );
   }
 

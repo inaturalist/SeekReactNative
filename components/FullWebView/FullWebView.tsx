@@ -14,6 +14,7 @@ import icons from "../../assets/icons";
 import i18n from "../../i18n";
 import { textStyles, viewStyles } from "../../styles/fullWebView/fullWebView";
 import { baseTextStyles } from "../../styles/textStyles";
+import type { AsyncResult } from "../../types/asyncResult";
 import { fetchAccessToken, removeAccessToken } from "../../utility/deviceSettings";
 import createUserAgent from "../../utility/userAgent";
 import type { RootStackScreenProps } from "../Navigation/types";
@@ -32,7 +33,7 @@ const FullWebView = ( { navigation, headerText, uri, loggedIn }: Props ) => {
   const navBack = () => navigation.goBack();
   const { updateLogin } = useUser( );
 
-  const [token, setToken] = React.useState<string | TokenError | undefined>();
+  const [token, setToken] = React.useState<AsyncResult<string | undefined, TokenError>>( { status: "loading" } );
 
   React.useEffect( ( ) => {
     let current = true;
@@ -57,11 +58,11 @@ const FullWebView = ( { navigation, headerText, uri, loggedIn }: Props ) => {
     };
   } = { uri };
 
-  if ( loggedIn && typeof token === "string" ) {
+  if ( loggedIn && token.status === "loaded" && token.data ) {
     source = {
       ...source,
       headers: {
-        Authorization: token,
+        Authorization: token.data,
       },
     };
   }
@@ -72,7 +73,7 @@ const FullWebView = ( { navigation, headerText, uri, loggedIn }: Props ) => {
       // if server does no longer send back a token
       const login = await fetchAccessToken();
       const jwt = await fetchJSONWebToken( login );
-      if ( jwt && typeof jwt !== "string" ) {
+      if ( jwt.status === "failed" ) {
         const loggedOut = await removeAccessToken( );
         if ( loggedOut !== false ) {
           updateLogin( );
@@ -85,13 +86,12 @@ const FullWebView = ( { navigation, headerText, uri, loggedIn }: Props ) => {
 
   const renderWebview = ( ) => {
     if ( loggedIn ) {
-      // undefined before fetching the token
-      if ( !token ) {
-        return null;
-      }
-      // token is an object if there was an error
-      if ( token && typeof token === "object" ) {
+      if ( token.status === "failed" ) {
         return <ErrorScreen error={token.error.type} number={token.error.numOfHours} />;
+      }
+      // the server gives no token to a user it doesn't know
+      if ( token.status === "loading" || !token.data ) {
+        return null;
       }
     }
     return (

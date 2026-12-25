@@ -6,6 +6,7 @@ import type { CameraDevice, CameraPhotoOutput, CameraRef } from "react-native-vi
 import { scheduleOnRN } from "react-native-worklets";
 
 import { LogLevels, logToApi } from "../../../api/log";
+import { loadedOr } from "../../../utility/asyncResult";
 import type { LogMessage } from "../../../utility/cameraHelpers";
 import {
   useIsForeground,
@@ -25,11 +26,6 @@ import useFocusTap from "./hooks/useFocusTap";
 export interface ErrorMessage {
   nativeEvent: {
     error?: string;
-  };
-}
-export interface ReasonMessage {
-  nativeEvent: {
-    reason?: string;
   };
 }
 
@@ -68,7 +64,7 @@ const FrameProcessorCamera = ( props: Props ) => {
   const isFocused = useIsFocused( );
   const isForeground = useIsForeground( );
 
-  const coords = useTruncatedUserCoords( hasPermission );
+  const coords = loadedOr( useTruncatedUserCoords( hasPermission ), null );
   
   const cameraRef = useRef<CameraRef>( null );
   const framesProcessingTime = useRef<number[]>( [] );
@@ -128,7 +124,7 @@ const FrameProcessorCamera = ( props: Props ) => {
     onTaxaDetected( result );
   };
 
-  const hasUserLocation = coords?.latitude != null && coords?.longitude != null;
+  const hasUserLocation = coords !== null;
   const useGeomodel = useLocation && hasUserLocation;
   // The vision-plugin has a function to look up the location of the user in a h3 gridded world
   // unfortunately, I was not able to run this new function in the worklets directly,

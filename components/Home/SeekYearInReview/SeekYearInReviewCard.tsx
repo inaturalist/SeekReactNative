@@ -8,6 +8,7 @@ import {
   viewStyles,
 } from "../../../styles/home/seekYearInReview";
 import { baseTextStyles } from "../../../styles/textStyles";
+import { loadedOr } from "../../../utility/asyncResult";
 import type { DrawerStackScreenProps } from "../../Navigation/types";
 import { useAppOrientation } from "../../Providers/AppOrientationProvider";
 import { useUser } from "../../Providers/UserLoginProvider";
@@ -29,7 +30,7 @@ const SeekYearInReviewCard = ( ) => {
 
   const { isLandscape } = useAppOrientation();
   const { userProfile } = useUser( );
-  const countObservationsThisYear = useCountObservationsForYear( year );
+  const countObservationsThisYear = loadedOr( useCountObservationsForYear( year ), null );
 
   const navToSeekYearInReview = () => navigate( "SeekYearInReview" );
 

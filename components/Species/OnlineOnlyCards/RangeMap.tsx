@@ -8,6 +8,7 @@ import icons from "../../../assets/icons";
 import i18n from "../../../i18n";
 import { textStyles, viewStyles } from "../../../styles/species/rangeMap";
 import { baseTextStyles } from "../../../styles/textStyles";
+import type { Coordinates } from "../../../utility/coordinates";
 import EnvConfig from "../../../utility/envConfig";
 import { fetchTruncatedUserLocation } from "../../../utility/locationHelpers";
 import Legend from "../../Modals/LegendModal";
@@ -27,12 +28,7 @@ const RangeMap = () => {
   const { region, id, seenDate } = params;
 
   const [showModal, setModal] = useState( false );
-  const [user, setUser] = useState<{
-    latitude?: number;
-    longitude?: number;
-    latitudeDelta?: number;
-    longitudeDelta?: number;
-  }>( {} );
+  const [user, setUser] = useState<Coordinates | null>( null );
   const [mapRegion, setMapRegion] = useState<{
     latitude: number;
     longitude: number;
@@ -45,19 +41,10 @@ const RangeMap = () => {
 
   const getUserLocation = () => {
     fetchTruncatedUserLocation().then( ( coords ) => {
-      if ( coords ) {
-        const { latitude, longitude } = coords;
-
-        setUser( {
-          latitude,
-          longitude,
-          latitudeDelta,
-          longitudeDelta,
-        } );
-      }
+      setUser( coords );
     } ).catch( ( error ) => {
       if ( error ) {
-        setUser( {} );
+        setUser( null );
       }
     } );
   };
@@ -65,13 +52,12 @@ const RangeMap = () => {
   const updateMap = () => {
     // only show userLocation button if permissions are on
     // a user can have location off and still see range map for previous observation locations
-    if ( !user.latitude || !user.longitude ) {
+    if ( !user ) {
       return;
     }
 
     setMapRegion( {
-      latitude: user.latitude,
-      longitude: user.longitude,
+      ...user,
       latitudeDelta,
       longitudeDelta,
     } );
@@ -122,10 +108,8 @@ const RangeMap = () => {
             <Image source={icons.cameraOnMap} />
           </Marker>
         )}
-        {user.latitude && user.longitude && (
-          <Marker
-            coordinate={{ latitude: user.latitude, longitude: user.longitude }}
-          >
+        {user && (
+          <Marker coordinate={user}>
             <Image source={icons.locationPin} />
           </Marker>
         )}
@@ -139,7 +123,7 @@ const RangeMap = () => {
           {i18n.t( "species_detail.legend" ).toLocaleUpperCase()}
         </StyledText>
       </TouchableOpacity>
-      {user.latitude && (
+      {user && (
         <TouchableOpacity
           accessibilityLabel={i18n.t( "accessibility.user_location" )}
           accessible

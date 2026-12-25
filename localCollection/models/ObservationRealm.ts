@@ -1,6 +1,9 @@
 import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
+import { loadedOr } from "../../utility/asyncResult";
+import { parseRecordedCoordinates } from "../../utility/coordinates";
+import { parseObservationDate } from "../../utility/observationDate";
 import type TaxonRealm from "./TaxonRealm";
 import { taxonToPOJO } from "./TaxonRealm";
 
@@ -26,10 +29,9 @@ class ObservationRealm extends Realm.Object<ObservationRealm> {
 
 const observationToPOJO = ( observation: ObservationRealm ) => ( {
   uuidString: observation.uuidString,
-  date: observation.date,
+  date: loadedOr( parseObservationDate( observation.date, "the local collection" ), null ),
   taxon: observation.taxon && taxonToPOJO( observation.taxon ),
-  latitude: observation.latitude,
-  longitude: observation.longitude,
+  ...parseRecordedCoordinates( observation.latitude, observation.longitude, "the local collection" ),
 } );
 
 type ObservationPOJO = ReturnType<typeof observationToPOJO>;

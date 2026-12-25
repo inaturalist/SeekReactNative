@@ -11,6 +11,7 @@ import i18n from "../../i18n";
 import { colors } from "../../styles/global";
 import { textStyles, viewStyles } from "../../styles/modals/deleteModal";
 import { baseTextStyles } from "../../styles/textStyles";
+import type { TaxonId } from "../../utility/taxonId";
 import Button from "../UIComponents/Buttons/Button";
 import WhiteModal from "../UIComponents/Modals/WhiteModal";
 import SpeciesCard from "../UIComponents/SpeciesCard";
@@ -18,13 +19,13 @@ import StyledText from "../UIComponents/StyledText";
 
 interface Props {
   closeModal: ( ) => void;
-  deleteObservation: ( id: number ) => void;
+  deleteObservation: ( id: TaxonId ) => void;
   itemToDelete: {
     iconicTaxonId: number;
     preferredCommonName: string | null;
     name: string;
     photo: { uri: string } | null;
-    id: number;
+    id: TaxonId;
   };
 }
 

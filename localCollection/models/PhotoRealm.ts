@@ -1,6 +1,9 @@
 import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
+import { loadedOr } from "../../utility/asyncResult";
+import { parseObservationDate } from "../../utility/observationDate";
+
 class PhotoRealm extends Realm.Object<PhotoRealm> {
   declare mediumUrl: string | null;
   declare backupUri: string | null;
@@ -19,7 +22,7 @@ class PhotoRealm extends Realm.Object<PhotoRealm> {
 const photoToPOJO = ( photo: PhotoRealm ) => ( {
   mediumUrl: photo.mediumUrl,
   backupUri: photo.backupUri,
-  lastUpdated: photo.lastUpdated,
+  lastUpdated: loadedOr( parseObservationDate( photo.lastUpdated, "the local collection" ), null ),
 } );
 
 export default PhotoRealm;

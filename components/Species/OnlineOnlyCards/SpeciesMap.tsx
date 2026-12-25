@@ -31,14 +31,14 @@ const SpeciesMap = ( {
 
   const navToRangeMap = React.useCallback( ( ) => {
     // the map is hidden without a region, so this is only reachable with one
-    if ( region.latitude === undefined ) {
+    if ( region.latitude === null ) {
       return;
     }
     navigation.navigate( "RangeMap", { region, id, seenDate } );
   }, [id, navigation, region, seenDate] );
 
   const displayMap = ( ) => {
-    if ( region.latitude === undefined || !id ) {
+    if ( region.latitude === null || !id ) {
       return null;
     }
 
@@ -75,7 +75,7 @@ const SpeciesMap = ( {
   };
 
   return (
-    <SpeciesDetailCard text="species_detail.range_map" hide={!region.latitude || !region.longitude}>
+    <SpeciesDetailCard text="species_detail.range_map" hide={region.latitude === null}>
       {displayMap( )}
       <GreenButton
         handlePress={navToRangeMap}

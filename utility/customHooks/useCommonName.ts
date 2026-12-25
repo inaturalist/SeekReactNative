@@ -1,27 +1,17 @@
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 
 import { getTaxonCommonName } from "../../localCollection/commonNames";
+import type { AsyncResult, LocalCollectionError } from "../../types/asyncResult";
+import { settleLocal } from "../asyncResult";
+import type { TaxonId } from "../taxonId";
+import { useAsyncResult } from "./useAsyncResult";
 
-const useCommonName = ( id?: number ): string | undefined => {
-  const [commonName, setCommonName] = useState<string>( );
-
-  useEffect( () => {
-    let isCurrent = true;
-
-    if ( !id ) { return; }
-
-    getTaxonCommonName( id ).then( ( name ) => {
-      if ( isCurrent ) {
-        setCommonName( name ?? undefined );
-      }
-    } );
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [id] );
-
-  return commonName;
-};
+// data is undefined for a taxon without a common name
+const useCommonName = ( id?: TaxonId ): AsyncResult<string | undefined, LocalCollectionError> => useAsyncResult(
+  useCallback( ( ) => ( id
+    ? settleLocal( getTaxonCommonName( id ).then( ( name ) => name ?? undefined ), "common name" )
+    : null
+  ), [id] )
+);
 
 export { useCommonName };

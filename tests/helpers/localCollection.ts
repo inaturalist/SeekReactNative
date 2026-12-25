@@ -47,4 +47,9 @@ const openEmptyLocalCollection = async () => {
   return realm;
 };
 
-export { openEmptyLocalCollection, seedLocalCollection };
+// The next write fails, as it does when the phone's storage is full
+const failNextWrite = ( ) => {
+  jest.spyOn( Realm.prototype, "write" ).mockImplementationOnce( ( ) => { throw new Error( "No space left on device" ); } );
+};
+
+export { failNextWrite, openEmptyLocalCollection, seedLocalCollection };

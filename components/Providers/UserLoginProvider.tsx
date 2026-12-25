@@ -3,6 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 
 import { setupChallenges } from "../../localCollection/challenges";
 import { deleteLogin, saveLogin } from "../../localCollection/login";
+import { loadedOr } from "../../utility/asyncResult";
 import { showAdminAlert } from "../../utility/challengeHelpers";
 import { fetchAccessToken } from "../../utility/deviceSettings";
 import { fetchUserProfile } from "../../utility/loginHelpers";
@@ -33,8 +34,8 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
       await deleteLogin( ).catch( ( e ) => console.log( e, "can't delete saved login" ) );
       setLogin( null );
     } else {
-      // profile is null when no internet
-      const profile = await fetchUserProfile( token );
+      // no profile without internet
+      const profile = loadedOr( await fetchUserProfile( token ), null );
       const savedLogin = await saveLogin( profile, token ).catch( ( e ) => {
         console.log( e, "can't fetch saved login" );
         return null;

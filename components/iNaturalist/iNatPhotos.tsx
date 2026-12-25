@@ -5,6 +5,7 @@ import { Image, View } from "react-native";
 import i18n from "../../i18n";
 import { imageStyles, textStyles, viewStyles } from "../../styles/iNaturalist/iNatStats";
 import { baseTextStyles } from "../../styles/textStyles";
+import { loadedOr } from "../../utility/asyncResult";
 import HorizontalScroll from "../UIComponents/HorizontalScroll";
 import StyledText from "../UIComponents/StyledText";
 import { useFetchPhotos } from "./hooks/inatHooks";
@@ -13,7 +14,7 @@ const INatStatsPhotos = ( ) => {
   const netInfo = useNetInfo();
   const { isConnected } = netInfo;
 
-  const photos = useFetchPhotos( );
+  const photos = loadedOr( useFetchPhotos( ), [] );
 
   const renderPhotos = ( ) => photos.map( ( photo, index ) => (
     <View key={index} style={viewStyles.center}>

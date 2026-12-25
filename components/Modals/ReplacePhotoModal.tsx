@@ -7,6 +7,7 @@ import { colors } from "../../styles/global";
 import { textStyles, viewStyles } from "../../styles/modals/flagModal";
 import { baseTextStyles } from "../../styles/textStyles";
 import type { MatchTaxon } from "../../types/domain";
+import { loadedOr } from "../../utility/asyncResult";
 import { useSeenTaxa } from "../../utility/customHooks/useSeenTaxa";
 import { useUserPhoto } from "../../utility/customHooks/useUserPhoto";
 import { formatShortMonthDayYear } from "../../utility/dateHelpers";
@@ -31,8 +32,8 @@ const ReplacePhotoModal = ( {
   commonName,
 }: Props ) => {
   const { observation } = useObservation();
-  const seenTaxa = useSeenTaxa( taxon?.taxaId );
-  const currentUserPhoto = useUserPhoto( seenTaxa );
+  const seenTaxa = loadedOr( useSeenTaxa( taxon?.taxaId ), null );
+  const currentUserPhoto = loadedOr( useUserPhoto( seenTaxa ), null );
 
   if ( !observation || !seenTaxa || !taxon ) {
     return null;

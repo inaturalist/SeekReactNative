@@ -1,4 +1,5 @@
 import { Platform } from "react-native";
+import Geolocation from "react-native-geolocation-service";
 import type { MapMarkerProps } from "react-native-maps";
 import { Marker } from "react-native-maps";
 import type { CircleProps } from "react-native-svg";
@@ -10,9 +11,10 @@ import * as observationsApi from "../../api/observations";
 import * as taxaApi from "../../api/taxa";
 import badges from "../../assets/badges";
 import type { ObservationPOJO } from "../../localCollection/types";
+import type { Unparsed } from "../factories";
 import { makeBadge, makeChallenge, makeObservation, makeTaxon } from "../factories";
 import { seedLocalCollection } from "../helpers/localCollection";
-import { fireEvent, imageSources, renderApp, screen, topToBottom, waitFor, within } from "../helpers/renderApp";
+import { act, fireEvent, imageSources, renderApp, screen, topToBottom, waitFor, within } from "../helpers/renderApp";
 import { setToday } from "../helpers/setToday";
 import { signIn } from "../helpers/signIn";
 
@@ -21,7 +23,7 @@ const birds = 3;
 const mammals = 40151;
 
 // without a photo, which would load after most tests are done
-const observed = ( iconicTaxonId: number, date: string, overrides: Partial<ObservationPOJO> = {} ) => makeObservation( {
+const observed = ( iconicTaxonId: number, date: string, overrides: Partial<Unparsed<ObservationPOJO>> = {} ) => makeObservation( {
   date: new Date( date ),
   taxon: makeTaxon( { iconicTaxonId, defaultPhoto: null } ),
   ...overrides,
@@ -132,6 +134,8 @@ describe( "Year in Review", () => {
     const top = Math.min( ...heights );
     const observationsAt = heights.map( ( y ) => Math.round( 3 * ( none - y ) / ( none - top ) ) );
     expect( observationsAt ).toEqual( [0, 1, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0] );
+    // the observations' photos are still being looked up
+    await act( async () => { await Promise.resolve(); } );
   } );
 
   it( "maps the observations that have a location, and opens the full map", async () => {
@@ -158,6 +162,25 @@ describe( "Year in Review", () => {
     await waitFor( () => expect(
       within( fullMap ).UNSAFE_queryAllByType( Marker ).map( ( { props } ) => ( props as MapMarkerProps ).coordinate )
     ).toEqual( expected ) );
+  } );
+
+  it( "maps observations and a user on the equator", async () => {
+    jest.spyOn( Geolocation, "getCurrentPosition" )
+      .mockImplementation( ( onSuccess ) => onSuccess( { coords: { latitude: 0, longitude: 32.5, accuracy: 10 } } as never ) );
+    await seedLocalCollection( { observations: [
+      observed( plants, "2022-02-10", { latitude: 0, longitude: 32.25 } ),
+      // how versions before May 2020 stored an observation without a location
+      observed( birds, "2022-05-10", { latitude: 0, longitude: 0 } ),
+    ] } );
+    await renderReview();
+
+    await waitFor( () => expect(
+      screen.UNSAFE_queryAllByType( Marker ).map( ( { props } ) => ( props as MapMarkerProps ).coordinate )
+    ).toEqual( [{ latitude: 0, longitude: 32.25 }, { latitude: 0, longitude: 32.5 }] ) );
+
+    fireEvent.press( screen.getByText( "VIEW OBSERVATIONS MAP" ) );
+    fireEvent.press( await screen.findByTestId( "user-location-button" ) );
+    expect( screen.getByTestId( "observations-map" ) ).toHaveProp( "region", expect.objectContaining( { latitude: 0, longitude: 32.5 } ) );
   } );
 
   it( "leaves out the map, top species and challenges when there is nothing to show in them", async () => {

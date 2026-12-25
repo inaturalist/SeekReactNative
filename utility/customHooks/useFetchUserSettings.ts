@@ -1,28 +1,12 @@
-import { useEffect, useState } from "react";
-
 import type { UserSettings } from "../../localCollection/userSettings";
 import { userSettings } from "../../localCollection/userSettings";
+import type { AsyncResult, LocalCollectionError } from "../../types/asyncResult";
+import { settleLocal } from "../asyncResult";
+import { useAsyncResult } from "./useAsyncResult";
 
-const useFetchUserSettings = ( ) => {
-  const [settings, setSettings] = useState<Partial<UserSettings>>( { } );
+const loadUserSettings = ( ) => settleLocal( userSettings( ), "user settings" );
 
-  useEffect( ( ) => {
-    let isCurrent = true;
-
-    const fetchUserSettings = async ( ) => {
-      const saved = await userSettings( );
-      if ( isCurrent && saved ) {
-        setSettings( saved );
-      }
-    };
-
-    fetchUserSettings( );
-    return ( ) => {
-      isCurrent = false;
-    };
-  }, [] );
-
-  return settings;
-};
+// data is null before the settings are first saved
+const useFetchUserSettings = ( ): AsyncResult<UserSettings | null, LocalCollectionError> => useAsyncResult( loadUserSettings );
 
 export { useFetchUserSettings };

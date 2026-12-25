@@ -10,9 +10,11 @@ import i18n from "../../i18n";
 import { colors } from "../../styles/global";
 import { imageStyles, textStyles, viewStyles } from "../../styles/species/speciesPhotos";
 import { baseTextStyles } from "../../styles/textStyles";
+import { loadedOr } from "../../utility/asyncResult";
 import { useSeenTaxa } from "../../utility/customHooks/useSeenTaxa";
 import { useUserPhoto } from "../../utility/customHooks/useUserPhoto";
 import { localizeAttributions } from "../../utility/photoHelpers";
+import type { TaxonId } from "../../utility/taxonId";
 import HorizontalScroll from "../UIComponents/HorizontalScroll";
 import LoadingWheel from "../UIComponents/LoadingWheel";
 import StyledText from "../UIComponents/StyledText";
@@ -25,12 +27,12 @@ interface Photo {
 interface Props {
   readonly loading: boolean;
   readonly photos: Photo[];
-  readonly id: number;
+  readonly id: TaxonId;
 }
 
 const SpeciesPhotos = ( { loading, photos, id }: Props ) => {
-  const seenTaxa = useSeenTaxa( id );
-  const userPhoto = useUserPhoto( seenTaxa );
+  const seenTaxa = loadedOr( useSeenTaxa( id ), null );
+  const userPhoto = loadedOr( useUserPhoto( seenTaxa ), null );
   const [photoList, setPhotoList] = useState<React.JSX.Element[]>( [] );
   // starts empty so the first render builds the list
   const [prevInputs, setPrevInputs] = useState<{ photos: Photo[] | null; userPhoto: typeof userPhoto | null }>( {

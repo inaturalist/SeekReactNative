@@ -5,6 +5,8 @@ import type { CameraPhotoOutput, CameraProps, PhotoFile } from "react-native-vis
 import * as visionCamera from "react-native-vision-camera";
 import { getPredictionsForImage } from "vision-camera-plugin-inatvision";
 
+import { makeObservation, makeTaxon } from "../factories";
+import { seedLocalCollection } from "../helpers/localCollection";
 import { act, fireEvent, renderApp, screen, waitFor } from "../helpers/renderApp";
 
 const TAKE_PHOTO = "takePhotoButton";
@@ -93,9 +95,35 @@ describe( "The AR camera", ( ) => {
     await waitFor( ( ) => expect( cameraProps( ).isActive ).toBe( true ) );
   } );
 
+  it( "knows a species it has seen, also when it doesn't know the date", async ( ) => {
+    await seedLocalCollection( { observations: [makeObservation( { taxon: makeTaxon( { id: 54779 } ), date: null } )] } );
+    jest.spyOn( ImagePicker, "launchImageLibrary" ).mockResolvedValue( { assets: [{ uri: "file:///gallery/oak.jpg" }] } );
+    jest.mocked( read ).mockResolvedValueOnce( {} );
+    jest.mocked( getPredictionsForImage ).mockResolvedValueOnce( {
+      predictions: [{ name: "Quercus alba", taxon_id: 54779, rank_level: 10, combined_score: 90, ancestor_ids: [47126, 54779] }],
+    } as never );
+    await openCamera( );
+    fireEvent.press( screen.getByLabelText( "Open photo gallery" ) );
+
+    expect( await screen.findByText( "YOU RESIGHTED A SPECIES!" ) ).toBeVisible( );
+    expect( screen.queryByText( /You first observed it on/ ) ).toBeNull( );
+  } );
+
+  it( "matches a gallery photo whose EXIF can't be read", async ( ) => {
+    jest.spyOn( ImagePicker, "launchImageLibrary" ).mockResolvedValue( { assets: [{ uri: "file:///gallery/oak.jpg" }] } );
+    jest.mocked( read ).mockRejectedValueOnce( new Error( "Not a photo" ) );
+    jest.mocked( getPredictionsForImage ).mockResolvedValueOnce( {
+      predictions: [{ name: "Quercus alba", taxon_id: 54779, rank_level: 10, combined_score: 90, ancestor_ids: [47126, 54779] }],
+    } as never );
+    await openCamera( );
+    fireEvent.press( screen.getByLabelText( "Open photo gallery" ) );
+
+    expect( await screen.findByText( "Learn more about this species here:" ) ).toBeVisible( );
+  } );
+
   it( "says that a new species in a gallery photo from the equator was added to the observations", async ( ) => {
     jest.spyOn( ImagePicker, "launchImageLibrary" )
-      .mockResolvedValue( { assets: [{ uri: "file:///gallery/oak.jpg", timestamp: "2024-06-01T12:00:00Z" }] } );
+      .mockResolvedValue( { assets: [{ uri: "file:///gallery/oak.jpg" }] } );
     jest.mocked( read ).mockResolvedValueOnce( { GPSLatitude: 0, GPSLongitude: 32.5 } );
     jest.mocked( getPredictionsForImage ).mockResolvedValueOnce( {
       predictions: [{ name: "Quercus alba", taxon_id: 54779, rank_level: 10, combined_score: 90, ancestor_ids: [47126, 54779] }],

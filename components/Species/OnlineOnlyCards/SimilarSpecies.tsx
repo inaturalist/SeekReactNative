@@ -2,18 +2,19 @@ import React, { useCallback, useMemo } from "react";
 import { View } from "react-native";
 
 import { fetchSimilarSpecies } from "../../../api/identifications";
-import type { ApiTaxon } from "../../../api/types";
 import i18n from "../../../i18n";
 import { colors } from "../../../styles/global";
 import styles from "../../../styles/species/similarSpecies";
 import { withRateLimitRetry } from "../../../utility/apiRetry";
 import { loadedOr, settleApi } from "../../../utility/asyncResult";
 import { useAsyncResult } from "../../../utility/customHooks/useAsyncResult";
+import { parseTaxonIds } from "../../../utility/taxonId";
 import GreenText from "../../UIComponents/GreenText";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
+import type { ImageCellTaxon } from "../../UIComponents/SpeciesNearby/SpeciesImageCell";
 import SpeciesNearbyList from "../../UIComponents/SpeciesNearby/SpeciesNearbyList";
 
-const noSpecies: ApiTaxon[] = [];
+const noSpecies: ImageCellTaxon[] = [];
 
 interface Props {
   readonly id: number | null;
@@ -26,7 +27,7 @@ const SimilarSpecies = ( { id }: Props ) => {
       taxon_id: id,
       without_taxon_id: 43584,
       locale: i18n.locale,
-    } ) ).then( ( { results } ) => results.map( ( r ) => r.taxon ) ),
+    } ) ).then( ( { results } ) => parseTaxonIds( results.map( ( r ) => r.taxon ), "the iNaturalist API" ) ),
     "similar species"
   ) ), [id] ) );
 

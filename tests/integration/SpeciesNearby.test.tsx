@@ -7,13 +7,13 @@ import { getPredictionsForImage } from "vision-camera-plugin-inatvision";
 import * as taxaApi from "../../api/taxa";
 import icons from "../../assets/icons";
 import type { NearbyTaxon } from "../../types/domain";
-import { makeObservation, makeTaxon } from "../factories";
+import { makeObservation, makeTaxon, makeTaxonId } from "../factories";
 import { seedLocalCollection } from "../helpers/localCollection";
 import { act, fireEvent, imageSources, renderApp, screen, waitFor } from "../helpers/renderApp";
 import { setToday } from "../helpers/setToday";
 
 const makeNearbyTaxon = ( id: number, name: string ): NearbyTaxon => ( {
-  id,
+  id: makeTaxonId( id ),
   name,
   iconic_taxon_id: 3,
   default_photo: { medium_url: `https://example.org/${id}.jpg`, license_code: "cc-by" },
@@ -192,7 +192,7 @@ describe( "Species nearby", () => {
   describe( "after a match with a common ancestor", () => {
     const openMatch = async () => {
       jest.spyOn( ImagePicker, "launchImageLibrary" )
-        .mockResolvedValue( { assets: [{ uri: "file:///gallery/oak.jpg", timestamp: "2024-06-01T12:00:00Z" }] } );
+        .mockResolvedValue( { assets: [{ uri: "file:///gallery/oak.jpg" }] } );
       jest.mocked( read ).mockResolvedValue( { GPSLatitude: 37.5, GPSLongitude: 122.5, GPSLongitudeRef: "W" } );
       jest.mocked( getPredictionsForImage ).mockResolvedValue( {
         predictions: [{ name: "Quercus", taxon_id: 47851, rank_level: 20, combined_score: 90, ancestor_ids: [47126, 47851] }],

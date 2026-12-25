@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { earnedBadges } from "../../../localCollection/badges";
 import { challengesCompletedInYear, recalculateChallenges } from "../../../localCollection/challenges";
 import { observationsInYear } from "../../../localCollection/observations";
-import type { BadgePOJO, ChallengePOJO, ObservationPOJO } from "../../../localCollection/types";
+import type { BadgePOJO, ChallengePOJO, DatedObservation, ObservationPOJO } from "../../../localCollection/types";
 import type { AsyncResult, LocalCollectionError } from "../../../types/asyncResult";
 import { settleLocal } from "../../../utility/asyncResult";
 import type { PlaceholderBadge } from "../../../utility/badgeHelpers";
@@ -33,9 +33,9 @@ const useObservationsForYear = ( year: number ): AsyncResult<ObservationPOJO[], 
 
 interface YearStats {
   level: BadgePOJO | null;
-  observationsThisYear: ObservationPOJO[];
+  observationsThisYear: DatedObservation[];
   topThreeSpeciesBadges: TopSpeciesBadge[];
-  randomObservations: ObservationPOJO[];
+  randomObservations: DatedObservation[];
   histogram: MonthlyCount[];
 }
 
@@ -59,7 +59,7 @@ const fetchStats = async ( year: number ): Promise<YearStats> => {
     return result;
   }
   // Get ten random observations from this year
-  let randomObservations: ObservationPOJO[] = [];
+  let randomObservations: DatedObservation[] = [];
   if ( countObservationsThisYear > 10 ) {
     randomObservations = getRandom( observationsThisYear, 10 );
   } else {
@@ -68,7 +68,7 @@ const fetchStats = async ( year: number ): Promise<YearStats> => {
 
   // Get the top three of iconicTaxa observed over the year
   const reduced = observationsThisYear.reduce(
-    ( iconicTaxa: Record<string, number>, observation: ObservationPOJO ) => {
+    ( iconicTaxa: Record<string, number>, observation: DatedObservation ) => {
       const iconicTaxonId = observation.taxon?.iconicTaxonId;
       if ( iconicTaxonId === undefined ) {
         return iconicTaxa;
@@ -94,8 +94,8 @@ const fetchStats = async ( year: number ): Promise<YearStats> => {
     .sort( ( a, b ) => b.observationsThisYear - a.observationsThisYear );
 
   // Get histogram data
-  const histogram = observationsThisYear.reduce( ( data: MonthlyCount[], observation: ObservationPOJO ) => {
-    const month = observation.date!.getMonth();
+  const histogram = observationsThisYear.reduce( ( data: MonthlyCount[], observation: DatedObservation ) => {
+    const month = observation.date.getMonth();
     data[month] = { count: ( data[month]?.count ?? 0 ) + 1, month: month + 1  };
     return data;
   }, [] as MonthlyCount[] );

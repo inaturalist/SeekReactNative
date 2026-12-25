@@ -1,5 +1,4 @@
 import { useNavigation } from "@react-navigation/native";
-import { getUnixTime } from "date-fns";
 import React, { useState } from "react";
 import {
   Image,
@@ -16,10 +15,12 @@ import { log } from "../../../react-native-logs.config";
 import { viewStyles } from "../../../styles/camera/arCameraOverlay";
 import type { ObservationImage } from "../../../types/domain";
 import { requestGalleryMediaPermissions } from "../../../utility/androidHelpers.android";
+import { loadedOr } from "../../../utility/asyncResult";
 import type { MaybeCoordinates } from "../../../utility/coordinates";
-import { parseRecordedCoordinates } from "../../../utility/coordinates";
+import { noCoordinates } from "../../../utility/coordinates";
 import { dirGeomodel, dirModel, dirTaxonomy } from "../../../utility/dirStorage";
-import readExifFromMultiplePhotos from "../../../utility/parseExif";
+import type { ObservationDate } from "../../../utility/observationDate";
+import readPhotoExif from "../../../utility/parseExif";
 import type { RootStackScreenProps } from "../../Navigation/types";
 import { useObservation } from "../../Providers/ObservationProvider";
 import { useUser } from "../../Providers/UserLoginProvider";
@@ -41,12 +42,12 @@ const GalleryButton = ( { onOpen, onCancel }: Props ) => {
 
   const navigateToResults = (
     uri: string,
-    time: number,
+    date: ObservationDate | null,
     location: MaybeCoordinates,
     predictions: InatVision.Prediction[],
   ) => {
     const image: ObservationImage = {
-      time,
+      date,
       uri,
       predictions: [],
       errorCode: 0,
@@ -78,7 +79,7 @@ const GalleryButton = ( { onOpen, onCancel }: Props ) => {
     }
   };
 
-  const getPredictions = ( uri: string, timestamp: number, location: MaybeCoordinates ) => {
+  const getPredictions = ( uri: string, date: ObservationDate | null, location: MaybeCoordinates ) => {
     const path = uri.split( "file://" );
     const reactUri = Platform.OS === "android" ? path[1] : uri;
 
@@ -94,7 +95,7 @@ const GalleryButton = ( { onOpen, onCancel }: Props ) => {
     } )
       .then( ( result ) => {
         const { predictions } = result;
-        navigateToResults( uri, timestamp, location, predictions );
+        navigateToResults( uri, date, location, predictions );
       } )
       .catch( ( err ) => {
         console.log( "Error", err );
@@ -128,17 +129,13 @@ const GalleryButton = ( { onOpen, onCancel }: Props ) => {
     setImageSelected( true );
 
     const asset = response.assets[0];
-    const { timestamp, uri } = asset;
+    const { uri } = asset;
     if ( !uri ) {
       throw new Error( "No URI in pick photo response" );
     }
 
-    const exif = await readExifFromMultiplePhotos( [uri] );
-    const { observed_on_string } = exif;
-    const location = parseRecordedCoordinates( exif.latitude, exif.longitude, "the photo" );
-    const unixTimestamp = getUnixTime( new Date( observed_on_string ?? 0 ) );
-    // the picker only returns an ISO timestamp with includeExtra, Match expects unix seconds
-    getPredictions( uri, timestamp ? getUnixTime( new Date( timestamp ) ) : unixTimestamp, location );
+    const { coordinates, date } = loadedOr( await readPhotoExif( uri ), { coordinates: noCoordinates, date: null } );
+    getPredictions( uri, date, coordinates );
   };
 
   if ( imageSelected ) {

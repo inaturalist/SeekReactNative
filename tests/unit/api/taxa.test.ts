@@ -18,6 +18,13 @@ describe( "fetchSpeciesNearby", () => {
     expect( url ).toContain( "lat=42.42&lng=-71.1&taxon_id=3" );
   } );
 
+  it( "leaves out a species with an invalid id", async () => {
+    serverAnswers( "{\"results\":[{\"taxon\":{\"id\":0,\"name\":\"Nothing\"}},{\"taxon\":{\"id\":5305,\"name\":\"Cathartes aura\"}}]}" );
+
+    expect( await fetchSpeciesNearby( params ) )
+      .toEqual( { status: "loaded", data: [{ id: 5305, name: "Cathartes aura" }] } );
+  } );
+
   it( "says the server is down when it answers with a web page", async () => {
     serverAnswers( "<html><body>Down for maintenance</body></html>" );
 

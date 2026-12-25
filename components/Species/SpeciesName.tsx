@@ -4,6 +4,7 @@ import { textStyles, viewStyles } from "../../styles/species/species";
 import { baseTextStyles } from "../../styles/textStyles";
 import { loadedOr } from "../../utility/asyncResult";
 import { useCommonName } from "../../utility/customHooks/useCommonName";
+import type { TaxonId } from "../../utility/taxonId";
 import CopyButton from "../UIComponents/Buttons/CopyButton";
 import StyledText from "../UIComponents/StyledText";
 
@@ -12,7 +13,7 @@ interface Props {
   readonly taxon: {
     scientificName: string;
   } | null;
-  readonly id: number;
+  readonly id: TaxonId;
   readonly selectedText: boolean;
   readonly highlightSelectedText: ( ) => void;
 }

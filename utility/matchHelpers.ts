@@ -34,7 +34,7 @@ const renderText = ( screenType: string, seenDate: string | null | undefined, im
   let text: string;
 
   if ( screenType === "resighted" ) {
-    text = i18n.t( "results.date_observed", { seenDate } );
+    text = seenDate ? i18n.t( "results.date_observed", { seenDate } ) : "";
   } else if ( screenType === "newSpecies" ) {
     text = image.latitude !== null ? i18n.t( "results.learn_more" ) : i18n.t( "results.learn_more_no_location" );
   } else if ( screenType === "commonAncestor" ) {
@@ -64,12 +64,12 @@ const setGradients = ( screenType: string ): { gradientDark: string; gradientLig
   return { gradientDark, gradientLight };
 };
 
-const setScreenType = ( taxon: { taxaId: number; rank?: number } | undefined, seenDate: string | null | undefined ): string => {
+const setScreenType = ( taxon: { taxaId: number; rank?: number; isSeen?: boolean } | undefined ): string => {
   if ( !taxon ) { return "unidentified"; }
 
-  const { taxaId, rank } = taxon;
+  const { taxaId, rank, isSeen } = taxon;
 
-  if ( seenDate ) {
+  if ( isSeen ) {
     return "resighted";
   } else if ( taxaId && !rank ) {
     return "newSpecies";

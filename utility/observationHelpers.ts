@@ -47,9 +47,7 @@ const createSectionList = (
   return obs;
 };
 
-type LocatedObservation = ObservationPOJO & Coordinates;
-
-const hasLocation = ( observation: ObservationPOJO ): observation is LocatedObservation =>
+const hasLocation = <Observed extends ObservationPOJO>( observation: Observed ): observation is Observed & Coordinates =>
   observation.latitude !== null;
 
 export {

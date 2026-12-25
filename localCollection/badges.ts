@@ -3,6 +3,7 @@ import Realm from "realm";
 import { getBadgesEarned, setBadgesEarned } from "../utility/deviceSettings";
 import badgesDict from "../utility/dictionaries/badgesDict";
 import { taxonIds } from "../utility/dictionaries/taxonomyDicts";
+import { invariant } from "../utility/invariant";
 import realmConfig from "./models";
 import type { BadgePOJO } from "./models/BadgeRealm";
 import BadgeRealm, { badgeToPOJO } from "./models/BadgeRealm";
@@ -109,6 +110,8 @@ const recalculateBadges = async ( ): Promise<void> => {
         checkBadgeEarned( realm, badge, collectedTaxa.length );
       }
     } );
+    const wrong = badges.filtered( "earned == false AND earnedDate != null" ).length;
+    invariant( wrong === 0, `${wrong} badges are not earned but have an earned date` );
   } catch ( e ) {
     console.log( "[DEBUG] Failed to open realm in recalculate badges, error: ", e );
   }

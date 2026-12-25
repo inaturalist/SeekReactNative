@@ -33,8 +33,7 @@ const MatchContainer = ( {
   const navigation = useNavigation<DrawerStackScreenProps<"Match">["navigation"]>( );
   const taxon = observation && observation.taxon;
   const seenDate = taxon && taxon.seenDate;
-  const id = taxon && taxon.taxaId ? taxon.taxaId : 0;
-  const commonName = loadedOr( useCommonName( id ), undefined );
+  const commonName = loadedOr( useCommonName( taxon?.taxaId ), undefined );
   const speciesIdentified = screenType === "resighted" || screenType === "newSpecies";
   const showScientificName = !commonName || scientificNames;
 

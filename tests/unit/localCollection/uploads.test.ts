@@ -53,6 +53,19 @@ describe( "saveUpload", () => {
 
     expect( ( await pendingUploads() )[0] ).toMatchObject( { latitude: null, longitude: null } );
   } );
+
+  it( "reads an upload stored with an invalid taxon id as one without a taxon", async () => {
+    await saveUpload( { ...observation, taxon_id: 0 }, "file:///photo.jpg" );
+
+    expect( ( await pendingUploads() )[0].taxon_id ).toBeNull();
+  } );
+
+  it( "only takes an observation with a date and a location", async () => {
+    await expect( saveUpload( { ...observation, observed_on_string: null }, "file:///photo.jpg" ) ).rejects.toThrow( /Invariant violation/ );
+    await expect( saveUpload( { ...observation, ...makeCoordinates( null, null ) }, "file:///photo.jpg" ) ).rejects.toThrow( /Invariant violation/ );
+
+    expect( await pendingUploads() ).toEqual( [] );
+  } );
 } );
 
 describe( "saveObservationId", () => {
@@ -67,6 +80,15 @@ describe( "saveObservationId", () => {
 } );
 
 describe( "upload status", () => {
+  it( "leaves other uploads alone when there is no iNaturalist id", async () => {
+    await saveUpload( observation, "file:///photo.jpg" );
+
+    await expect( saveUploadFailed( null ) ).rejects.toThrow( /Invariant violation/ );
+    await expect( saveUploadSucceeded( null ) ).rejects.toThrow( /Invariant violation/ );
+
+    expect( await pendingUploads() ).toHaveLength( 1 );
+  } );
+
   it( "counts a finished upload until the user has seen it", async () => {
     const { uuid } = await saveUpload( observation, "file:///photo.jpg" );
     await saveObservationId( uuid, 7 );

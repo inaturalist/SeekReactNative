@@ -8,6 +8,7 @@ import { textStyles } from "../../../styles/species/species";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { loadedOr } from "../../../utility/asyncResult";
 import { useCommonName } from "../../../utility/customHooks/useCommonName";
+import type { TaxonId } from "../../../utility/taxonId";
 import type { DrawerStackScreenProps } from "../../Navigation/types";
 import { useUser } from "../../Providers/UserLoginProvider";
 import SpeciesDetailCard from "../../UIComponents/SpeciesDetailCard";
@@ -17,7 +18,7 @@ interface Props {
   readonly loading: boolean;
   readonly about: string | null;
   readonly wikiUrl: string | null;
-  readonly id: number;
+  readonly id: TaxonId;
   readonly scientificName: string;
 }
 

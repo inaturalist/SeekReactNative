@@ -4,9 +4,6 @@ import type {
 import {
   differenceInHours,
   format,
-  formatISO,
-  fromUnixTime,
-  getUnixTime,
   isAfter,
   isSameMonth,
   parseISO,
@@ -138,8 +135,6 @@ const formatShortMonthDayYear = ( date: Date ): string => format( date, "PP", se
 // local time; the range stops at Dec 31 23:59:59, as the Year in Review always counted
 const yearRange = ( year: number ): [Date, Date] => [new Date( year, 0, 1 ), new Date( year, 11, 31, 23, 59, 59 )];
 
-const createTimestamp = (): number => getUnixTime( new Date() );
-
 const serverBackOnlineTime = ( gmtTime: string ): number => differenceInHours( new Date( gmtTime ), new Date() );
 
 const namePhotoByTime = (): string => format( new Date(), "ddMMyy_HHmmSSSS" );
@@ -149,8 +144,6 @@ const locale = locales[i18n.locale] || locales[i18n.locale.split( "-" )[0]];
 const formatDateToDisplay = ( date: Date ): string => format( date, "PPPPpaaa", { locale } );
 
 const formatDateToDisplayShort = ( date: Date | number ): string => format( date, "PPp", { locale } );
-
-const setISOTime = ( time: number ): string => formatISO( fromUnixTime( time ) );
 
 const SERVER_DATETIME_PATTERN = "EEE MMM dd yyyy HH:mm:ss 'GMT' xxxx (zzz)";
 const SERVER_DATETIME_PATTERN_NO_ZONE = "EEE MMM dd yyyy HH:mm:ss";
@@ -177,7 +170,7 @@ function timeZoneAbbreviationIsUnreliable(
 // format like iNatIOS: https://github.com/inaturalist/INaturalistIOS/blob/b668c19cd5dc917eac52b5ba740c60a00266b030/INaturalistIOS/INatModel.m#L57
 // Javascript-like date format, e.g. @"Sun Mar 18 2012 17:07:20 GMT-0700 (PDT)"
 // date: can be Date from Picker, or an iso string
-const formatGMTTimeWithTimeZone = ( date: Date | string ): GMTTimeResult => {
+const formatGMTTimeWithTimeZone = ( date: Date | string | null ): GMTTimeResult => {
   if ( !date ) {
     return {
       dateForServer: null,
@@ -250,7 +243,6 @@ const isDateInFuture = ( selectedDate: Date ): boolean => isAfter( selectedDate,
 export {
   checkIfChallengeAvailable,
   createShortMonthsList,
-  createTimestamp,
   formatDateToDisplayShort,
   formatGMTTimeWithTimeZone,
   formatHourMonthSecond,
@@ -266,6 +258,5 @@ export {
   namePhotoByTime,
   requiresParent,
   serverBackOnlineTime,
-  setISOTime,
   yearRange,
 };

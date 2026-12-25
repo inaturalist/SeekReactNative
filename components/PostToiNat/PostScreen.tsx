@@ -10,7 +10,7 @@ import { loadedOr } from "../../utility/asyncResult";
 import type { Coordinates } from "../../utility/coordinates";
 import { noCoordinates } from "../../utility/coordinates";
 import { useLocationName } from "../../utility/customHooks";
-import { formatGMTTimeWithTimeZone, isAndroidDateInFuture, setISOTime } from "../../utility/dateHelpers";
+import { formatGMTTimeWithTimeZone, isAndroidDateInFuture } from "../../utility/dateHelpers";
 import { savePostingSuccess } from "../../utility/deviceSettings";
 import { saveObservationToRealm } from "../../utility/uploadHelpers";
 import type { RootStackScreenProps } from "../Navigation/types";
@@ -54,7 +54,7 @@ const PostForm = ( { image }: { image: ObservationImage } ) => {
   const { taxaId, scientificName, commonName } = params;
   const { accuracy, ...preciseCoordinates } = preciseCoords ?? { ...noCoordinates, accuracy: undefined };
 
-  const date = formatGMTTimeWithTimeZone( setISOTime( image.time ) );
+  const date = formatGMTTimeWithTimeZone( image.date );
 
   const initialDate = date.dateForServer;
   const initialDisplayDate = date.dateForDisplay;

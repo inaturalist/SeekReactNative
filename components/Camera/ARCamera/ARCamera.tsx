@@ -30,9 +30,9 @@ import {
   showCameraSaveFailureAlert,
 } from "../../../utility/cameraHelpers";
 import { noCoordinates } from "../../../utility/coordinates";
-import { createTimestamp } from "../../../utility/dateHelpers";
 import { checkIfCameraLaunched, savePostingSuccess } from "../../../utility/deviceSettings";
 import { resetRouter } from "../../../utility/navigationHelpers";
+import { observedNow } from "../../../utility/observationDate";
 import { fetchImageLocationOrErrorCode } from "../../../utility/resultsHelpers";
 import WarningModal from "../../Modals/WarningModal";
 import type { RootStackScreenProps } from "../../Navigation/types";
@@ -175,7 +175,7 @@ const ARCamera = ( ) => {
   const navigateToResults = useCallback( async ( uri: string, predictions: SortedPrediction[] ) => {
     const userImage = {
       ...noCoordinates,
-      time: createTimestamp( ), // add current time to AR camera photos
+      date: observedNow( ),
       uri,
       predictions,
     };

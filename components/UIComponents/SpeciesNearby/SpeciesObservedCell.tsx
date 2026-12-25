@@ -17,13 +17,14 @@ import { useCommonName } from "../../../utility/customHooks/useCommonName";
 import { useSeenTaxa } from "../../../utility/customHooks/useSeenTaxa";
 import { useUserPhoto } from "../../../utility/customHooks/useUserPhoto";
 import { setRoute, StoredRoutes } from "../../../utility/deviceSettings";
+import type { TaxonId } from "../../../utility/taxonId";
 import type { DrawerParamList, DrawerStackScreenProps } from "../../Navigation/types";
 import { useSpeciesDetail } from "../../Providers/SpeciesDetailProvider";
 import StyledText from "../StyledText";
 
 interface ObservedTaxon {
   taxon: {
-    id: number;
+    id: TaxonId;
     name: string;
     iconicTaxonId: number;
   };

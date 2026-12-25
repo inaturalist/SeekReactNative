@@ -11,12 +11,13 @@ import { loadedOr } from "../../../utility/asyncResult";
 import { useCommonName } from "../../../utility/customHooks/useCommonName";
 import { useSeenTaxa } from "../../../utility/customHooks/useSeenTaxa";
 import { setRoute, StoredRoutes } from "../../../utility/deviceSettings";
+import type { TaxonId } from "../../../utility/taxonId";
 import type { DrawerParamList, DrawerStackScreenProps } from "../../Navigation/types";
 import { useSpeciesDetail } from "../../Providers/SpeciesDetailProvider";
 import StyledText from "../StyledText";
 
 export interface ImageCellTaxon {
-  id: number;
+  id: TaxonId;
   name: string;
   iconic_taxon_id: number | null;
   default_photo: {

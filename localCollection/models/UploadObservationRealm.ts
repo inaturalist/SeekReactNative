@@ -1,7 +1,9 @@
 import type { ObjectSchema } from "realm";
 import Realm from "realm";
 
+import { loadedOr } from "../../utility/asyncResult";
 import { parseRecordedCoordinates } from "../../utility/coordinates";
+import { parseTaxonId } from "../../utility/taxonId";
 import type UploadPhotoRealm from "./UploadPhotoRealm";
 import { uploadPhotoToPOJO } from "./UploadPhotoRealm";
 
@@ -43,7 +45,7 @@ class UploadObservationRealm extends Realm.Object<UploadObservationRealm> {
 const uploadObservationToPOJO = ( observation: UploadObservationRealm ) => ( {
   uuid: observation.uuid,
   observed_on_string: observation.observed_on_string,
-  taxon_id: observation.taxon_id,
+  taxon_id: loadedOr( parseTaxonId( observation.taxon_id, "the local collection" ), null ),
   geoprivacy: observation.geoprivacy,
   captive_flag: observation.captive_flag,
   place_guess: observation.place_guess,

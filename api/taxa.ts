@@ -5,6 +5,7 @@ import type { ApiError, SettledResult } from "../types/asyncResult";
 import type { NearbyTaxon } from "../types/domain";
 import { toApiError } from "../utility/asyncResult";
 import EnvConfig from "../utility/envConfig";
+import { parseTaxonIds } from "../utility/taxonId";
 import createUserAgent from "../utility/userAgent";
 import type {
   ApiParams,
@@ -45,8 +46,8 @@ const fetchSpeciesNearby = async ( params: SpeciesNearbyParams ): Promise<Settle
 
   try {
     const response = await fetch( `${EnvConfig.apiURL}/taxa/nearby?${queryString}`, options );
-    const { results }: { results: { taxon: NearbyTaxon }[] } = await response.json( );
-    return { status: "loaded", data: results.map( r => r.taxon ) };
+    const { results }: { results: { taxon: Omit<NearbyTaxon, "id"> & { id: unknown } }[] } = await response.json( );
+    return { status: "loaded", data: parseTaxonIds( results.map( ( r ) => r.taxon ), "the iNaturalist API" ) };
   } catch ( e ) {
     return { status: "failed", error: toApiError( e ) };
   }

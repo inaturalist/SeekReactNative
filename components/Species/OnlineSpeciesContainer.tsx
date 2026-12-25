@@ -12,6 +12,7 @@ import {
 import { useRegion } from "../../utility/customHooks/useRegion";
 import { useSeenTaxa } from "../../utility/customHooks/useSeenTaxa";
 import { formatShortMonthDayYear } from "../../utility/dateHelpers";
+import type { TaxonId } from "../../utility/taxonId";
 import Padding from "../UIComponents/Padding";
 import StyledText from "../UIComponents/StyledText";
 import type { TaxonDetails } from "./hooks/speciesDetailHooks";
@@ -26,7 +27,7 @@ import SpeciesTaxonomy from "./SpeciesTaxonomy";
 
 interface Props {
   readonly loading: boolean;
-  readonly id: number;
+  readonly id: TaxonId;
   readonly details: TaxonDetails["details"];
   readonly scientificName: string;
 }

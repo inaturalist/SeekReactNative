@@ -6,11 +6,12 @@ import type { CommonNameRow } from "../utility/commonNames";
 import commonNames from "../utility/commonNames";
 import { capitalizeNames } from "../utility/helpers";
 import { localeNoHyphens, setDisplayLanguage } from "../utility/languageHelpers";
+import type { TaxonId } from "../utility/taxonId";
 import realmConfig from "./models";
 import CommonNamesRealm from "./models/CommonNamesRealm";
 import UserSettingsRealm from "./models/UserSettingsRealm";
 
-const getTaxonCommonName = ( taxonID?: number ) => (
+const getTaxonCommonName = ( taxonID?: TaxonId ) => (
   new Promise<string | null>( ( resolve, reject ) => {
     if ( !taxonID ) { return; }
     Realm.open( realmConfig ).then( ( realm ) => {

@@ -12,6 +12,7 @@ import { loadedOr } from "../../utility/asyncResult";
 import { useSeenTaxa } from "../../utility/customHooks/useSeenTaxa";
 import { useUserPhoto } from "../../utility/customHooks/useUserPhoto";
 import { localizeAttributionsLandscape } from "../../utility/photoHelpers";
+import type { TaxonId } from "../../utility/taxonId";
 import { useAppOrientation } from "../Providers/AppOrientationProvider";
 import LoadingWheel from "../UIComponents/LoadingWheel";
 import StyledText from "../UIComponents/StyledText";
@@ -24,7 +25,7 @@ interface Photo {
 interface Props {
   readonly loading: boolean;
   readonly photos: Photo[];
-  readonly id: number;
+  readonly id: TaxonId;
 }
 
 const SpeciesPhotosLandscape = ( { loading, photos, id }: Props ) => {

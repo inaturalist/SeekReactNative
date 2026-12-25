@@ -292,7 +292,6 @@ const MatchModals = ( {
       <Modal isVisible={flagModal} useNativeDriverForBackdrop useNativeDriver>
         <FlagModal
           taxon={taxon}
-          seenDate={seenDate}
           commonName={commonName}
           scientificNames={scientificNames}
           closeModal={closeFlagModal}

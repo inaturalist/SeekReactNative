@@ -14,6 +14,7 @@ import { loadedOr } from "../../utility/asyncResult";
 import { useSeenTaxa } from "../../utility/customHooks/useSeenTaxa";
 import { useUserPhoto } from "../../utility/customHooks/useUserPhoto";
 import { localizeAttributions } from "../../utility/photoHelpers";
+import type { TaxonId } from "../../utility/taxonId";
 import HorizontalScroll from "../UIComponents/HorizontalScroll";
 import LoadingWheel from "../UIComponents/LoadingWheel";
 import StyledText from "../UIComponents/StyledText";
@@ -26,7 +27,7 @@ interface Photo {
 interface Props {
   readonly loading: boolean;
   readonly photos: Photo[];
-  readonly id: number;
+  readonly id: TaxonId;
 }
 
 const SpeciesPhotos = ( { loading, photos, id }: Props ) => {

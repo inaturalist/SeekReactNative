@@ -7,13 +7,14 @@ import { getTaxonCommonName } from "../../localCollection/commonNames";
 import { textStyles, viewStyles } from "../../styles/species/speciesTaxonomy";
 import { baseTextStyles } from "../../styles/textStyles";
 import { capitalizeNames } from "../../utility/helpers";
+import type { TaxonId } from "../../utility/taxonId";
 import SpeciesDetailCard from "../UIComponents/SpeciesDetailCard";
 import StyledText from "../UIComponents/StyledText";
 import type { Taxon } from "./hooks/speciesDetailHooks";
 
 interface Props {
   readonly ancestors?: Taxon[];
-  readonly id: number;
+  readonly id: TaxonId;
 }
 
 const SpeciesTaxonomy = ( { ancestors, id }: Props ) => {

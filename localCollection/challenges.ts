@@ -5,12 +5,14 @@ import { checkIfChallengeAvailable, isDateInFuture, isWithinCurrentMonth, yearRa
 import { getChallengeProgress, getChallengesCompleted, setChallengeProgress, setChallengesCompleted } from "../utility/deviceSettings";
 import challengesDict from "../utility/dictionaries/challengesDict";
 import missionsDict from "../utility/dictionaries/missionsDict";
+import { invariant } from "../utility/invariant";
+import type { TaxonId } from "../utility/taxonId";
 import realmConfig from "./models";
 import type { ChallengePOJO } from "./models/ChallengeRealm";
 import ChallengeRealm, { challengeToPOJO } from "./models/ChallengeRealm";
 import type { ObservationPOJO } from "./models/ObservationRealm";
 import ObservationRealm, { observationToPOJO } from "./models/ObservationRealm";
-import TaxonRealm from "./models/TaxonRealm";
+import TaxonRealm, { taxonToPOJO } from "./models/TaxonRealm";
 import { createNotification, isDuplicateNotification } from "./notifications";
 
 // oldest first
@@ -83,8 +85,10 @@ const challengesCompletedInYear = async ( year: number ): Promise<ChallengePOJO[
 const startChallenge = async ( index: number ): Promise<void> => {
   try {
     const realm = await Realm.open( realmConfig );
+    const found = realm.objects( ChallengeRealm ).filtered( "index == $0", index );
+    invariant( found.length > 0, `challenge ${index} is in the collection` );
     realm.write( ( ) => {
-      realm.objects( ChallengeRealm ).filtered( "index == $0", index ).forEach( ( started ) => {
+      found.forEach( ( started ) => {
         started.startedDate = new Date();
         started.numbersObserved.splice( 0, started.numbersObserved.length, 0, 0, 0, 0, 0 );
       } );
@@ -128,7 +132,8 @@ const checkForChallengeComplete = ( percentComplete: number, started: ChallengeR
 const updateChallengePercentages = ( started: ChallengeRealm ): void => {
   const prevPercent = started.percentComplete;
   const totalSeen = started.numbersObserved.reduce( ( acc, val ) => acc + val, 0 );
-  const newPercent = calculatePercent( totalSeen, started.totalSpecies );
+  const percent = calculatePercent( totalSeen, started.totalSpecies );
+  const newPercent = invariant( percent >= 0 && percent <= 100, `challenge ${started.index} is ${percent}% complete` ) ? percent : prevPercent;
 
   // need to round this or Realm will decide how to round to integer
   started.percentComplete = newPercent;
@@ -266,10 +271,10 @@ const checkForChallengesCompleted = async ( ): Promise<{
 };
 
 // every taxon id in the collection
-const fetchAllObservedTaxaIds = async ( ): Promise<number[]> => {
+const fetchAllObservedTaxaIds = async ( ): Promise<TaxonId[]> => {
   try {
     const realm = await Realm.open( realmConfig );
-    return realm.objects( TaxonRealm ).map( taxon => taxon.id );
+    return realm.objects( TaxonRealm ).flatMap( taxon => taxonToPOJO( taxon )?.id ?? [] );
   } catch ( e ) {
     console.log( e, "couldn't fetch all observed taxa ids" );
     return [];

@@ -37,10 +37,11 @@ const maple: ApiTaxon = {
 };
 
 // picks a photo that the vision model says is an oak, and goes on to post it
-const openPostScreen = async ( gps: ExifTags = { GPSLatitude: 37.5, GPSLongitude: 122.5, GPSLongitudeRef: "W" } ) => {
-  jest.spyOn( ImagePicker, "launchImageLibrary" )
-    .mockResolvedValue( { assets: [{ uri: photo, timestamp: "2024-06-01T12:00:00Z" }] } );
-  jest.mocked( read ).mockResolvedValue( gps );
+const openPostScreen = async ( exif: ExifTags = {} ) => {
+  jest.spyOn( ImagePicker, "launchImageLibrary" ).mockResolvedValue( { assets: [{ uri: photo }] } );
+  jest.mocked( read ).mockResolvedValue( {
+    DateTimeOriginal: "2024:06:01 12:00:00", GPSLatitude: 37.5, GPSLongitude: 122.5, GPSLongitudeRef: "W", ...exif,
+  } );
   jest.mocked( getPredictionsForImage )
     .mockResolvedValue( { predictions: [oak], commonAncestor: undefined } as never );
   await signIn();
@@ -118,6 +119,38 @@ describe( "Post to iNaturalist", () => {
     fireEvent.press( screen.getAllByText( "POST TO INATURALIST" ).at( -1 )! );
 
     expect( alert ).toHaveBeenCalledWith( i18n.t( "posting.error_title_no_location" ), expect.anything() );
+  } );
+
+  it.each( [
+    ["the date in the photo", { DateTimeOriginal: "2018:03:30 21:14:00", DateTime: "2020:01:01 10:00:00" }],
+    ["the other date in the photo when the first is malformed", { DateTimeOriginal: "0000:00:00 00:00:00", DateTime: "2018:03:30 21:14:00" }],
+  ] )( "posts %s", async ( _case, exif ) => {
+    const createObservation = jest.spyOn( observationsApi, "createObservation" ).mockReturnValue( new Promise( () => {} ) );
+    await openPostScreen( exif );
+
+    fireEvent.press( screen.getAllByText( "POST TO INATURALIST" ).at( -1 )! );
+
+    await waitFor( () => expect( createObservation ).toHaveBeenCalledWith(
+      expect.objectContaining( { observation: expect.objectContaining( {
+        observed_on_string: expect.stringContaining( "Mar 30 2018" ) as unknown,
+      } ) as unknown } ),
+      expect.anything()
+    ) );
+  } );
+
+  it.each( [
+    ["no date", undefined],
+    ["a blank date", ""],
+    ["a malformed date", "0000:00:00 00:00:00"],
+    ["the date of a clock that was reset", "1970:01:01 00:00:00"],
+  ] )( "asks for a date when the photo has %s", async ( _case, DateTimeOriginal ) => {
+    const alert = jest.spyOn( Alert, "alert" );
+    await openPostScreen( { DateTimeOriginal } );
+
+    expect( screen.queryByText( /19(69|70)/ ) ).not.toBeOnTheScreen();
+    fireEvent.press( screen.getAllByText( "POST TO INATURALIST" ).at( -1 )! );
+
+    expect( alert ).toHaveBeenCalledWith( i18n.t( "posting.error_title_no_date" ), expect.anything() );
   } );
 
   it( "keeps the species it found when a later search fails", async () => {

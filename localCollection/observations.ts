@@ -3,9 +3,12 @@ import * as createUUID from "uuid";
 
 import type { ObservationImage } from "../types/domain";
 import type { MaybeCoordinates } from "../utility/coordinates";
-import { formatShortMonthDayYear, setISOTime, yearRange } from "../utility/dateHelpers";
+import { yearRange } from "../utility/dateHelpers";
 import { dirPictures } from "../utility/dirStorage";
+import { invariant } from "../utility/invariant";
+import type { ObservationDate } from "../utility/observationDate";
 import { createBackupUri, deleteFile } from "../utility/photoHelpers";
+import type { TaxonId } from "../utility/taxonId";
 import { checkNumberOfBadgesEarned, deleteBadges } from "./badges";
 import { checkNumberOfChallengesCompleted, recalculateChallenges } from "./challenges";
 import realmConfig from "./models";
@@ -25,13 +28,22 @@ const observations = async ( search: string = "" ): Promise<ObservationPOJO[]> =
   return results.sorted( "date", true ).map( observationToPOJO );
 };
 
+type DatedObservation = ObservationPOJO & { date: ObservationDate };
+
+const isDated = ( observation: ObservationPOJO ): observation is DatedObservation => (
+  invariant( observation.date !== null, `observation ${observation.uuidString} found by its date has one` )
+);
+
 // in collection order
-const observationsInYear = async ( year: number ): Promise<ObservationPOJO[]> => {
+const observationsInYear = async ( year: number ): Promise<DatedObservation[]> => {
   const realm = await Realm.open( realmConfig );
-  return realm.objects( ObservationRealm ).filtered( "date >= $0 && date < $1", ...yearRange( year ) ).map( observationToPOJO );
+  return realm.objects( ObservationRealm )
+    .filtered( "date >= $0 && date < $1", ...yearRange( year ) )
+    .map( observationToPOJO )
+    .filter( isDated );
 };
 
-const saveCommonNames = async ( names: [taxonId: number, name: string | null][] ): Promise<void> => {
+const saveCommonNames = async ( names: [taxonId: TaxonId, name: string | null][] ): Promise<void> => {
   const realm = await Realm.open( realmConfig );
   realm.write( ( ) => {
     names.forEach( ( [taxonId, name] ) => {
@@ -44,7 +56,7 @@ const saveCommonNames = async ( names: [taxonId: number, name: string | null][] 
 };
 
 // resolves once the observation, its taxon and photo, and the badges and challenges it counted toward are updated
-const deleteObservation = async ( taxonId: number ): Promise<void> => {
+const deleteObservation = async ( taxonId: TaxonId ): Promise<void> => {
   try {
     const realm = await Realm.open( realmConfig );
     const deleted = realm.write( ( ) => {
@@ -61,6 +73,8 @@ const deleteObservation = async ( taxonId: number ): Promise<void> => {
       realm.delete( taxonToDelete );
       return { backupUri };
     } );
+    const left = realm.objects( ObservationRealm ).filtered( "taxon.id == $0", taxonId ).length;
+    invariant( left === 0, `taxon ${taxonId} has no observation left` );
     if ( !deleted ) {
       return;
     }
@@ -77,7 +91,7 @@ const deleteObservation = async ( taxonId: number ): Promise<void> => {
 };
 
 // the observation of a taxon, or null when the taxon is not in the collection
-const observationOfTaxon = async ( taxonId: number ): Promise<ObservationPOJO | null> => {
+const observationOfTaxon = async ( taxonId: TaxonId ): Promise<ObservationPOJO | null> => {
   const realm = await Realm.open( realmConfig );
   const seen = realm.objects( ObservationRealm ).filtered( "taxon.id == $0", taxonId )[0];
   return seen ? observationToPOJO( seen ) : null;
@@ -88,26 +102,6 @@ const speciesCount = async ( ): Promise<number> => {
   const realm = await Realm.open( realmConfig );
   return realm.objects( TaxonRealm ).length;
 };
-
-// the date the taxon was seen, for display; null when not seen or on any failure
-const fetchSpeciesSeenDate = ( taxaId: number ): Promise<string | null> => (
-  new Promise( ( resolve ) => {
-    Realm.open( realmConfig )
-      .then( ( realm: Realm ) => {
-        const seenTaxaIds = realm.objects( TaxonRealm ).map( ( t ) => t.id );
-        if ( seenTaxaIds.includes( taxaId ) ) {
-          const seenTaxa = realm.objects( ObservationRealm ).filtered( "taxon.id == $0", taxaId );
-          const { date } = seenTaxa[0];
-          // a missing date used to throw inside format() and resolve null via the catch below
-          resolve( date instanceof Date ? formatShortMonthDayYear( date ) : null );
-        } else {
-          resolve( null );
-        }
-      } ).catch( () => {
-        resolve( null );
-      } );
-  } )
-);
 
 const checkForPowerUsers = ( length: number, newLength: number ) => {
   if ( length < newLength ) {
@@ -120,7 +114,7 @@ const checkForPowerUsers = ( length: number, newLength: number ) => {
 // returns before the observation is written
 const addToCollection = async ( observation: {
   taxon: {
-    id: number;
+    id: TaxonId;
     name: string;
     iconic_taxon_id: number;
     ancestor_ids: number[];
@@ -130,7 +124,7 @@ const addToCollection = async ( observation: {
     latitude,
     longitude,
     uri,
-    time,
+    date,
   } = image;
   const { taxon } = observation;
   const backupUri = await createBackupUri( uri ); // needs to happen before calculating badges
@@ -140,6 +134,7 @@ const addToCollection = async ( observation: {
 
   Realm.open( realmConfig ).then( ( realm ) => {
     const { length } = realm.objects( TaxonRealm );
+    invariant( !realm.objectForPrimaryKey( TaxonRealm, taxon.id ), `taxon ${taxon.id} is new to the collection` );
 
     realm.write( ( ) => {
       let defaultPhoto;
@@ -160,7 +155,7 @@ const addToCollection = async ( observation: {
       } );
       realm.create( ObservationRealm, {
         uuidString: createUUID.v4(),
-        date: time ? new Date( setISOTime( time ) ) : new Date(),
+        date: date ?? new Date(),
         taxon: newTaxon,
         latitude,
         longitude,
@@ -174,15 +169,15 @@ const addToCollection = async ( observation: {
 };
 
 // swaps in a new photo and location for the taxon's observation; returns before the write
-const replacePhoto = async ( id: number, image: MaybeCoordinates & {
+const replacePhoto = async ( id: TaxonId, image: MaybeCoordinates & {
   uri: string;
-  time?: number;
+  date: ObservationDate | null;
 } ): Promise<void> => {
   const {
     latitude,
     longitude,
     uri,
-    time,
+    date,
   } = image;
   const backupUri = await createBackupUri( uri );
   // edit realm photo object attached to observation
@@ -191,8 +186,8 @@ const replacePhoto = async ( id: number, image: MaybeCoordinates & {
     realm.write( () => {
       const obsToEdit = realm.objects( ObservationRealm ).filtered( "taxon.id == $0", id )[0];
       const photoToEdit = obsToEdit?.taxon?.defaultPhoto;
-      // previously threw here and aborted the write; returning also leaves realm untouched
       if ( !photoToEdit ) {
+        invariant( false, `taxon ${id} has a photo to replace` );
         return;
       }
 
@@ -201,17 +196,17 @@ const replacePhoto = async ( id: number, image: MaybeCoordinates & {
 
       photoToEdit.backupUri = backupUri;
       photoToEdit.mediumUrl = uri;
-      photoToEdit.lastUpdated = time ? new Date( setISOTime( time ) ) : new Date();
+      photoToEdit.lastUpdated = date ?? new Date();
     } );
   } ).catch( ( e ) => {
     console.log( e, "error editing photo object" );
   } );
 };
 
+export type { DatedObservation };
 export {
   addToCollection,
   deleteObservation,
-  fetchSpeciesSeenDate,
   observationOfTaxon,
   observations,
   observationsInYear,

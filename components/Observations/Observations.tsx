@@ -11,6 +11,7 @@ import styles from "../../styles/observations/observations";
 import { getRoute, StoredRoutes } from "../../utility/deviceSettings";
 import { resetRouter } from "../../utility/navigationHelpers";
 import { createSectionList } from "../../utility/observationHelpers";
+import type { TaxonId } from "../../utility/taxonId";
 import DeleteModal from "../Modals/DeleteModal";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import LoadingWheel from "../UIComponents/LoadingWheel";
@@ -73,7 +74,7 @@ const Observations = ( ) => {
         return;
       }
       const names = await Promise.all( species.flatMap( ( { taxon } ) => ( taxon
-        ? [getTaxonCommonName( taxon.id ).then( ( name ): [number, string | null] => [taxon.id, name] )]
+        ? [getTaxonCommonName( taxon.id ).then( ( name ): [TaxonId, string | null] => [taxon.id, name] )]
         : [] ) ) );
       await localCollection.saveCommonNames( names );
       // wait until all commonNames are saved before setting up obsList
@@ -120,7 +121,7 @@ const Observations = ( ) => {
     return unsubscribe;
   } );
 
-  const deleteObservation = async ( id: number ) => {
+  const deleteObservation = async ( id: TaxonId ) => {
     await localCollection.deleteObservation( id );
     setObservations( [] );
     fetchObservations( );

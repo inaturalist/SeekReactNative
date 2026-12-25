@@ -1,7 +1,7 @@
 import type { UploadObservationPOJO, UploadPhotoPOJO } from "../../../localCollection/types";
 import type { UploadState } from "../../../utility/uploadState";
 import { queued, transition } from "../../../utility/uploadState";
-import { makeCoordinates } from "../../factories";
+import { makeCoordinates, makeTaxonId } from "../../factories";
 
 const photo: UploadPhotoPOJO = {
   id: null,
@@ -14,7 +14,7 @@ const photo: UploadPhotoPOJO = {
 const observation: UploadObservationPOJO = {
   uuid: "observation-uuid",
   observed_on_string: "2024-05-01",
-  taxon_id: 47126,
+  taxon_id: makeTaxonId( 47126 ),
   geoprivacy: "open",
   captive_flag: false,
   place_guess: null,

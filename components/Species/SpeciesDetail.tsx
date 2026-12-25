@@ -15,6 +15,7 @@ import { loadedOr } from "../../utility/asyncResult";
 import { useInternetStatus } from "../../utility/customHooks";
 import { useCommonName } from "../../utility/customHooks/useCommonName";
 import { checkForInternet } from "../../utility/helpers";
+import type { TaxonId } from "../../utility/taxonId";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useAppOrientation } from "../Providers/AppOrientationProvider";
 import { useSpeciesDetail } from "../Providers/SpeciesDetailProvider";
@@ -67,7 +68,7 @@ function reducer( state: State, action: Action ) {
   }
 }
 
-const SpeciesDetailContent = ( { id }: { readonly id: number } ) => {
+const SpeciesDetailContent = ( { id }: { readonly id: TaxonId } ) => {
   const internet = useInternetStatus( );
   const { isLandscape, width } = useAppOrientation( );
   const columnWidth = width / 3;

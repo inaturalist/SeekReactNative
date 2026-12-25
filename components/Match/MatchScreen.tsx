@@ -38,10 +38,9 @@ const MatchScreen = ( ) => {
   const settings = loadedOr( useFetchUserSettings( ), null );
   const scientificNames = !!settings?.scientificNames;
   const taxon = observation?.taxon;
-  const seenDate = taxon && taxon.seenDate;
 
   // move this out of state, so can navigate with .navigate instead of .push
-  const screenType = setScreenType( taxon, seenDate );
+  const screenType = setScreenType( taxon );
 
 
   const [state, dispatch] = useReducer( ( prevState: State, action: Action ): State => {

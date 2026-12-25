@@ -20,7 +20,9 @@ describe( "LoginCard", () => {
     await signIn();
     renderApp( "Drawer", { screen: "Achievements" } );
 
-    fireEvent.press( await screen.findByText( "SIGN OUT OF INATURALIST" ) );
+    const signOut = await screen.findByText( "SIGN OUT OF INATURALIST" );
+    expect( screen.getByText( /^Upload and keep track of your observations using the iNaturalist app/ ) ).toBeVisible();
+    fireEvent.press( signOut );
 
     expect( await screen.findByText( "LOG IN WITH INATURALIST" ) ).toBeVisible();
   } );

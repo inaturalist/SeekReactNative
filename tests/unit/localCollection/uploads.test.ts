@@ -12,7 +12,6 @@ import {
   saveUploadSucceeded,
 } from "../../../localCollection/uploads";
 
-jest.unmock( "realm" );
 // the module opens the app's config, so point it at a fresh in-memory Realm for each test file
 jest.mock( "../../../localCollection/models", () => jest.requireActual<object>( "tests/helpers/inMemoryRealmConfig" ) );
 

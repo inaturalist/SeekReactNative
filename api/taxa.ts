@@ -1,6 +1,7 @@
 import inatjs from "inaturalistjs";
 
 import i18n from "../i18n";
+import type { ApiError, SettledResult } from "../types/asyncResult";
 import type { NearbyTaxon } from "../types/domain";
 import EnvConfig from "../utility/envConfig";
 import createUserAgent from "../utility/userAgent";
@@ -22,37 +23,38 @@ const autocompleteTaxa = (
   params: ApiTaxaAutocompleteParams,
 ): Promise<ApiResponse<ApiTaxon>> => inatjs.taxa.autocomplete( params );
 
-// Rejects on network failure, and with a SyntaxError when the server is down and answers with HTML
-const fetchNearbyTaxa = async ( params: ApiTaxaNearbyParams ): Promise<NearbyTaxon[]> => {
-  const site = `${EnvConfig.apiURL}/taxa/nearby`;
-  const queryString = Object.keys( params ).map( key => `${key}=${params[key as keyof ApiTaxaNearbyParams]}` ).join( "&" );
-  const options = { headers: { "User-Agent": createUserAgent( ) } };
-
-  const response = await fetch( `${site}?${queryString}`, options );
-  const { results }: { results: { taxon: NearbyTaxon }[] } = await response.json( );
-  return results.map( r => r.taxon );
-};
-
 interface SpeciesNearbyParams {
   lat: number;
   lng: number;
   // a single id, or a comma-separated list of ids
-  taxon_id: number | string | undefined;
+  taxon_id?: number | string;
   without_taxon_id?: string;
 }
 
-// Resolves with "unknown" on any failure
-const fetchSpeciesNearby = async ( params: SpeciesNearbyParams ): Promise<string | NearbyTaxon[]> => {
+const toApiError = ( e: unknown ): ApiError => {
+  // the server answers with HTML while it is down: JSON Parse error: Unrecognized token '<'
+  if ( e instanceof SyntaxError ) { return { type: "downtime" }; }
+  if ( e instanceof Error && e.message === "Network request failed" ) { return { type: "offline" }; }
+  return { type: "unknown" };
+};
+
+const fetchSpeciesNearby = async ( params: SpeciesNearbyParams ): Promise<SettledResult<NearbyTaxon[], ApiError>> => {
+  const query: ApiTaxaNearbyParams = {
+    per_page: 20,
+    observed_on: new Date( ),
+    seek_exceptions: true,
+    locale: i18n.locale,
+    ...params,
+  };
+  const queryString = Object.keys( query ).map( key => `${key}=${query[key as keyof ApiTaxaNearbyParams]}` ).join( "&" );
+  const options = { headers: { "User-Agent": createUserAgent( ) } };
+
   try {
-    return await fetchNearbyTaxa( {
-      per_page: 20,
-      observed_on: new Date( ),
-      seek_exceptions: true,
-      locale: i18n.locale,
-      ...params,
-    } );
-  } catch ( _e ) {
-    return "unknown";
+    const response = await fetch( `${EnvConfig.apiURL}/taxa/nearby?${queryString}`, options );
+    const { results }: { results: { taxon: NearbyTaxon }[] } = await response.json( );
+    return { status: "loaded", data: results.map( r => r.taxon ) };
+  } catch ( e ) {
+    return { status: "failed", error: toApiError( e ) };
   }
 };
 
@@ -60,7 +62,6 @@ export type { SpeciesNearbyParams };
 
 export {
   autocompleteTaxa,
-  fetchNearbyTaxa,
   fetchSpeciesNearby,
   fetchTaxon,
 };

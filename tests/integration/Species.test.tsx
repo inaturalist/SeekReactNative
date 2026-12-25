@@ -69,14 +69,14 @@ const openSeenOak = async ( location: { latitude: number | null; longitude: numb
 };
 
 const openUnseenOak = async () => {
-  jest.spyOn( taxaApi, "fetchNearbyTaxa" ).mockResolvedValue( [{
+  jest.spyOn( taxaApi, "fetchSpeciesNearby" ).mockResolvedValue( { status: "loaded", data: [{
     id: oak.id,
     name: oak.name,
     iconic_taxon_id: oak.iconicTaxonId,
     default_photo: { medium_url: "https://example.org/oak.jpg", license_code: "cc-by" },
     taxonPhotos: [],
     taxon_photos: [],
-  }] );
+  }] } );
   renderApp( "Drawer", { screen: "Home" } );
   fireEvent.press( await screen.findByRole( "button", { name: "Quercus alba" } ) );
 };

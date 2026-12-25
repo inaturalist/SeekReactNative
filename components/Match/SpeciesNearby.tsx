@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { View } from "react-native";
 
 import { fetchSpeciesNearby } from "../../api/taxa";
@@ -6,7 +6,9 @@ import i18n from "../../i18n";
 import { colors } from "../../styles/global";
 import { textStyles, viewStyles } from "../../styles/match/speciesNearby";
 import { baseTextStyles } from "../../styles/textStyles";
+import type { ApiError, AsyncResult } from "../../types/asyncResult";
 import type { NearbyTaxon } from "../../types/domain";
+import assertNever from "../../utility/assertNever";
 import LoadingWheel from "../UIComponents/LoadingWheel";
 import SpeciesNearbyList from "../UIComponents/SpeciesNearby/SpeciesNearbyList";
 import TapToLoad from "../UIComponents/SpeciesNearby/TapToLoad";
@@ -19,46 +21,26 @@ interface Props {
 }
 
 const SpeciesNearbyMatch = ( { ancestorId, latitude, longitude }: Props ) => {
-  const [taxa, setTaxa] = useState<NearbyTaxon[]>( [] );
-  const [loading, setLoading] = useState( false );
-  const [loaded, setLoaded] = useState( false );
+  // null until the user asks for them
+  const [taxa, setTaxa] = useState<AsyncResult<NearbyTaxon[], ApiError> | null>( null );
 
-  useEffect( ( ) => {
-    const params = {
-      lat: latitude,
-      lng: longitude,
-      taxon_id: ancestorId,
-    };
+  const loadTaxa = async ( ) => {
+    setTaxa( { status: "loading" } );
+    setTaxa( await fetchSpeciesNearby( { lat: latitude, lng: longitude, taxon_id: ancestorId } ) );
+  };
 
-    const fetchTaxa = async ( ) => {
-      const results = await fetchSpeciesNearby( params );
-      // results is "unknown" when the fetch failed
-      setTaxa( Array.isArray( results ) ? results : [] );
-      setLoaded( true );
-    };
-
-    if ( loading ) {
-      fetchTaxa( );
+  const renderTaxa = ( result: AsyncResult<NearbyTaxon[], ApiError> ) => {
+    switch ( result.status ) {
+      case "loading":
+        return <LoadingWheel color={colors.white} />;
+      case "failed":
+        // a failure looks like no species nearby
+        return <SpeciesNearbyList taxa={[]} />;
+      case "loaded":
+        return <SpeciesNearbyList taxa={result.data} />;
+      default:
+        return assertNever( result );
     }
-  }, [loading, latitude, longitude, ancestorId] );
-
-  const startLoading = ( ) => setLoading( true );
-
-  const renderSpecies = ( ) => {
-    if ( loaded ) {
-      return (
-        <View style={[viewStyles.speciesNearbyContainer, viewStyles.center]}>
-          <SpeciesNearbyList taxa={taxa} />
-        </View>
-      );
-    } else if ( loading ) {
-      return (
-        <View style={[viewStyles.speciesNearbyContainer, viewStyles.center]}>
-          <LoadingWheel color={colors.white} />
-        </View>
-      );
-    }
-    return <TapToLoad handlePress={startLoading} />;
   };
 
   return (
@@ -66,7 +48,11 @@ const SpeciesNearbyMatch = ( { ancestorId, latitude, longitude }: Props ) => {
       <StyledText style={[baseTextStyles.highlightTeal, textStyles.headerText]}>
         {i18n.t( "results.nearby" ).toLocaleUpperCase( )}
       </StyledText>
-      {renderSpecies( )}
+      {taxa ? (
+        <View style={[viewStyles.speciesNearbyContainer, viewStyles.center]}>
+          {renderTaxa( taxa )}
+        </View>
+      ) : <TapToLoad handlePress={loadTaxa} />}
     </>
   );
 };

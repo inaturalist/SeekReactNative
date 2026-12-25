@@ -53,8 +53,7 @@ const observations: typeof Observations = {
 
 const taxa: typeof Taxa = {
   autocompleteTaxa: nothing,
-  fetchNearbyTaxa: () => Promise.resolve( [] ),
-  fetchSpeciesNearby: () => Promise.resolve( [] ),
+  fetchSpeciesNearby: () => Promise.resolve( { status: "loaded", data: [] } ),
   fetchTaxon: nothing,
 };
 

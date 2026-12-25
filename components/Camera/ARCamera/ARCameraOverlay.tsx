@@ -14,6 +14,7 @@ import i18n from "../../../i18n";
 import { textStyles, viewStyles } from "../../../styles/camera/arCameraOverlay";
 import { colors } from "../../../styles/global";
 import { baseTextStyles } from "../../../styles/textStyles";
+import { loadedOr } from "../../../utility/asyncResult";
 import { useFetchUserSettings } from "../../../utility/customHooks/useFetchUserSettings";
 import { setCameraHelpText } from "../../../utility/textHelpers";
 import type { RootStackScreenProps } from "../../Navigation/types";
@@ -75,7 +76,7 @@ const ARCameraOverlay = ( {
   const { navigate } = useNavigation<RootStackScreenProps<"Camera">["navigation"]>( );
   const rankToRender = prediction?.rank;
   const helpText = setCameraHelpText( rankToRender );
-  const userSettings = useFetchUserSettings( );
+  const userSettings = loadedOr( useFetchUserSettings( ), null );
   const autoCapture = userSettings?.autoCapture;
   const [filterIndex, setFilterIndex] = useState<number | null>( null );
 

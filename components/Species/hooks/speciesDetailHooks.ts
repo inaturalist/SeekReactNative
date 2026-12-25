@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 
 import { fetchTaxon } from "../../../api/taxa";
 import i18n from "../../../i18n";
+import type { ApiError, AsyncResult } from "../../../types/asyncResult";
 import { withRateLimitRetry } from "../../../utility/apiRetry";
+import { settleApi } from "../../../utility/asyncResult";
+import { useAsyncResult } from "../../../utility/customHooks/useAsyncResult";
 
 interface Taxon {
   rank: string;
@@ -51,56 +54,39 @@ interface TaxonDetails {
   };
 }
 
-const useTaxonDetails = ( id: number ) => {
-  const [taxonDetails, setTaxonDetails] = useState<TaxonDetails | null>( null );
+const fetchTaxonDetails = async ( id: number ): Promise<TaxonDetails> => {
+  const response = await withRateLimitRetry( ( ) => fetchTaxon( id, { locale: i18n.locale } ) );
+  const taxa = response.results[0];
+  const scientificName = taxa.name;
+  const conservationStatus = taxa.taxon_photos[0]?.taxon.conservation_status;
 
-  useEffect( ( ) => {
-    let isActive = true;
+  const taxonPhotos = taxa.taxon_photos
+    .map( ( p ) => p.photo )
+    .filter( ( p ) => p.medium_url );
 
-    const fetchTaxonDetails = async ( ) => {
-      const localeParams = { locale: i18n.locale };
-
-      try {
-        const response = await withRateLimitRetry( ( ) => fetchTaxon( id, localeParams ) );
-        if ( !isActive ) { return; }
-        const taxa = response.results[0];
-        const scientificName = taxa.name;
-        const conservationStatus = taxa.taxon_photos[0]?.taxon.conservation_status;
-
-        const taxonPhotos = taxa.taxon_photos
-          .map( ( p ) => p.photo )
-          .filter( ( p ) => p.medium_url );
-
-        setTaxonDetails( {
-          taxon: {
-            id: taxa.id,
-            scientificName,
-            iconicTaxonId: taxa.iconic_taxon_id,
-          },
-          photos: taxonPhotos,
-          details: {
-            wikiUrl: taxa.wikipedia_url,
-            about: taxa.wikipedia_summary && taxa.wikipedia_summary,
-            timesSeen: taxa.observations_count,
-            ancestors: createTaxonomyList( taxa.ancestors, scientificName ),
-            stats: {
-              endangered: ( conservationStatus && conservationStatus.status_name === "endangered" ) || false,
-            },
-          },
-        } );
-      } catch ( e ) {
-        console.log( e, "couldn't fetch taxon details" );
-      }
-    };
-    fetchTaxonDetails( );
-
-    return ( ) => {
-      isActive = false;
-    };
-  }, [id] );
-
-  return taxonDetails;
+  return {
+    taxon: {
+      id: taxa.id,
+      scientificName,
+      iconicTaxonId: taxa.iconic_taxon_id,
+    },
+    photos: taxonPhotos,
+    details: {
+      wikiUrl: taxa.wikipedia_url,
+      about: taxa.wikipedia_summary && taxa.wikipedia_summary,
+      timesSeen: taxa.observations_count,
+      ancestors: createTaxonomyList( taxa.ancestors, scientificName ),
+      stats: {
+        endangered: ( conservationStatus && conservationStatus.status_name === "endangered" ) || false,
+      },
+    },
+  };
 };
+
+// after the id changes, the previous taxon's details stay until the new ones have loaded
+const useTaxonDetails = ( id: number ): AsyncResult<TaxonDetails, ApiError> => useAsyncResult(
+  useCallback( ( ) => settleApi( fetchTaxonDetails( id ), "taxon details" ), [id] )
+);
 
 export type { Photo, Taxon, TaxonDetails };
 export {

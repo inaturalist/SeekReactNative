@@ -1,14 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { autocompleteTaxa } from "../../../api/taxa";
 import i18n from "../../../i18n";
+import type { ApiError, AsyncResult, LocationError } from "../../../types/asyncResult";
+import { keepLoaded, settleApi, settleLocation } from "../../../utility/asyncResult";
+import { useAsyncResult } from "../../../utility/customHooks/useAsyncResult";
 import { capitalizeNames } from "../../../utility/helpers";
 import type { Coords } from "../../../utility/locationHelpers";
 import { fetchUserLocation } from "../../../utility/locationHelpers";
 import type { Suggestion } from "../types";
 
-const useSearchSpecies = ( speciesName: string | null ) => {
-  const [suggestions, setSuggestions] = useState<Suggestion[]>( [] );
+const useSearchSpecies = ( speciesName: string | null ): AsyncResult<Suggestion[], ApiError> => {
+  const [suggestions, setSuggestions] = useState<AsyncResult<Suggestion[], ApiError>>( { status: "loading" } );
 
   useEffect( ( ) => {
     const searchForSpecies = ( ) => {
@@ -20,8 +23,12 @@ const useSearchSpecies = ( speciesName: string | null ) => {
         locale: i18n.locale,
       };
 
-      autocompleteTaxa( params ).then( ( { results } ) => {
-        if ( results.length === 0 ) { return; }
+      settleApi( autocompleteTaxa( params ), "species" ).then( ( response ) => {
+        if ( response.status === "failed" ) {
+          setSuggestions( keepLoaded<Suggestion[], ApiError>( response ) );
+          return;
+        }
+        const { results } = response.data;
 
         const newSuggestions: Suggestion[] = results.map( ( s ) => {
           return {
@@ -37,8 +44,11 @@ const useSearchSpecies = ( speciesName: string | null ) => {
           };
         } );
 
-        setSuggestions( newSuggestions );
-      } ).catch( ( err: Error ) => console.log( err, "couldn't find species" ) );
+        // a name nothing matches yet keeps the last suggestions
+        setSuggestions( ( previous ) => ( newSuggestions.length === 0 && previous.status === "loaded"
+          ? previous
+          : { status: "loaded", data: newSuggestions } ) );
+      } );
     };
 
     searchForSpecies( );
@@ -47,27 +57,12 @@ const useSearchSpecies = ( speciesName: string | null ) => {
   return suggestions;
 };
 
-const useFetchUserLocation = ( ) => {
-  const [userCoords, setUserCoords] = useState<Coords | null>( null );
-  const fetchStarted = useRef( false );
+// GPS first, then the less accurate location from the network
+const loadUserLocation = ( ) => settleLocation(
+  fetchUserLocation( true ).catch( ( ) => fetchUserLocation( false ) ), "user coords"
+);
 
-  useEffect( ( ) => {
-    if ( !userCoords && !fetchStarted.current ) {
-      fetchStarted.current = true;
-      fetchUserLocation( true ).then( ( coords ) => {
-        setUserCoords( coords );
-      } ).catch( ( err ) => {
-        if ( err ) {
-          fetchUserLocation( false ).then( ( coords ) => {
-            setUserCoords( coords );
-          } ).catch( ( ) => console.log( "couldn't fetch user coords" ) );
-        }
-      } );
-    }
-  }, [userCoords] );
-
-  return userCoords;
-};
+const useFetchUserLocation = ( ): AsyncResult<Coords, LocationError> => useAsyncResult( loadUserLocation );
 
 export {
   useFetchUserLocation,

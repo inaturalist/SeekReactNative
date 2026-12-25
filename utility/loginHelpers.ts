@@ -1,7 +1,10 @@
 
+import type { TokenError } from "../api/jwt";
 import { fetchJSONWebToken } from "../api/jwt";
 import { fetchUserMe } from "../api/users";
+import type { ApiError, SettledResult } from "../types/asyncResult";
 import type { INatProfile } from "../types/domain";
+import { settleApi } from "./asyncResult";
 
 const checkIsEmailValid = ( email: string ): boolean => {
   if ( email && email.length > 5 ) {
@@ -21,16 +24,12 @@ const formatError = ( error: string ): string => {
   return newError || error;
 };
 
-const fetchUserProfile = async ( login: string ): Promise<INatProfile | null> => {
-  try {
-    const apiToken = await fetchJSONWebToken( login );
-    if ( typeof apiToken !== "string" ) { return null; }
-    const options = { api_token: apiToken };
-    const { results } = await fetchUserMe( options );
-    return results[0];
-  } catch ( _e ) {
-    return null;
-  }
+const fetchUserProfile = async ( login: string ): Promise<SettledResult<INatProfile, ApiError | TokenError>> => {
+  const token = await fetchJSONWebToken( login );
+  if ( token.status === "failed" ) { return token; }
+  // the server doesn't know this user
+  if ( !token.data ) { return { status: "failed", error: { type: "login" } }; }
+  return settleApi( fetchUserMe( { api_token: token.data } ).then( ( { results } ) => results[0] ), "the user's profile" );
 };
 
 export {

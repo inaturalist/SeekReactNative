@@ -1,8 +1,11 @@
 import { useNetInfo } from "@react-native-community/netinfo";
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 
 import { searchObservations } from "../../../api/observations";
 import i18n from "../../../i18n";
+import type { ApiError, AsyncResult } from "../../../types/asyncResult";
+import { settleApi } from "../../../utility/asyncResult";
+import { useAsyncResult } from "../../../utility/customHooks/useAsyncResult";
 import { capitalizeNames, shuffleList } from "../../../utility/helpers";
 import { localizeAttributions } from "../../../utility/photoHelpers";
 
@@ -12,71 +15,53 @@ interface ProjectPhoto {
   attribution: string;
 }
 
-const useFetchPhotos = ( ): ProjectPhoto[] => {
-  const netInfo = useNetInfo();
-  const { isConnected } = netInfo;
+const fetchProjectPhotos = async ( ): Promise<ProjectPhoto[]> => {
+  const { results } = await searchObservations( {
+    project_id: 29905,
+    photos: true,
+    quality_grade: "research",
+    lrank: "species",
+    hrank: "species",
+    locale: i18n.locale,
+  } );
+  const taxa = results.flatMap( ( r ) => r.taxon ?? [] );
 
-  const [photos, setPhotos] = useState<ProjectPhoto[]>( [] );
+  const projectPhotos: ProjectPhoto[] = [];
 
-  useEffect( ( ) => {
-    if ( !isConnected ) {return;}
-    let isCurrent = true;
+  taxa.forEach( photo => {
+    const { defaultPhoto } = photo;
 
-    const fetchProjectPhotos = ( ) => {
-      const params = {
-        project_id: 29905,
-        photos: true,
-        quality_grade: "research",
-        lrank: "species",
-        hrank: "species",
-        locale: i18n.locale,
-      };
+    if ( !defaultPhoto ) {
+      return;
+    }
 
-      searchObservations( params ).then( ( { results } ) => {
-        const taxa = results.flatMap( ( r ) => r.taxon ?? [] );
-
-        const projectPhotos: ProjectPhoto[] = [];
-
-        taxa.forEach( photo => {
-          const { defaultPhoto } = photo;
-
-          if ( !defaultPhoto ) {
-            return;
-          }
-
-          if ( defaultPhoto.original_dimensions ) {
-            // some original dimensions can be null
-            if ( defaultPhoto.original_dimensions.width > defaultPhoto.original_dimensions.height ) {
-              projectPhotos.push( {
-                photoUrl: defaultPhoto.medium_url,
-                commonName: photo.preferred_common_name
-                  ? capitalizeNames( photo.preferred_common_name )
-                  : capitalizeNames( photo.iconic_taxon_name ),
-                attribution: localizeAttributions(
-                  defaultPhoto.attribution,
-                  defaultPhoto.license_code,
-                  "iNatStats"
-                ),
-              } );
-            }
-          }
+    if ( defaultPhoto.original_dimensions ) {
+      // some original dimensions can be null
+      if ( defaultPhoto.original_dimensions.width > defaultPhoto.original_dimensions.height ) {
+        projectPhotos.push( {
+          photoUrl: defaultPhoto.medium_url,
+          commonName: photo.preferred_common_name
+            ? capitalizeNames( photo.preferred_common_name )
+            : capitalizeNames( photo.iconic_taxon_name ),
+          attribution: localizeAttributions(
+            defaultPhoto.attribution,
+            defaultPhoto.license_code,
+            "iNatStats"
+          ),
         } );
+      }
+    }
+  } );
 
-        const randomEightPhotos = shuffleList( projectPhotos ).splice( 0, 8 );
-        if ( isCurrent ) {
-          setPhotos( randomEightPhotos );
-        }
-      } ).catch( ( e: unknown ) => console.log( e, "couldn't fetch project photos" ) );
-    };
+  return shuffleList( projectPhotos ).splice( 0, 8 );
+};
 
-    fetchProjectPhotos( );
+const useFetchPhotos = ( ): AsyncResult<ProjectPhoto[], ApiError> => {
+  const { isConnected } = useNetInfo( );
 
-    return ( ) => {
-      isCurrent = false;
-    };
-  }, [isConnected] );
-
-  return photos;
+  return useAsyncResult( useCallback( ( ) => (
+    isConnected ? settleApi( fetchProjectPhotos( ), "project photos" ) : null
+  ), [isConnected] ) );
 };
 
 export {

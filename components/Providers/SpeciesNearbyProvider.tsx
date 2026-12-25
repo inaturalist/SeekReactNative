@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from "react";
 import React, { useState } from "react";
 
-import type { ApiError, AsyncResult } from "../../types/asyncResult";
+import type { ApiError, AsyncResult, LocationError } from "../../types/asyncResult";
 import type { NearbyTaxon } from "../../types/domain";
 import { useLocationName } from "../../utility/customHooks";
 
@@ -15,7 +15,7 @@ interface SpeciesNearbyState {
   taxa: AsyncResult<NearbyTaxon[], SpeciesNearbyFailure>;
 }
 interface SpeciesNearby extends SpeciesNearbyState {
-  location: string | null;
+  location: AsyncResult<string, LocationError>;
 }
 const SpeciesNearbyContext = React.createContext<
   {

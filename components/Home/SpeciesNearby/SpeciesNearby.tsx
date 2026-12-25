@@ -9,6 +9,7 @@ import { colors } from "../../../styles/global";
 import { viewStyles } from "../../../styles/home/speciesNearby";
 import { baseTextStyles } from "../../../styles/textStyles";
 import assertNever from "../../../utility/assertNever";
+import { loadedOr } from "../../../utility/asyncResult";
 import { useLocationPermission } from "../../../utility/customHooks";
 import { taxonIds } from "../../../utility/dictionaries/taxonomyDicts";
 import { fetchTruncatedUserLocation } from "../../../utility/locationHelpers";
@@ -147,7 +148,7 @@ const SpeciesNearby = ( ) => {
       </StyledText>
       <LocationPickerButton
         disabled={taxa.status === "failed" && taxa.error.type === "offline"}
-        location={speciesNearby.location}
+        location={loadedOr( speciesNearby.location, null )}
         openLocationPicker={openLocationPicker}
       />
       <TaxonPicker

@@ -7,9 +7,12 @@ import { LineChart, XAxis } from "react-native-svg-charts";
 import { colors } from "../../../styles/global";
 import styles from "../../../styles/species/speciesChart";
 import { baseTextStyles } from "../../../styles/textStyles";
+import type { ApiError, AsyncResult } from "../../../types/asyncResult";
+import { loadedOr } from "../../../utility/asyncResult";
 import { useFetchUserSettings } from "../../../utility/customHooks/useFetchUserSettings";
 import type { MaybeRegion } from "../../../utility/customHooks/useRegion";
 import { createShortMonthsList } from "../../../utility/dateHelpers";
+import type { HistogramDataPoint } from "../../../utility/speciesDetailHelpers";
 import { fetchHistogram } from "../../../utility/speciesDetailHelpers";
 import SpeciesDetailCard from "../../UIComponents/SpeciesDetailCard";
 
@@ -18,13 +21,10 @@ interface Props {
   readonly region: MaybeRegion;
 }
 
-interface Datum {
-  month: number;
-  count: number;
-}
+const noData: HistogramDataPoint[] = [];
 
 interface DecoratorProps {
-  readonly data: Datum[];
+  readonly data: HistogramDataPoint[];
   // LineChart passes these to its children
   x?: ( _: number ) => NumberProp;
   y?: ( _: number ) => NumberProp;
@@ -41,9 +41,10 @@ const Decorator = ( { data, x, y }: DecoratorProps ) => x && y && data.map( ( va
 ) );
 
 const SpeciesChart = ( { id, region }: Props ) => {
-  const settings = useFetchUserSettings( ) as { localSeasonality?: boolean };
+  const settings = loadedOr( useFetchUserSettings( ), null );
   const localSeasonality = settings?.localSeasonality;
-  const [data, setData] = useState<Datum[]>( [] );
+  const [histogram, setHistogram] = useState<AsyncResult<HistogramDataPoint[], ApiError>>( { status: "loading" } );
+  const data = loadedOr( histogram, noData );
   // the histogram is fetched once, the first time the settings allow it
   const fetchStarted = useRef( false );
 
@@ -59,11 +60,11 @@ const SpeciesChart = ( { id, region }: Props ) => {
     }
     fetchStarted.current = true;
     fetchHistogram( id, localSeasonality && region.latitude !== undefined ? region : undefined )
-      .then( ( chartData ) => setData( chartData as Datum[] ) );
+      .then( setHistogram );
   }, [id, localSeasonality, region] );
 
-  const xAccessor = ( { item }: { item: Datum } ) => item.month;
-  const yAccessor = ( { item }: { item: Datum } ) => item.count;
+  const xAccessor = ( { item }: { item: HistogramDataPoint } ) => item.month;
+  const yAccessor = ( { item }: { item: HistogramDataPoint } ) => item.count;
   const lineChartSvg = { stroke: colors.seekForestGreen };
 
   const xAxis = useMemo( ( ) => {

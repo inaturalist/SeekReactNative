@@ -12,6 +12,7 @@ import i18n from "../../../i18n";
 import { colors } from "../../../styles/global";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/home/locationPicker";
 import { baseTextStyles } from "../../../styles/textStyles";
+import { loadedOr } from "../../../utility/asyncResult";
 import { createAlertUserLocationOnMaps, fetchCoordsByLocationName, fetchLocationName, fetchTruncatedUserLocation, truncateCoordinates } from "../../../utility/locationHelpers";
 import { useSpeciesNearby } from "../../Providers/SpeciesNearbyProvider";
 import BackArrow from "../../UIComponents/Buttons/BackArrowModal";
@@ -40,7 +41,7 @@ const LocationPicker = ( {
     latitude,
     longitude,
   } );
-  const [inputLocation, setInputLocation] = useState( location );
+  const [inputLocation, setInputLocation] = useState( loadedOr( location, null ) );
 
   const setCoordsByLocationName = async ( newLocation: string ) => {
     const { placeName, position } = await fetchCoordsByLocationName( newLocation );

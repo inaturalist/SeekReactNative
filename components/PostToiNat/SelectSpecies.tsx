@@ -18,6 +18,7 @@ import { colors } from "../../styles/global";
 import { imageStyles, textStyles, viewStyles } from "../../styles/posting/selectSpecies";
 import { baseTextStyles } from "../../styles/textStyles";
 import type { PostTaxon } from "../../types/domain";
+import { loadedOr } from "../../utility/asyncResult";
 import { iconicScientificNames, iconicTaxonDictSelectSpecies } from "../../utility/dictionaries/taxonomyDicts";
 import { capitalizeNames } from "../../utility/helpers";
 import GreenText from "../UIComponents/GreenText";
@@ -65,7 +66,7 @@ const SelectSpecies = ( {
     };
   } );
 
-  const suggestions = useSearchSpecies( textInput );
+  const suggestions = loadedOr( useSearchSpecies( textInput ), [] );
 
   let data: Suggestion[] = [];
   if ( suggestions.length === 0 ) {

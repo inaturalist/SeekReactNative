@@ -13,6 +13,7 @@ import { showStoreReview } from "../../localCollection/reviews";
 import type { BadgePOJO, ChallengePOJO } from "../../localCollection/types";
 import type { Observation } from "../../types/domain";
 import assertNever from "../../utility/assertNever";
+import { loadedOr } from "../../utility/asyncResult";
 import { useCommonName } from "../../utility/customHooks/useCommonName";
 import { setChallengeProgress, setRoute, StoredRoutes } from "../../utility/deviceSettings";
 import ChallengeEarnedModal from "../Modals/ChallengeEarnedModal";
@@ -135,7 +136,7 @@ const MatchModals = ( {
   const seenDate = taxon && taxon.seenDate;
   const taxaId = taxon && taxon.taxaId;
 
-  const commonName = useCommonName( taxaId );
+  const commonName = loadedOr( useCommonName( taxaId ), undefined );
 
   const [state, dispatch] = useReducer( reducer, initialState );
   const {

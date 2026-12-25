@@ -9,7 +9,10 @@ import { searchObservations } from "../api/observations";
 import i18n from "../i18n";
 import { saveObservationCount } from "../localCollection/login";
 import { speciesCount } from "../localCollection/observations";
+import type { ApiError, AsyncResult, LocalCollectionError, LocationError, SettledResult } from "../types/asyncResult";
 import { checkLocationPermissions } from "./androidHelpers.android";
+import { settleApi, settleLocal, settleLocation } from "./asyncResult";
+import { useAsyncResult } from "./customHooks/useAsyncResult";
 import type { TruncatedCoords } from "./locationHelpers";
 import { fetchLocationName, fetchTruncatedUserLocation } from "./locationHelpers";
 
@@ -37,25 +40,19 @@ const useScrollToTop = (
   }, [route, navigation, scrollToTop] );
 };
 
-const useLocationName = ( latitude: number | null, longitude: number | null ): string | null => {
-  const [location, setLocation] = useState<string | null>( null );
+const useLocationName = ( latitude: number | null, longitude: number | null ): AsyncResult<string, LocationError> => {
+  const [location, setLocation] = useState<AsyncResult<string, LocationError>>( { status: "loading" } );
 
   useEffect( () => {
     let isCurrent = true;
 
     // reverseGeocodeLocation
-    fetchLocationName( latitude, longitude ).then( ( locationName: string | null ) => {
-      if ( isCurrent ) {
-        if ( locationName === null ) {
-          setLocation( i18n.t( "location_picker.undefined" ) ); // for oceans
-        } else {
-          setLocation( locationName );
-        }
-      }
-    } ).catch( () => {
-      if ( isCurrent ) {
-        setLocation( null );
-      }
+    settleLocation(
+      fetchLocationName( latitude, longitude )
+        .then( ( name ) => name ?? i18n.t( "location_picker.undefined" ) ), // for oceans
+      "location name"
+    ).then( ( result ) => {
+      if ( isCurrent ) { setLocation( result ); }
     } );
 
     return () => {
@@ -95,30 +92,24 @@ const useLocationPermission = (): boolean | null => {
   return granted;
 };
 
-const useTruncatedUserCoords = ( granted: boolean | null ): TruncatedCoords | null => {
-  const [coords, setCoords] = useState<TruncatedCoords | null>( null );
+const useTruncatedUserCoords = ( granted: boolean | null ): AsyncResult<TruncatedCoords, LocationError> => {
+  const [coords, setCoords] = useState<AsyncResult<TruncatedCoords, LocationError>>( { status: "loading" } );
   const locationDenied = Platform.OS === "android" && !granted;
+  const latitude = coords.status === "loaded" ? coords.data.latitude : null;
 
-  // reset while rendering when Android location permission is missing
-  if ( locationDenied && coords ) {
-    setCoords( null );
+  // set while rendering when Android location permission is missing; granted is null until that is known
+  if ( locationDenied && granted === false && coords.status !== "failed" ) {
+    setCoords( { status: "failed", error: { type: "location" } } );
   }
 
   useEffect( ( ) => {
     let isCurrent = true;
 
     const fetchCoords = async ( ) => {
-      try {
-        const userCoords = await fetchTruncatedUserLocation( );
-
-        // this stops this hook from rerunning a bunch of times
-        if ( !coords || ( userCoords.latitude !== coords.latitude ) ) {
-          if ( isCurrent ) {
-            setCoords( userCoords );
-          }
-        }
-      } catch ( _e ) {
-        setCoords( null );
+      const result = await settleLocation( fetchTruncatedUserLocation( ), "user location" );
+      // this stops this hook from rerunning a bunch of times
+      if ( isCurrent && !( result.status === "loaded" && result.data.latitude === latitude ) ) {
+        setCoords( result );
       }
     };
 
@@ -130,7 +121,7 @@ const useTruncatedUserCoords = ( granted: boolean | null ): TruncatedCoords | nu
     return ( ) => {
       isCurrent = false;
     };
-  }, [granted, locationDenied, coords] );
+  }, [granted, locationDenied, latitude] );
 
   return coords;
 };
@@ -172,64 +163,28 @@ const useUploadedObservationCount = ( {
   username: string | null | undefined;
   year?: number;
   triggerReload?: boolean;
-} ): number | null => {
-  const [observationCount, setObservationCount] = useState<number | null>( null );
+} ): AsyncResult<number, ApiError | LocalCollectionError> => useAsyncResult( useCallback( () => {
+  if ( !login || !username ) { return null; }
 
-  const updateSavedLogin = async ( newCount: number ) => {
-    try {
-      return await saveObservationCount( newCount );
-    } catch ( _e ) {
-      console.log( "couldn't update saved login" );
-    }
+  const fetchObservationsMadeViaSeek = async ( ): Promise<SettledResult<number, ApiError | LocalCollectionError>> => {
+    // TODO: rewrite to not use API request but local data only, otherwise data from other phones (but same login) would also show here
+    const count = await settleApi( searchObservations( {
+      oauth_application_id: 333,
+      user_id: username,
+      ...( year && { year } ),
+    } ).then( ( { total_results } ) => total_results ), "the number of posted observations" );
+
+    return count.status === "loaded" && !year
+      ? settleLocal( saveObservationCount( count.data ), "saving the number of posted observations" )
+      : count;
   };
+  return fetchObservationsMadeViaSeek( );
+}, [login, username, year] ), triggerReload );
 
-  useEffect( () => {
-    let isCurrent = true;
-
-    const fetchObservationsMadeViaSeek = async ( userId: string ) => {
-      // TODO: rewrite to not use API request but local data only, otherwise data from other phones (but same login) would also show here
-      const params: { oauth_application_id: number; user_id: string; year?: number } = {
-        oauth_application_id: 333,
-        user_id: userId,
-      };
-      if ( year ) {
-        params.year = year;
-      }
-      const response = await searchObservations( params );
-
-      let count: number | undefined = response.total_results;
-      if ( !year ) {
-        count = await updateSavedLogin( count );
-      }
-
-      if ( isCurrent ) {
-        setObservationCount( count ?? null );
-      }
-    };
-
-    if ( login && username ) {
-      fetchObservationsMadeViaSeek( username );
-    }
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [login, username, year, triggerReload] );
-
-  return observationCount;
-};
+const loadSpeciesCount = ( ) => settleLocal( speciesCount( ), "species count" );
 
 // TODO: this is the same as in useFetchAchievements
-const useSpeciesCount = (): number | null => {
-  const [count, setCount] = useState<number | null>( null );
-  useEffect( () => {
-    speciesCount( ).then( setCount ).catch( ( e ) => {
-      console.log( e, "couldn't open realm for fetching species count" );
-    } );
-  }, [] );
-
-  return count;
-};
+const useSpeciesCount = (): AsyncResult<number, LocalCollectionError> => useAsyncResult( loadSpeciesCount );
 
 const useIsForeground = (): boolean => {
   const [isForeground, setIsForeground] = useState<boolean>( true );

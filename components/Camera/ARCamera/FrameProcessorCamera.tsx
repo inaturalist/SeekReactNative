@@ -6,6 +6,7 @@ import type { CameraDevice, CameraPhotoOutput, CameraRef } from "react-native-vi
 import { scheduleOnRN } from "react-native-worklets";
 
 import { LogLevels, logToApi } from "../../../api/log";
+import { loadedOr } from "../../../utility/asyncResult";
 import type { LogMessage } from "../../../utility/cameraHelpers";
 import {
   useIsForeground,
@@ -63,7 +64,7 @@ const FrameProcessorCamera = ( props: Props ) => {
   const isFocused = useIsFocused( );
   const isForeground = useIsForeground( );
 
-  const coords = useTruncatedUserCoords( hasPermission );
+  const coords = loadedOr( useTruncatedUserCoords( hasPermission ), null );
   
   const cameraRef = useRef<CameraRef>( null );
   const framesProcessingTime = useRef<number[]>( [] );

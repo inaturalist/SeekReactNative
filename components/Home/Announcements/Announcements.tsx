@@ -12,11 +12,14 @@ import { View } from "react-native";
 import { WebView } from "react-native-webview";
 
 import { dismissAnnouncement, searchAnnouncements } from "../../../api/announcements";
+import type { TokenError } from "../../../api/jwt";
 import { fetchJSONWebToken } from "../../../api/jwt";
 import type { ApiAnnouncement } from "../../../api/types";
 import i18n from "../../../i18n";
 import { textStyles, viewStyles } from "../../../styles/home/announcements";
 import { baseTextStyles } from "../../../styles/textStyles";
+import type { ApiError, AsyncResult, SettledResult } from "../../../types/asyncResult";
+import { keepLoaded, loadedOr, settleApi } from "../../../utility/asyncResult";
 import { fetchAccessToken } from "../../../utility/deviceSettings";
 import type { DrawerStackScreenProps } from "../../Navigation/types";
 import { useUser } from "../../Providers/UserLoginProvider";
@@ -43,8 +46,39 @@ const AutoheightWebView = ( webshellProps: React.ComponentProps<typeof Webshell>
 };
 
 
+type AnnouncementsError = ApiError | TokenError;
+
+const fetchApiToken = async ( ): Promise<SettledResult<string, TokenError>> => {
+  const token = await fetchJSONWebToken( await fetchAccessToken( ) );
+  // the server gives no token to a user it doesn't know
+  if ( token.status === "failed" ) { return token; }
+  return token.data ? { status: "loaded", data: token.data } : { status: "failed", error: { type: "login" } };
+};
+
+const loadAnnouncements = async ( locale: string ): Promise<SettledResult<ApiAnnouncement[], AnnouncementsError>> => {
+  const token = await fetchApiToken( );
+  if ( token.status === "failed" ) { return token; }
+  const params = {
+    fields: "body,dismissible,start,end,placement",
+    placement: "mobile",
+    locale,
+    per_page: 20,
+  };
+  return settleApi( searchAnnouncements( params, { api_token: token.data } ).then( ( { results } ) => (
+    // TODO: .then also returns total_results; if > results, should we paginate and get more?
+    // Array of { id, body, dismissible }
+    results
+      // Filter by placement on mobile home screen
+      .filter( ( r ) => r.placement === "mobile/home" )
+      // Sort by start date, oldest first
+      .sort( ( a, b ) => new Date( a.start ).getTime( ) - new Date( b.start ).getTime( ) )
+  ) ), "announcements" );
+};
+
 const Announcements = ( ) => {
-  const [announcements, setAnnouncements] = React.useState<ApiAnnouncement[] | undefined>( undefined );
+  const [result, setAnnouncements] = React.useState<AsyncResult<ApiAnnouncement[], AnnouncementsError>>( { status: "loading" } );
+  // TODO: handle error
+  const announcements = loadedOr( result, [] );
 
   const netInfo = useNetInfo();
   const { isConnected } = netInfo;
@@ -57,32 +91,8 @@ const Announcements = ( ) => {
 
   const locale = i18n.locale;
 
-  const fetchAnnouncements = useCallback( async ( ) => {
-    const params = {
-      fields: "body,dismissible,start,end,placement",
-      placement: "mobile",
-      locale,
-      per_page: 20,
-    };
-    const accessToken = await fetchAccessToken();
-    const apiToken = await fetchJSONWebToken( accessToken );
-    if ( typeof apiToken !== "string" ) { return; }
-    const options = { api_token: apiToken };
-    searchAnnouncements( params, options )
-      .then( ( { results } ) => {
-        // TODO: .then also returns total_results; if > results, should we paginate and get more?
-        // Array of { id, body, dismissible }
-        const homeAnnouncements = results
-          // Filter by placement on mobile home screen
-          .filter( ( r ) => r.placement === "mobile/home" )
-          // Sort by start date, oldest first
-          .sort( ( a, b ) => new Date( a.start ).getTime( ) - new Date( b.start ).getTime( ) );
-        setAnnouncements( homeAnnouncements );
-      } )
-      .catch( ( err: unknown ) => {
-        // TODO: handle error
-        console.log( err, "err fetching announcements" );
-      } );
+  const fetchAnnouncements = useCallback( ( ) => {
+    loadAnnouncements( locale ).then( ( next ) => setAnnouncements( keepLoaded( next ) ) );
   }, [locale] );
 
   const { userProfile } = useUser( );
@@ -100,7 +110,7 @@ const Announcements = ( ) => {
   }, [isConnected, login, locale, fetchAnnouncements] );
 
 
-  const showCard = isConnected && announcements && announcements.length > 0 && !!userProfile;
+  const showCard = isConnected && announcements.length > 0 && !!userProfile;
   if ( !showCard ) {
     return null;
   }
@@ -109,15 +119,13 @@ const Announcements = ( ) => {
   const { id, dismissible, body } = topAnnouncement;
 
   const dismiss = async ( ) => {
-    const accessToken = await fetchAccessToken();
-    const apiToken = await fetchJSONWebToken( accessToken );
-    if ( typeof apiToken !== "string" ) { return; }
-    const options = { api_token: apiToken };
-    dismissAnnouncement( { id }, options )
+    const token = await fetchApiToken( );
+    if ( token.status === "failed" ) { return; }
+    dismissAnnouncement( { id }, { api_token: token.data } )
       .then( ( ) => {
         // Optimistically remove the announcement from the list in state
         const newAnnouncements = announcements.filter( ( a ) => a.id !== id );
-        setAnnouncements( newAnnouncements );
+        setAnnouncements( { status: "loaded", data: newAnnouncements } );
 
         // Refetch announcements
         fetchAnnouncements();

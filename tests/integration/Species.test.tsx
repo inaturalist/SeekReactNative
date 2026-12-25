@@ -1,9 +1,10 @@
 import { exists } from "@dr.pogodin/react-native-fs";
 import Clipboard from "@react-native-clipboard/clipboard";
-import { Dimensions } from "react-native";
+import { ActivityIndicator, Dimensions } from "react-native";
 import Geolocation from "react-native-geolocation-service";
 import MapView from "react-native-maps";
 
+import * as identificationsApi from "../../api/identifications";
 import * as observationsApi from "../../api/observations";
 import * as taxaApi from "../../api/taxa";
 import type { ApiPhoto, ApiResponse, ApiTaxon, ApiTaxonDetails } from "../../api/types";
@@ -94,6 +95,25 @@ describe( "Species", () => {
     expect( Clipboard.setString ).toHaveBeenCalledWith( "Quercus alba" );
     expect( screen.getByText( "COPIED!" ) ).toBeOnTheScreen();
     await waitFor( () => expect( screen.queryByText( "COPIED!" ) ).not.toBeOnTheScreen() );
+  } );
+
+  it( "leaves out what the server fails to answer, and keeps the rest", async () => {
+    const down = new Error( "Network request failed" );
+    jest.spyOn( observationsApi, "fetchObservationsHistogram" ).mockRejectedValue( down );
+    jest.spyOn( observationsApi, "fetchSpeciesCounts" ).mockRejectedValue( down );
+    jest.spyOn( observationsApi, "searchObservations" ).mockRejectedValue( down );
+    let failSimilarSpecies = () => {};
+    jest.spyOn( identificationsApi, "fetchSimilarSpecies" )
+      .mockReturnValue( new Promise( ( _resolve, reject ) => { failSimilarSpecies = () => reject( down ); } ) );
+    await openSeenOak( { latitude: 37.5, longitude: -122.5 } );
+
+    expect( await screen.findByText( "SIMILAR SPECIES" ) ).toBeOnTheScreen();
+    expect( screen.UNSAFE_queryAllByType( ActivityIndicator ) ).toHaveLength( 1 );
+    await act( async () => failSimilarSpecies() );
+    expect( screen.UNSAFE_queryAllByType( ActivityIndicator ) ).toHaveLength( 0 );
+    expect( screen.getByText( "TAXONOMY" ) ).toBeOnTheScreen();
+    expect( screen.queryByText( "SEASONALITY" ) ).not.toBeOnTheScreen();
+    expect( screen.queryByText( "Worldwide" ) ).not.toBeOnTheScreen();
   } );
 
   describe( "the location its map and numbers are for", () => {

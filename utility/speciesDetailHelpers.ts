@@ -1,6 +1,8 @@
 import { fetchObservationsHistogram } from "../api/observations";
 import type { ApiHistogramResponse, ApiObservationsHistogramParams } from "../api/types";
+import type { ApiError, SettledResult } from "../types/asyncResult";
 import { withRateLimitRetry } from "./apiRetry";
+import { settleApi } from "./asyncResult";
 
 interface HistogramDataPoint {
   month: number;
@@ -21,7 +23,7 @@ const createHistogramChartData = ( results: ApiHistogramResponse["results"] ): H
   } );
 };
 
-const fetchHistogram = async ( id: number, region?: Region ): Promise<HistogramDataPoint[]> => {
+const fetchHistogram = ( id: number, region?: Region ): Promise<SettledResult<HistogramDataPoint[], ApiError>> => {
   const params: ApiObservationsHistogramParams = {
     date_field: "observed",
     interval: "month_of_year",
@@ -34,14 +36,13 @@ const fetchHistogram = async ( id: number, region?: Region ): Promise<HistogramD
     params.radius = 50;
   }
 
-  try {
-    const { results } = await withRateLimitRetry( ( ) => fetchObservationsHistogram( params ) );
-    return createHistogramChartData( results );
-  } catch ( _e ) {
-    return [];
-  }
+  return settleApi(
+    withRateLimitRetry( ( ) => fetchObservationsHistogram( params ) ).then( ( { results } ) => createHistogramChartData( results ) ),
+    "observations histogram"
+  );
 };
 
+export type { HistogramDataPoint };
 export {
   fetchHistogram,
 };

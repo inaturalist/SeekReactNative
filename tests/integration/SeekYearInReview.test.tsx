@@ -12,7 +12,7 @@ import badges from "../../assets/badges";
 import type { ObservationPOJO } from "../../localCollection/types";
 import { makeBadge, makeChallenge, makeObservation, makeTaxon } from "../factories";
 import { seedLocalCollection } from "../helpers/localCollection";
-import { fireEvent, imageSources, renderApp, screen, topToBottom, waitFor, within } from "../helpers/renderApp";
+import { act, fireEvent, imageSources, renderApp, screen, topToBottom, waitFor, within } from "../helpers/renderApp";
 import { setToday } from "../helpers/setToday";
 import { signIn } from "../helpers/signIn";
 
@@ -132,6 +132,8 @@ describe( "Year in Review", () => {
     const top = Math.min( ...heights );
     const observationsAt = heights.map( ( y ) => Math.round( 3 * ( none - y ) / ( none - top ) ) );
     expect( observationsAt ).toEqual( [0, 1, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0] );
+    // the observations' photos are still being looked up
+    await act( async () => { await Promise.resolve(); } );
   } );
 
   it( "maps the observations that have a location, and opens the full map", async () => {

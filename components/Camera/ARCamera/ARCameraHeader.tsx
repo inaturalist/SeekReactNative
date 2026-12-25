@@ -7,6 +7,7 @@ import { getTaxonCommonName } from "../../../localCollection/commonNames";
 import { textStyles, viewStyles } from "../../../styles/camera/arCameraHeader";
 import { colors } from "../../../styles/global";
 import { baseTextStyles } from "../../../styles/textStyles";
+import { loadedOr } from "../../../utility/asyncResult";
 import { useFetchUserSettings } from "../../../utility/customHooks/useFetchUserSettings";
 import { ranks } from "../../../utility/dictionaries/taxonomyDicts";
 import { useAppOrientation } from "../../Providers/AppOrientationProvider";
@@ -22,7 +23,7 @@ const ARCameraHeader = ( { prediction }: Props ) => {
   const { isLandscape } = useAppOrientation( );
   const rankToRender = prediction?.rank || null;
   const [commonName, setCommonName] = useState<string | void | null>( null );
-  const settings = useFetchUserSettings( );
+  const settings = loadedOr( useFetchUserSettings( ), null );
   const scientificNames = settings?.scientificNames;
   const showScientificName = scientificNames || !commonName;
 

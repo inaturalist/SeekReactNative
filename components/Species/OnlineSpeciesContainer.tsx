@@ -4,6 +4,7 @@ import { View } from "react-native";
 import i18n from "../../i18n";
 import { textStyles, viewStyles } from "../../styles/species/species";
 import { baseTextStyles } from "../../styles/textStyles";
+import { loadedOr } from "../../utility/asyncResult";
 import {
   useLocationPermission,
   useTruncatedUserCoords,
@@ -44,10 +45,10 @@ const OnlineSpeciesContainer = ( {
     timesSeen,
   } = details;
 
-  const seenTaxa = useSeenTaxa( id );
+  const seenTaxa = loadedOr( useSeenTaxa( id ), null );
   const seenDate = ( seenTaxa && seenTaxa.date ) ? formatShortMonthDayYear( seenTaxa.date ) : null;
   const granted = useLocationPermission( );
-  const coords = useTruncatedUserCoords( granted );
+  const coords = loadedOr( useTruncatedUserCoords( granted ), null );
   const region = useRegion( coords, seenTaxa );
 
   const renderHumanCard = ( ) => {

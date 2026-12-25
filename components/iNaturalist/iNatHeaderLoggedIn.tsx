@@ -4,6 +4,7 @@ import LinearGradient from "react-native-linear-gradient";
 
 import { colors } from "../../styles/global";
 import { viewStyles } from "../../styles/iNaturalist/iNatStats";
+import { loadedOr } from "../../utility/asyncResult";
 import { useUploadedObservationCount } from "../../utility/customHooks";
 import { useAppOrientation } from "../Providers/AppOrientationProvider";
 import { useUser } from "../Providers/UserLoginProvider";
@@ -15,11 +16,11 @@ const INatHeaderLoggedIn = ( ) => {
   const [triggerReload, setTriggerReload] = useState( false );
   const { userProfile, login } = useUser( );
   const { isTablet } = useAppOrientation( );
-  const count = useUploadedObservationCount( {
+  const count = loadedOr( useUploadedObservationCount( {
     login,
     username: userProfile?.login,
     triggerReload,
-  } );
+  } ), null );
 
   const reload = () => { setTriggerReload( !triggerReload ); };
 

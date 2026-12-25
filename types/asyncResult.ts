@@ -11,3 +11,15 @@ export interface ApiError {
   // offline: no connection; downtime: the server is down
   type: "offline" | "downtime" | "unknown";
 }
+
+// Why the local collection could not be read
+export interface LocalCollectionError { type: "unreadable" }
+
+// The observation has no photo, or its file could not be read
+export interface PhotoError { type: "noPhoto" }
+
+// The log files could not be read
+export interface LogFilesError { type: "logFiles" }
+
+// The device gave no location, or no name for one
+export interface LocationError { type: "location" }

@@ -30,7 +30,7 @@ const checkLocationPermissions = async ( ): Promise<boolean> => {
   }
 };
 
-const checkSavePermissions = async ( ): Promise<boolean | string> => {
+const checkSavePermissions = async ( ): Promise<boolean> => {
   const { PERMISSIONS, RESULTS } = PermissionsAndroid;
 
   const usesAndroid10Permissions = Platform.OS === "android" && Platform.Version <= 29;
@@ -43,10 +43,7 @@ const checkSavePermissions = async ( ): Promise<boolean | string> => {
     } else {
       granted = await PermissionsAndroid.request( PERMISSIONS.READ_MEDIA_IMAGES );
     }
-    if ( granted === RESULTS.GRANTED ) {
-      return true;
-    }
-    return "gallery";
+    return granted === RESULTS.GRANTED;
   } catch ( _e ) {
     return false;
   }

@@ -2,6 +2,7 @@ import React from "react";
 import { View } from "react-native";
 
 import { viewStyles } from "../../../styles/home/inatCard";
+import { loadedOr } from "../../../utility/asyncResult";
 import { useAppOrientation } from "../../Providers/AppOrientationProvider";
 import { useUser } from "../../Providers/UserLoginProvider";
 import GreenText from "../../UIComponents/GreenText";
@@ -12,7 +13,7 @@ import INatCardLoggedOut from "./iNatCardLoggedOut";
 const INatCard = ( ) => {
   const { login } = useUser( );
   const { isLandscape } = useAppOrientation( );
-  const challenge = useLatestChallenge( );
+  const challenge = loadedOr( useLatestChallenge( ), null );
 
   return (
     <View style={[

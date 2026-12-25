@@ -3,6 +3,7 @@ import inatjs from "inaturalistjs";
 import i18n from "../i18n";
 import type { ApiError, SettledResult } from "../types/asyncResult";
 import type { NearbyTaxon } from "../types/domain";
+import { toApiError } from "../utility/asyncResult";
 import EnvConfig from "../utility/envConfig";
 import createUserAgent from "../utility/userAgent";
 import type {
@@ -30,13 +31,6 @@ interface SpeciesNearbyParams {
   taxon_id?: number | string;
   without_taxon_id?: string;
 }
-
-const toApiError = ( e: unknown ): ApiError => {
-  // the server answers with HTML while it is down: JSON Parse error: Unrecognized token '<'
-  if ( e instanceof SyntaxError ) { return { type: "downtime" }; }
-  if ( e instanceof Error && e.message === "Network request failed" ) { return { type: "offline" }; }
-  return { type: "unknown" };
-};
 
 const fetchSpeciesNearby = async ( params: SpeciesNearbyParams ): Promise<SettledResult<NearbyTaxon[], ApiError>> => {
   const query: ApiTaxaNearbyParams = {

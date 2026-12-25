@@ -6,6 +6,7 @@ import i18n from "../../i18n";
 import styles from "../../styles/match/match";
 import { baseTextStyles } from "../../styles/textStyles";
 import type { Observation } from "../../types/domain";
+import { loadedOr } from "../../utility/asyncResult";
 import { useCommonName } from "../../utility/customHooks/useCommonName";
 import { renderHeaderText, renderText, setGradients } from "../../utility/matchHelpers";
 import type { DrawerStackScreenProps } from "../Navigation/types";
@@ -33,7 +34,7 @@ const MatchContainer = ( {
   const taxon = observation && observation.taxon;
   const seenDate = taxon && taxon.seenDate;
   const id = taxon && taxon.taxaId ? taxon.taxaId : 0;
-  const commonName = useCommonName( id );
+  const commonName = loadedOr( useCommonName( id ), undefined );
   const speciesIdentified = screenType === "resighted" || screenType === "newSpecies";
   const showScientificName = !commonName || scientificNames;
 

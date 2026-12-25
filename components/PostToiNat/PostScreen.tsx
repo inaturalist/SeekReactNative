@@ -6,6 +6,7 @@ import i18n from "../../i18n";
 import styles from "../../styles/posting/postToiNat";
 import type { EditedObservation, ObservationImage, PostTaxon } from "../../types/domain";
 import assertNever from "../../utility/assertNever";
+import { loadedOr } from "../../utility/asyncResult";
 import { useLocationName } from "../../utility/customHooks";
 import { formatGMTTimeWithTimeZone, isAndroidDateInFuture, setISOTime } from "../../utility/dateHelpers";
 import { savePostingSuccess } from "../../utility/deviceSettings";
@@ -105,7 +106,7 @@ const PostForm = ( { image }: { image: ObservationImage } ) => {
 
   const { editedObservation, taxon, disabled, displayDate } = state;
 
-  const location = useLocationName( editedObservation.latitude, editedObservation.longitude );
+  const location = loadedOr( useLocationName( editedObservation.latitude, editedObservation.longitude ), null );
 
   const setLocation = useCallback( ( coords: {
     latitude: number | null;

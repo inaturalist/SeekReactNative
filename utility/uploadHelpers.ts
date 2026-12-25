@@ -87,9 +87,11 @@ const advance = async ( state: Uploading ): Promise<Uploading | FinishedUpload> 
       case "authorizing": {
         const token = await fetchJSONWebToken( await fetchAccessToken( ) );
         // server downtime or login token error
-        return typeof token === "object"
-          ? transition( state, { type: "fail", error: token.error } )
-          : transition( state, { type: "authorized", token } );
+        if ( token.status === "failed" ) { return transition( state, { type: "fail", error: token.error } ); }
+        // the server gives no token to a user it doesn't know
+        return token.data
+          ? transition( state, { type: "authorized", token: token.data } )
+          : transition( state, { type: "fail", error: { type: "login" } } );
       }
       case "creating":
         return transition( state, {

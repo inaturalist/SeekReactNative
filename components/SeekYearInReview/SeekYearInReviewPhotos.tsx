@@ -14,6 +14,7 @@ import {
   viewStyles,
 } from "../../styles/seekYearInReview/seekYearInReview";
 import { baseTextStyles } from "../../styles/textStyles";
+import { loadedOr } from "../../utility/asyncResult";
 import { useSeenTaxa } from "../../utility/customHooks/useSeenTaxa";
 import { useUserPhoto } from "../../utility/customHooks/useUserPhoto";
 import { formatDateToDisplayShort } from "../../utility/dateHelpers";
@@ -33,8 +34,8 @@ interface Props {
 }
 
 const SeekYearInReviewPhotoItem = ( { observation, index }: PhotoItemProps ) => {
-  const seenTaxa = useSeenTaxa( observation?.taxon?.id );
-  const userPhoto = useUserPhoto( seenTaxa );
+  const seenTaxa = loadedOr( useSeenTaxa( observation?.taxon?.id ), null );
+  const userPhoto = loadedOr( useUserPhoto( seenTaxa ), null );
 
   const { setId } = useSpeciesDetail();
   const navigation = useNavigation<DrawerStackScreenProps<"SeekYearInReview">["navigation"]>( );

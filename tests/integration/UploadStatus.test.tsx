@@ -78,11 +78,21 @@ describe( "The upload card on Home", ( ) => {
     [{ type: "login" }, /^Login token failed\. Please log in/],
   ] as const )( "says why the server gave no token: %j", async ( error, message ) => {
     await queueObservation( );
-    jest.spyOn( jwtApi, "fetchJSONWebToken" ).mockResolvedValue( { error } );
+    jest.spyOn( jwtApi, "fetchJSONWebToken" ).mockResolvedValue( { status: "failed", error } );
     openHome( );
 
     expect( await screen.findByText( message ) ).toBeVisible( );
     expect( await pendingUploads( ) ).toHaveLength( 1 );
+  } );
+
+  it( "asks to log in again when the server doesn't know the user", async ( ) => {
+    await queueObservation( );
+    const createObservation = serverCreatesObservation( );
+    jest.spyOn( jwtApi, "fetchJSONWebToken" ).mockResolvedValue( { status: "loaded", data: undefined } );
+    openHome( );
+
+    expect( await screen.findByText( /^Login token failed\. Please log in/ ) ).toBeVisible( );
+    expect( createObservation ).not.toHaveBeenCalled( );
   } );
 
   it( "shows the server's reason when it refuses the observation", async ( ) => {

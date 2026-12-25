@@ -2,7 +2,7 @@ import type { TokenError } from "../api/jwt";
 import type { UploadObservationPOJO, UploadPhotoPOJO } from "../localCollection/types";
 import assertNever from "./assertNever";
 
-type UploadFailure = TokenError["error"] | { type: "unknown"; errorText?: string };
+type UploadFailure = TokenError | { type: "unknown"; errorText?: string };
 
 // Where the upload of one observation to iNaturalist stands
 interface Queued { status: "queued" }

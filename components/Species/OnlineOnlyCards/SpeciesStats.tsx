@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback } from "react";
 import {
   Alert,
   TouchableOpacity,
@@ -6,10 +6,13 @@ import {
 } from "react-native";
 
 import { searchObservations } from "../../../api/observations";
+import type { ApiObservation } from "../../../api/types";
 import i18n from "../../../i18n";
 import { textStyles, viewStyles } from "../../../styles/species/speciesStats";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { withRateLimitRetry } from "../../../utility/apiRetry";
+import { loadedOr, settleApi } from "../../../utility/asyncResult";
+import { useAsyncResult } from "../../../utility/customHooks/useAsyncResult";
 import type { MaybeRegion } from "../../../utility/customHooks/useRegion";
 import StyledText from "../../UIComponents/StyledText";
 
@@ -23,9 +26,14 @@ interface Props {
   readonly seenDate: string | null;
 }
 
-const SpeciesStats = ( { loading, stats, region, id, seenDate }: Props ) => {
-  const [tagsToShow, setTagsToShow] = useState<string[]>( [] );
+const tagsOf = ( taxon: ApiObservation["taxon"], endangered: boolean ) => {
+  if ( !taxon ) { return []; }
+  const { threatened, endemic, introduced, native } = taxon;
+  const tags: Record<string, boolean | undefined> = { threatened, endemic, introduced, native, endangered };
+  return Object.keys( tags ).filter( ( t ) => tags[t] === true );
+};
 
+const SpeciesStats = ( { loading, stats, region, id, seenDate }: Props ) => {
   const showAlert = ( type: string ) => {
     const title = `species_detail.${type}`;
     Alert.alert(
@@ -35,47 +43,16 @@ const SpeciesStats = ( { loading, stats, region, id, seenDate }: Props ) => {
     );
   };
 
-  useEffect( () => {
-    let isFocused = true;
-
-    const checkStats = () => {
-      const params = {
-        per_page: 1,
-        lat: region.latitude,
-        lng: region.longitude,
-        radius: 50,
-        taxon_id: id,
-      };
-
-      withRateLimitRetry( ( ) => searchObservations( params ) ).then( ( { results } ) => {
-        if ( results.length > 0 ) {
-          const taxonStats = results[0].taxon;
-          if ( taxonStats ) {
-            const { threatened, endemic, introduced, native } = taxonStats;
-
-            const tags: Record<string, boolean | undefined> = {
-              threatened,
-              endemic,
-              introduced,
-              native,
-              endangered: stats.endangered,
-            };
-
-            const show = Object.keys( tags ).filter( t => tags[t] === true );
-
-            if ( isFocused ) {
-              setTagsToShow( show );
-            }
-          }
-        }
-      } ).catch( ( err: Error ) => console.log( err, "err fetching native threatened etc" ) );
-    };
-
-    if ( region.latitude && id && stats ) {
-      checkStats();
-    }
-    return () => { isFocused = false; };
-  }, [region, id, stats] );
+  const tagsToShow = loadedOr( useAsyncResult( useCallback( ( ) => ( region.latitude && id && stats ? settleApi(
+    withRateLimitRetry( ( ) => searchObservations( {
+      per_page: 1,
+      lat: region.latitude,
+      lng: region.longitude,
+      radius: 50,
+      taxon_id: id,
+    } ) ).then( ( { results } ) => tagsOf( results[0]?.taxon, stats.endangered ) ),
+    "native, threatened etc"
+  ) : null ), [region, id, stats] ) ), [] );
 
   if ( loading || tagsToShow.length === 0 ) {
     return <View style={viewStyles.noTags} />;

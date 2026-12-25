@@ -5,7 +5,7 @@ import { getPredictionsForImage } from "vision-camera-plugin-inatvision";
 import * as observationsApi from "../../api/observations";
 import * as taxaApi from "../../api/taxa";
 import type { ApiTaxon } from "../../api/types";
-import { fireEvent, imageSources, renderApp, screen, waitFor, within } from "../helpers/renderApp";
+import { act, fireEvent, imageSources, renderApp, screen, waitFor, within } from "../helpers/renderApp";
 import { signIn } from "../helpers/signIn";
 
 const photo = "file:///gallery/oak.jpg";
@@ -94,5 +94,21 @@ describe( "Post to iNaturalist", () => {
       } ) as unknown } ),
       expect.anything()
     ) );
+  } );
+
+  it( "keeps the species it found when a later search fails", async () => {
+    const autocompleteTaxa = jest.spyOn( taxaApi, "autocompleteTaxa" )
+      .mockResolvedValueOnce( { page: 1, per_page: 5, results: [maple], total_results: 1 } )
+      .mockRejectedValue( new Error( "Network request failed" ) );
+    await openPostScreen();
+    await openSpeciesPicker();
+
+    fireEvent.changeText( screen.getByPlaceholderText( "Look up a species by name" ), "maple" );
+    await screen.findByText( "Red Maple" );
+    fireEvent.changeText( screen.getByPlaceholderText( "Look up a species by name" ), "maple tree" );
+
+    await waitFor( () => expect( autocompleteTaxa ).toHaveBeenCalledTimes( 2 ) );
+    await act( async () => { await Promise.resolve(); } );
+    expect( screen.getByText( "Red Maple" ) ).toBeVisible();
   } );
 } );

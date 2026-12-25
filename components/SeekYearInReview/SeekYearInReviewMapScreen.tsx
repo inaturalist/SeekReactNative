@@ -9,6 +9,7 @@ import icons from "../../assets/icons";
 import i18n from "../../i18n";
 import { textStyles, viewStyles } from "../../styles/species/rangeMap";
 import { baseTextStyles } from "../../styles/textStyles";
+import { loadedOr } from "../../utility/asyncResult";
 import { fetchTruncatedUserLocation } from "../../utility/locationHelpers";
 import { hasLocation } from "../../utility/observationHelpers";
 import Legend from "../Modals/LegendModal";
@@ -34,7 +35,7 @@ const SeekYearInReviewMapScreen = ( ) => {
   const openModal = ( ) => setModal( true );
   const closeModal = ( ) => setModal( false );
 
-  const observationsThisYear = useObservationsForYear( year );
+  const observationsThisYear = loadedOr( useObservationsForYear( year ), null );
   const observationsWithLocation = observationsThisYear?.filter( hasLocation );
 
   const getUserLocation = ( ) => {

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useReducer } from "react";
+import React, { useCallback, useMemo } from "react";
 import { View } from "react-native";
 
 import { fetchSimilarSpecies } from "../../../api/identifications";
@@ -7,92 +7,33 @@ import i18n from "../../../i18n";
 import { colors } from "../../../styles/global";
 import styles from "../../../styles/species/similarSpecies";
 import { withRateLimitRetry } from "../../../utility/apiRetry";
-import assertNever from "../../../utility/assertNever";
+import { loadedOr, settleApi } from "../../../utility/asyncResult";
+import { useAsyncResult } from "../../../utility/customHooks/useAsyncResult";
 import GreenText from "../../UIComponents/GreenText";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
 import SpeciesNearbyList from "../../UIComponents/SpeciesNearby/SpeciesNearbyList";
 
-export enum ACTION {
-  SHOW_SIMILAR_SPECIES = "SHOW_SIMILAR_SPECIES",
-  RESET_STATE = "RESET_STATE",
-}
-interface State {
-  similarSpecies: ApiTaxon[];
-  loading: boolean;
-}
-type Action =
-  | { type: ACTION.RESET_STATE }
-  | { type: ACTION.SHOW_SIMILAR_SPECIES; similarSpecies: ApiTaxon[] }
+const noSpecies: ApiTaxon[] = [];
 
 interface Props {
   readonly id: number | null;
 }
 
-function reducer( s: State, action: Action ): State {
-  switch ( action.type ) {
-    case ACTION.SHOW_SIMILAR_SPECIES:
-      return {
-        similarSpecies: action.similarSpecies,
-        loading: false,
-      };
-    case ACTION.RESET_STATE:
-      return {
-        similarSpecies: [],
-        loading: true,
-      };
-    default:
-      return assertNever( action );
-  }
-}
-const initialState = {
-  similarSpecies: [],
-  loading: true,
-};
-
 const SimilarSpecies = ( { id }: Props ) => {
-  const [state, dispatch] = useReducer( reducer, initialState );
+  const result = useAsyncResult( useCallback( ( ) => ( id === null ? null : settleApi(
+    withRateLimitRetry( ( ) => fetchSimilarSpecies( {
+      per_page: 20,
+      taxon_id: id,
+      without_taxon_id: 43584,
+      locale: i18n.locale,
+    } ) ).then( ( { results } ) => results.map( ( r ) => r.taxon ) ),
+    "similar species"
+  ) ), [id] ) );
 
-  const {
-    similarSpecies,
-    loading,
-  } = state;
-
+  const loading = result.status === "loading";
+  // an empty list after a failure, instead of a loading wheel that never stops
+  const similarSpecies = loadedOr( result, noSpecies );
   const { length } = similarSpecies;
-
-  useEffect( ( ) => {
-    let isActive = true;
-    if ( id !== null ) {
-      const resetState = ( ) => dispatch( { type: ACTION.RESET_STATE } );
-
-      const loadSimilarSpecies = ( ) => {
-        const params = {
-          per_page: 20,
-          taxon_id: id,
-          without_taxon_id: 43584,
-          locale: i18n.locale,
-        };
-
-        withRateLimitRetry( ( ) => fetchSimilarSpecies( params ) ).then( ( { results } ) => {
-          const species = results.map( r => r.taxon );
-
-          if ( isActive ) {
-            dispatch( { type: ACTION.SHOW_SIMILAR_SPECIES, similarSpecies: species } );
-          }
-        } ).catch( ( error: Error ) => {
-          console.log( error, "error fetching similar species" );
-          // stop the loading wheel instead of spinning forever
-          if ( isActive ) {
-            dispatch( { type: ACTION.SHOW_SIMILAR_SPECIES, similarSpecies: [] } );
-          }
-        } );
-      };
-      resetState( );
-      loadSimilarSpecies( );
-    }
-    return ( ) => {
-      isActive = false;
-    };
-  }, [id] );
 
   return useMemo( ( ) => (
     <>

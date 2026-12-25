@@ -143,7 +143,7 @@ const getRoute = async ( ): Promise<StoredRoutes | null> => {
 // "none" clears the challenge in progress
 const setChallengeProgress = async ( index: number | "none" ): Promise<void> => AsyncStorage.setItem( KEYS.challengeProgress, index.toString() );
 
-const getChallengeProgress = async (): Promise<number | null | unknown> => {
+const getChallengeProgress = async (): Promise<number | null> => {
   try {
     const index = await AsyncStorage.getItem( KEYS.challengeProgress );
     if ( index !== "none" && index !== null ) {
@@ -151,7 +151,8 @@ const getChallengeProgress = async (): Promise<number | null | unknown> => {
     }
     return null;
   } catch ( error ) {
-    return ( error );
+    console.log( error, "couldn't read the challenge in progress" );
+    return null;
   }
 };
 

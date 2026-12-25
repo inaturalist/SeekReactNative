@@ -13,6 +13,7 @@ import icons from "../../assets/icons";
 import i18n from "../../i18n";
 import type { ObservationPOJO, TaxonPOJO } from "../../localCollection/types";
 import styles from "../../styles/observations/obsCard";
+import { loadedOr } from "../../utility/asyncResult";
 import { useUserPhoto } from "../../utility/customHooks/useUserPhoto";
 import { setRoute, StoredRoutes } from "../../utility/deviceSettings";
 import type { DrawerStackScreenProps } from "../Navigation/types";
@@ -49,7 +50,7 @@ const ObservationCard = ( {
   const { taxon } = item;
   const id = taxon?.id;
 
-  const photo = useUserPhoto( item );
+  const photo = loadedOr( useUserPhoto( item ), null );
 
   useEffect( ( ) => {
     const scrollLeft = ( ) => {

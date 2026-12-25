@@ -24,8 +24,9 @@ jest.mock( "../../../utility/logManagementHelpers", () => ( {
 } ) );
 
 import ImageResizer from "@bam.tech/react-native-image-resizer";
+import { mkdir, moveFile } from "@dr.pogodin/react-native-fs";
 
-import { resizeImage } from "../../../utility/photoHelpers";
+import { createBackupUri, resizeImage } from "../../../utility/photoHelpers";
 
 describe( "resizeImage", () => {
   beforeEach( () => {
@@ -60,5 +61,16 @@ describe( "resizeImage", () => {
     await resizeImage( uri, 2048 );
 
     expect( jest.mocked( ImageResizer.createResizedImage ).mock.calls[0][0] ).toBe( uri );
+  } );
+} );
+
+describe( "createBackupUri", () => {
+  it( "returns no path when the photo could not be moved there", async () => {
+    jest.mocked( ImageResizer.createResizedImage )
+      .mockResolvedValue( { path: "/small.jpg", uri: "file:///small.jpg", size: 1, name: "small.jpg", width: 1, height: 1 } );
+    jest.mocked( mkdir ).mockResolvedValue( undefined );
+    jest.mocked( moveFile ).mockRejectedValueOnce( new Error( "No space left on device" ) );
+
+    expect( await createBackupUri( "file:///photo.jpg" ) ).toBeNull();
   } );
 } );

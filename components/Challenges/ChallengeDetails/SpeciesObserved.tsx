@@ -3,6 +3,7 @@ import { View } from "react-native";
 
 import type { ChallengePOJO } from "../../../localCollection/types";
 import { viewStyles } from "../../../styles/challenges/challengeDetails";
+import { loadedOr } from "../../../utility/asyncResult";
 import GreenText from "../../UIComponents/GreenText";
 import SpeciesNearbyList from "../../UIComponents/SpeciesNearby/SpeciesNearbyList";
 import { useFetchSpeciesObserved } from "../hooks/challengeHooks";
@@ -12,7 +13,7 @@ interface Props {
 }
 
 const SpeciesObserved = ( { challenge }: Props ) => {
-  const speciesObserved = useFetchSpeciesObserved( challenge );
+  const speciesObserved = loadedOr( useFetchSpeciesObserved( challenge ), [] );
 
   return (
     <>

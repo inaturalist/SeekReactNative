@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { observationsSinceStart, recalculateChallenges, watchChallenges } from "../../../localCollection/challenges";
 import type { ChallengePOJO, ObservationPOJO, TaxonPOJO } from "../../../localCollection/types";
+import type { AsyncResult, LocalCollectionError, LocationError } from "../../../types/asyncResult";
+import { settleLocal, settleLocation } from "../../../utility/asyncResult";
+import { useAsyncResult } from "../../../utility/customHooks/useAsyncResult";
 import missionsDict from "../../../utility/dictionaries/missionsDict";
 import { taxonDictForMissions } from "../../../utility/dictionaries/taxonomyDicts";
 import type { TruncatedCoords } from "../../../utility/locationHelpers";
@@ -92,15 +95,15 @@ const convertDataToFlashListFormat = ( sections: Section[] ): ChallengeListItem[
   return convertedList;
 };
 
-const useFetchChallenges = ( ): ChallengeListItem[] => {
-  const [list, setList] = useState<ChallengeListItem[]>( [] );
+const useFetchChallenges = ( ): AsyncResult<ChallengeListItem[], LocalCollectionError> => {
+  const [list, setList] = useState<AsyncResult<ChallengeListItem[], LocalCollectionError>>( { status: "loading" } );
 
   useEffect( ( ) => {
     recalculateChallenges( );
     // watch so the list updates when progress is recalculated or a challenge is started
     return watchChallenges( ( challenges ) => {
-      setList( convertDataToFlashListFormat( createChallengeSections( challenges ) ) );
-    } );
+      setList( { status: "loaded", data: convertDataToFlashListFormat( createChallengeSections( challenges ) ) } );
+    }, ( ) => setList( { status: "failed", error: { type: "unreadable" } } ) );
   }, [] );
 
   return list;
@@ -189,52 +192,21 @@ const findSpeciesObserved = ( seenTaxa: ObservationPOJO[], challenge: ChallengeP
   return species;
 };
 
-const useFetchSpeciesObserved = ( challenge: ChallengePOJO ): ObservedSpecies[] => {
-  const [speciesObserved, setSpeciesObserved] = useState<ObservedSpecies[]>( [] );
+const useFetchSpeciesObserved = ( challenge: ChallengePOJO ): AsyncResult<ObservedSpecies[], LocalCollectionError> => (
+  useAsyncResult( useCallback( ( ) => settleLocal(
+    observationsSinceStart( challenge ).then( ( seenTaxa ) => (
+      // only observations with a taxon can be shown as a species
+      findSpeciesObserved( seenTaxa, challenge ).flatMap( ( { taxon } ) => ( taxon ? [{ taxon }] : [] ) )
+    ) ),
+    "species observed for the challenge"
+  ), [challenge] ) )
+);
 
-  useEffect( ( ) => {
-    const fetchSpeciesObservedForChallenge = ( ) => {
-      observationsSinceStart( challenge ).then( ( seenTaxa ) => {
-        const species = findSpeciesObserved( seenTaxa, challenge );
+const loadTruncatedUserCoords = ( ) => settleLocation( fetchTruncatedUserLocation( ), "truncated user coords" );
 
-        // only observations with a taxon can be shown as a species
-        setSpeciesObserved( species.flatMap( ( { taxon } ) => ( taxon ? [{ taxon }] : [] ) ) );
-      } );
-    };
-
-    fetchSpeciesObservedForChallenge( );
-  }, [challenge] );
-
-  return speciesObserved;
-};
-
-const useFetchTruncatedUserCoords = ( ): TruncatedCoords | {
-  latitude: null;
-  longitude: null;
-} => {
-  const [coords, setCoords] = useState<TruncatedCoords | {
-    latitude: null;
-    longitude: null;
-  }>( {
-    latitude: null,
-    longitude: null,
-  } );
-
-  useEffect( ( ) => {
-    const fetchTruncatedUserCoords = async ( ) => {
-      try {
-        const userCoords = await fetchTruncatedUserLocation( );
-        setCoords( userCoords );
-      } catch ( e ) {
-        console.log( e, "error fetching truncated user coords" );
-        // do nothing
-      }
-    };
-    fetchTruncatedUserCoords( );
-  }, [] );
-
-  return coords;
-};
+const useFetchTruncatedUserCoords = ( ): AsyncResult<TruncatedCoords, LocationError> => (
+  useAsyncResult( loadTruncatedUserCoords )
+);
 
 export type { ChallengeListItem, Mission };
 export {

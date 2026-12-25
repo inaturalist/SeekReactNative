@@ -11,7 +11,7 @@ import StyledText from "../UIComponents/StyledText";
 
 interface Props {
   // timeout has no message here
-  readonly error: "image" | "taxaInfo" | TokenError["error"]["type"];
+  readonly error: "image" | "taxaInfo" | TokenError["type"];
   readonly number?: number | null;
 }
 

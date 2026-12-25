@@ -8,6 +8,7 @@ import {
 import { colors } from "../../styles/global";
 import { imageStyles, textStyles, viewStyles } from "../../styles/species/speciesPhotosLandscape";
 import { baseTextStyles } from "../../styles/textStyles";
+import { loadedOr } from "../../utility/asyncResult";
 import { useSeenTaxa } from "../../utility/customHooks/useSeenTaxa";
 import { useUserPhoto } from "../../utility/customHooks/useUserPhoto";
 import { localizeAttributionsLandscape } from "../../utility/photoHelpers";
@@ -29,8 +30,8 @@ interface Props {
 const SpeciesPhotosLandscape = ( { loading, photos, id }: Props ) => {
   const { isLandscape, width } = useAppOrientation( );
   const columnWidth = width / 3;
-  const seenTaxa = useSeenTaxa( id );
-  const userPhoto = useUserPhoto( seenTaxa );
+  const seenTaxa = loadedOr( useSeenTaxa( id ), null );
+  const userPhoto = loadedOr( useUserPhoto( seenTaxa ), null );
 
   const renderPhoto = ( { item }: { item: Photo; index: number } ) => {
     const photo = item;

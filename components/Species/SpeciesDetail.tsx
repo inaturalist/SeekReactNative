@@ -11,6 +11,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { viewStyles } from "../../styles/species/species";
 import styles from "../../styles/uiComponents/scrollWithHeader";
 import assertNever from "../../utility/assertNever";
+import { loadedOr } from "../../utility/asyncResult";
 import { useInternetStatus } from "../../utility/customHooks";
 import { useCommonName } from "../../utility/customHooks/useCommonName";
 import { checkForInternet } from "../../utility/helpers";
@@ -72,8 +73,8 @@ const SpeciesDetailContent = ( { id }: { readonly id: number } ) => {
   const columnWidth = width / 3;
   const scrollView = useRef<ScrollView>( null );
   const navigation = useNavigation<DrawerStackScreenProps<"Species">["navigation"]>( );
-  const commonName = useCommonName( id );
-  const taxonDetails = useTaxonDetails( id );
+  const commonName = loadedOr( useCommonName( id ), undefined );
+  const taxonDetails = loadedOr( useTaxonDetails( id ), null );
 
   const fetchedTaxonID = taxonDetails?.taxon?.id;
   const loading = fetchedTaxonID !== id;

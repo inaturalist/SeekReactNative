@@ -20,7 +20,10 @@ const challenges = async ( ): Promise<ChallengePOJO[]> => {
 };
 
 // calls onChange with every challenge, newest first, now and after each change; returns the unsubscribe
-const watchChallenges = ( onChange: ( challenges: ChallengePOJO[] ) => void ): ( ) => void => {
+const watchChallenges = (
+  onChange: ( challenges: ChallengePOJO[] ) => void,
+  onFail: ( ) => void,
+): ( ) => void => {
   let results: Realm.Results<ChallengeRealm> | null = null;
   let unsubscribed = false;
   const listener: Realm.CollectionChangeCallback<ChallengeRealm, [number, ChallengeRealm]> = ( newData ) => (
@@ -33,6 +36,7 @@ const watchChallenges = ( onChange: ( challenges: ChallengePOJO[] ) => void ): (
     results.addListener( listener );
   } ).catch( ( err ) => {
     console.log( "[DEBUG] Failed to watch challenges: ", err );
+    if ( !unsubscribed ) { onFail( ); }
   } );
 
   return ( ) => {
@@ -248,7 +252,7 @@ const checkForChallengesCompleted = async ( ): Promise<{
 
     const challengeInProgress = challengeProgressIndex !== null
       ? realm.objects( ChallengeRealm )
-        .filtered( "index == $0 AND percentComplete != 100", Number( challengeProgressIndex ) )[0]
+        .filtered( "index == $0 AND percentComplete != 100", challengeProgressIndex )[0]
       : undefined;
     const challengeComplete = completed.length > Number( prevChallengesCompleted ) ? completed[0] : undefined;
 

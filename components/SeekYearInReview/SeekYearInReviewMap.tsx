@@ -6,6 +6,7 @@ import MapView, { Marker, PROVIDER_DEFAULT } from "react-native-maps";
 
 import icons from "../../assets/icons";
 import { viewStyles } from "../../styles/seekYearInReview/seekYearInReview";
+import { loadedOr } from "../../utility/asyncResult";
 import {
   useLocationPermission,
   useTruncatedUserCoords,
@@ -26,7 +27,7 @@ const SeekYearInReviewMap = ( { year, observations }: Props ) => {
   const navigation = useNavigation<DrawerStackScreenProps<"SeekYearInReview">["navigation"]>( );
 
   const granted = useLocationPermission();
-  const userCoords = useTruncatedUserCoords( granted );
+  const userCoords = loadedOr( useTruncatedUserCoords( granted ), null );
 
   const centerRegion = useCallback(
     () => {

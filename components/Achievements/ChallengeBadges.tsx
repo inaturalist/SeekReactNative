@@ -1,9 +1,10 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useState } from "react";
 import { Image, TouchableOpacity, View } from "react-native";
 
 import badgeImages from "../../assets/badges";
 import i18n from "../../i18n";
 import { imageStyles, viewStyles } from "../../styles/badges/achievements";
+import { loadedOr } from "../../utility/asyncResult";
 import { createBadgeSetList } from "../../utility/badgeHelpers";
 import ChallengeModal from "../Modals/ChallengeEarnedModal";
 import ChallengeUnearnedModal from "../Modals/ChallengeUnearnedModal";
@@ -13,16 +14,16 @@ import type { ChallengeBadge } from "./hooks/achievementHooks";
 import { useFetchChallenges } from "./hooks/achievementHooks";
 
 const ChallengeBadges = ( ) => {
-  const challengeBadges = useFetchChallenges( );
+  const challengeBadges = loadedOr( useFetchChallenges( ), [] );
   const [showModal, setModal] = useState( false );
   const [selectedChallenge, setChallenge] = useState<ChallengeBadge | null>( null );
 
   const sets = createBadgeSetList( challengeBadges );
 
-  const openModal = useCallback( ( ) => setModal( true ), [] );
-  const closeModal = useCallback( ( ) => setModal( false ), [] );
+  const openModal = ( ) => setModal( true );
+  const closeModal = ( ) => setModal( false );
 
-  const renderChallengesGrid = useMemo( ( ) => sets.map( ( set, index ) => {
+  const renderChallengesGrid = ( ) => sets.map( ( set, index ) => {
     const setOfFive = challengeBadges.slice( sets[index], sets[index + 1] );
 
     const renderChallengeBadge = ( item: ChallengeBadge ) => {
@@ -55,7 +56,7 @@ const ChallengeBadges = ( ) => {
         />
       </View>
     );
-  } ), [challengeBadges, sets, openModal] );
+  } );
 
   return (
     <>
@@ -76,7 +77,7 @@ const ChallengeBadges = ( ) => {
           )}
         />
       )}
-      {challengeBadges.length > 0 && renderChallengesGrid}
+      {challengeBadges.length > 0 && renderChallengesGrid( )}
       <View style={viewStyles.marginLarge} />
     </>
   );

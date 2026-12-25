@@ -2,6 +2,7 @@ import React from "react";
 
 import { textStyles, viewStyles } from "../../styles/species/species";
 import { baseTextStyles } from "../../styles/textStyles";
+import { loadedOr } from "../../utility/asyncResult";
 import { useCommonName } from "../../utility/customHooks/useCommonName";
 import CopyButton from "../UIComponents/Buttons/CopyButton";
 import StyledText from "../UIComponents/StyledText";
@@ -17,7 +18,7 @@ interface Props {
 }
 
 const SpeciesName = ( { loading, taxon, id, selectedText, highlightSelectedText }: Props ) => {
-  const commonName = useCommonName( id );
+  const commonName = loadedOr( useCommonName( id ), undefined );
   const scientificName = taxon ? taxon.scientificName : "";
 
   return (

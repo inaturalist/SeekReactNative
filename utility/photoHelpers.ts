@@ -81,19 +81,16 @@ const resizeImage = async ( path: string, width: number, height?: number, output
   }
 };
 
-const movePhotoToAppStorage = async ( filePath: string, newFilepath: string ): Promise<boolean | string> => (
-  new Promise( ( resolve ) => {
-    mkdir( dirPictures ) // doesn't throw error if directory already exists
-      .then( () => {
-        moveFile( filePath, newFilepath )
-          .then( () => {
-            resolve( true );
-          } ).catch( ( error ) => {
-            resolve( `${error} : error moving file from ${filePath} to: ${newFilepath}` );
-          } );
-      } );
-  } )
-);
+const movePhotoToAppStorage = async ( filePath: string, newFilepath: string ): Promise<boolean> => {
+  try {
+    await mkdir( dirPictures ); // doesn't throw error if directory already exists
+    await moveFile( filePath, newFilepath );
+    return true;
+  } catch ( e ) {
+    console.log( e, `error moving file from ${filePath} to: ${newFilepath}` );
+    return false;
+  }
+};
 
 const localizeAttributions = (
   attribution: string,

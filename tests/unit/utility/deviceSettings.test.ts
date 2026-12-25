@@ -130,6 +130,11 @@ describe( "challenges and badges", ( ) => {
     expect( await getChallengeProgress( ) ).toBe( 5 );
   } );
 
+  it( "has no challenge in progress when it can't be read", async ( ) => {
+    jest.spyOn( AsyncStorage, "getItem" ).mockImplementationOnce( ( ) => Promise.reject( new Error( "Storage is full" ) ) );
+    expect( await getChallengeProgress( ) ).toBeNull( );
+  } );
+
   it( "loads the completed challenge and earned badge counts", async ( ) => {
     expect( await getChallengesCompleted( ) ).toBeNull( );
     expect( await getBadgesEarned( ) ).toBeNull( );

@@ -12,6 +12,7 @@ import {
   viewStyles,
 } from "../../styles/seekYearInReview/seekYearInReview";
 import { baseTextStyles } from "../../styles/textStyles";
+import { loadedOr } from "../../utility/asyncResult";
 import {
   useSpeciesCount,
   useUploadedObservationCount,
@@ -29,6 +30,7 @@ import GreenText from "../UIComponents/GreenText";
 import Modal from "../UIComponents/Modals/Modal";
 import ScrollWithHeader from "../UIComponents/Screens/ScrollWithHeader";
 import StyledText from "../UIComponents/StyledText";
+import type { YearStats } from "./hooks/seekYearInReviewHooks";
 import {
   useCountObservationsForYear,
   useFetchChallengesForYear,
@@ -63,6 +65,15 @@ const SubstringStyledText = ( { text, greenText }: { text: string; greenText: nu
   );
 };
 
+const noChallenges = { challengeBadges: [], challengeCount: 0 };
+const noStats: YearStats = {
+  level: null,
+  observationsThisYear: [],
+  topThreeSpeciesBadges: [],
+  randomObservations: [],
+  histogram: [],
+};
+
 const SeekYearInReviewScreen = () => {
   // The year to show stats for
   const now = new Date();
@@ -82,11 +93,11 @@ const SeekYearInReviewScreen = () => {
   const { isTablet } = useAppOrientation();
   const { userProfile, login } = useUser( );
 
-  const count = useUploadedObservationCount( { login, username: userProfile?.login, year } );
-  const countObservationsThisYear = useCountObservationsForYear( year );
-  const { challengeBadges, challengeCount } = useFetchChallengesForYear( year );
-  const state = useFetchStats( year );
-  const speciesCount = useSpeciesCount( );
+  const count = loadedOr( useUploadedObservationCount( { login, username: userProfile?.login, year } ), null );
+  const countObservationsThisYear = loadedOr( useCountObservationsForYear( year ), null );
+  const { challengeBadges, challengeCount } = loadedOr( useFetchChallengesForYear( year ), noChallenges );
+  const state = loadedOr( useFetchStats( year ), noStats );
+  const speciesCount = loadedOr( useSpeciesCount( ), null );
 
   const navToDonation = () =>
     navigate( "Donation", { utmCampaign: `${year}-year-in-review` } );

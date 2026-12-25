@@ -12,6 +12,7 @@ import i18n from "../../../i18n";
 import { colors, dimensions } from "../../../styles/global";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/home/locationPicker";
 import { baseTextStyles } from "../../../styles/textStyles";
+import { loadedOr } from "../../../utility/asyncResult";
 import type { Coords } from "../../../utility/locationHelpers";
 import {
   fetchCoordsByLocationName,
@@ -56,7 +57,7 @@ const LocationPicker = ( {
   } );
   const [inputLocation, setInputLocation] = useState<string | undefined>( undefined );
   const [initialCenter, setInitialCenter] = useState<{ latitude: number; longitude: number } | null>( null );
-  const userCoords = useFetchUserLocation( );
+  const userCoords = loadedOr( useFetchUserLocation( ), null );
 
   // set while rendering: the first region shown is the center to compare against
   if ( region.latitude != null && region.longitude != null && initialCenter === null ) {

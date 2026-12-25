@@ -55,6 +55,7 @@ const PostToiNat = ( { color, taxaInfo }: Props ) => {
           color={color}
           handlePress={navToPostingScreen}
           text="results.post"
+          testID="post-to-inat"
         />
       </>
     );

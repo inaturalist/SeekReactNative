@@ -1,12 +1,15 @@
-import { by, element, expect, waitFor } from "detox";
+import { by, element, expect } from "detox";
 
-import { MATCH_TIMEOUT, openCamera, openMenuItem, seen, skipIntroduction, startAsNewUser, takePhoto, tap } from "./journey";
+import { exists, MATCH_TIMEOUT, openCamera, openMenuItem, seen, skipIntroduction, startAsNewUser, takePhoto, tap } from "./journey";
 
 const NO_OBSERVATIONS = "YOU DON’T HAVE ANY OBSERVATIONS YET!";
 const card = by.id( "observation-card" );
 
-// waits for two matches
-jest.setTimeout( 240_000 );
+const viewSpeciesDetails = async ( ) => {
+  // below the fold, and only there once the server's details have arrived
+  await exists( by.id( "aboutWikipediaSource" ) );
+  await tap( by.label( "Go back to previous screen" ) );
+};
 
 describe( "an observation", ( ) => {
   startAsNewUser( );
@@ -24,15 +27,17 @@ describe( "an observation", ( ) => {
     await tap( by.id( "replacePhoto" ), MATCH_TIMEOUT );
     await seen( by.text( "YOU RESIGHTED A SPECIES!" ) );
 
+    await tap( by.text( "VIEW SPECIES" ) );
+    await viewSpeciesDetails( );
+    await seen( by.text( "YOU RESIGHTED A SPECIES!" ) );
+
     await openMenuItem( "observations" );
     await seen( card );
     // without a common name the card shows the scientific name twice
     await expect( element( by.text( "Sempervivum tectorum" ).withAncestor( card ) ).atIndex( 0 ) ).toBeVisible( );
 
     await tap( card );
-    // below the fold, and only there once the server's details have arrived
-    await waitFor( element( by.id( "aboutWikipediaSource" ) ) ).toExist( ).withTimeout( 15_000 );
-    await tap( by.label( "Go back to previous screen" ) );
+    await viewSpeciesDetails( );
 
     await seen( card );
     await element( card ).scrollTo( "right" );

@@ -77,7 +77,7 @@ npm run e2e:ios
 
 If you have built the app already for a previous test, and just want to run an updated test without changing the app code, you can run `npm run e2e:test:ios`, with the path of a test file to run only that one.
 
-Each file in `e2e` is one journey of a new user. The tests delete the app from the simulator first. They never reach iNaturalist: the app talks to `e2e/fakeServer.ts`, which gives the saved answers in `tests/fixtures/api`.
+Each `e2e/*.test.ts` file is one journey of a new user. The tests delete the app from the simulator first. They never reach iNaturalist: the app talks to `e2e/fakeServer.ts`, which gives the saved answers in `tests/fixtures/api`.
 
 If you are running into some issues after the tests have been working for some time, try updating `applesimutils` with `brew update && brew upgrade applesimutils`.
 

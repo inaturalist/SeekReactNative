@@ -2,7 +2,8 @@
 module.exports = {
   rootDir: "..",
   testMatch: ["<rootDir>/e2e/**/*.test.ts"],
-  testTimeout: 120000,
+  // CI simulators take about three times as long as a Mac
+  testTimeout: 300000,
   maxWorkers: 1,
   globalSetup: "detox/runners/jest/globalSetup",
   globalTeardown: "detox/runners/jest/globalTeardown",

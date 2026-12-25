@@ -1,6 +1,6 @@
-import { by, device, element } from "detox";
+import { by, element } from "detox";
 
-import { openMenuItem, seen, skipIntroduction, startAsNewUser, tap } from "./journey";
+import { openMenuItem, relaunch, seen, skipIntroduction, startAsNewUser, tap } from "./journey";
 
 describe( "the in-app language", ( ) => {
   startAsNewUser( );
@@ -17,7 +17,7 @@ describe( "the in-app language", ( ) => {
     await openMenuItem( "observations" );
     await seen( by.text( "MIS OBSERVACIONES" ) );
 
-    await device.launchApp( { newInstance: true } );
+    await relaunch( );
     await seen( by.text( "ESPECIES PRÓXIMAS" ) );
   } );
 } );

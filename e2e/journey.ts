@@ -9,10 +9,17 @@ const MATCH_TIMEOUT = 60_000;
 
 const seen = ( matcher: Detox.NativeMatcher, timeout = TIMEOUT ) => waitFor( element( matcher ) ).toBeVisible( ).withTimeout( timeout );
 
+// for what is below the fold or only on screen for a moment
+const exists = ( matcher: Detox.NativeMatcher ) => waitFor( element( matcher ).atIndex( 0 ) ).toExist( ).withTimeout( TIMEOUT );
+
 const tap = async ( matcher: Detox.NativeMatcher, timeout = TIMEOUT ) => {
   await seen( matcher, timeout );
   await element( matcher ).tap( );
 };
+
+const languageAndLocale = { language: "en", locale: "US" };
+
+const relaunch = ( ) => device.launchApp( { newInstance: true, languageAndLocale } );
 
 // Each journey starts as a new user: call it at the top of a describe
 const startAsNewUser = ( ) => {
@@ -22,7 +29,7 @@ const startAsNewUser = ( ) => {
       newInstance: true,
       delete: true,
       permissions: { location: "always", camera: "YES", microphone: "YES", medialibrary: "YES", photos: "YES" },
-      languageAndLocale: { language: "en", locale: "US" },
+      languageAndLocale,
     } );
   } );
 
@@ -41,9 +48,17 @@ const skipIntroduction = async ( ) => {
   await closeWelcome( );
 };
 
+// a second drawer opens over the first with each match, so the menu can be on screen and behind it
+const tapVisible = async ( matcher: Detox.NativeMatcher ) => {
+  await exists( matcher );
+  const attributes = await element( matcher ).getAttributes( );
+  const index = "elements" in attributes ? attributes.elements.findIndex( ( { visible } ) => visible ) : 0;
+  await element( matcher ).atIndex( index ).tap( );
+};
+
 const openMenuItem = async ( item: string ) => {
-  await tap( by.label( "Open menu" ) );
-  await tap( by.id( `side-menu-${item}` ) );
+  await tapVisible( by.label( "Open menu" ) );
+  await tapVisible( by.id( `side-menu-${item}` ) );
 };
 
 const openCamera = async ( ) => {
@@ -60,9 +75,11 @@ const takePhoto = async ( ) => {
 
 export {
   closeWelcome,
+  exists,
   MATCH_TIMEOUT,
   openCamera,
   openMenuItem,
+  relaunch,
   seen,
   skipIntroduction,
   startAsNewUser,

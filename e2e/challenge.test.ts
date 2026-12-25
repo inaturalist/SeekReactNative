@@ -1,17 +1,17 @@
 import { by, element, expect, waitFor } from "detox";
 
-import { openCamera, openMenuItem, seen, skipIntroduction, startAsNewUser, takePhoto, tap } from "./journey";
+import { exists, openCamera, openMenuItem, seen, skipIntroduction, startAsNewUser, takePhoto, tap } from "./journey";
 
+const NAME = "seek_2024_challenges.march_2024_challenge_name_stewardship";
+const card = by.id( `challenge-card-${NAME}` );
+const startNow = by.label( `Start now${NAME}` );
 // one of its eight species is a flowering plant, which is what the photo shows
-const card = by.id( "challenge-card-seek_2024_challenges.march_2024_challenge_name_stewardship" );
+const completed = by.id( "completed-natgeo_challenges.june_2021_mission_3" );
 
-const exists = ( matcher: Detox.NativeMatcher ) => waitFor( element( matcher ).atIndex( 0 ) ).toExist( ).withTimeout( 15_000 );
-
-const openChallenge = async ( ) => {
+const findChallenge = async ( ) => {
   await openMenuItem( "challenges" );
   // from the middle, as the footer covers the bottom
   await waitFor( element( card ) ).toBeVisible( ).whileElement( by.id( "challenge-list" ) ).scroll( 300, "down", NaN, 0.5 );
-  await tap( card );
 };
 
 describe( "a challenge", ( ) => {
@@ -23,10 +23,12 @@ describe( "a challenge", ( ) => {
     await exists( by.id( "species-badge-empty" ) );
     await expect( element( by.id( "species-badge-earned" ) ) ).not.toExist( );
 
-    await openChallenge( );
+    await findChallenge( );
+    await exists( startNow );
+    await tap( card );
     await tap( by.text( "START THE CHALLENGE" ) );
-    await exists( by.text( "0 observed so far" ) );
-    await expect( element( by.text( "1 observed so far" ) ) ).not.toExist( );
+    await seen( by.text( "0%" ) );
+    await expect( element( completed ) ).not.toExist( );
 
     await openCamera( );
     await takePhoto( );
@@ -34,9 +36,11 @@ describe( "a challenge", ( ) => {
     await exists( by.text( "View badge" ) );
     await exists( by.text( "You found another species!" ) );
 
-    await openChallenge( );
+    await findChallenge( );
+    await expect( element( startNow ) ).not.toExist( );
+    await tap( card );
     await seen( by.text( "13%" ) );
-    await exists( by.text( "1 observed so far" ) );
+    await exists( completed );
 
     await openMenuItem( "achievements" );
     await exists( by.id( "species-badge-earned" ) );

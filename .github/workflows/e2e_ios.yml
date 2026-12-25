@@ -59,7 +59,7 @@ jobs:
         cd ios && pod install && cd ..
 
     # Generate a mock config file needed for the build
-    # Currently the e2e tests do not rely on any authenticated request, so there are no actual secrets needed to run the tests
+    # The e2e build talks to the server in e2e/fakeServer.ts, so it needs no secrets
     - name: Create dummy config
       run: mv config.example.ts config.ts
 
@@ -142,8 +142,8 @@ jobs:
     # The artifacts for the failing tests are available for download on github.com on the page of the individual actions run
     - name: Store Detox artifacts on test failure
       uses: actions/upload-artifact@v6
-      # don't run this if it's status check that failed or if our first test run passes (no first_test_run check needed)
-      if: ${{ failure() && steps.status_check.outcome != 'failure' }}
+      # not when the first test run passes, as nothing failed then
+      if: ${{ failure() }}
       with:
         name: detox-artifacts
         path: artifacts

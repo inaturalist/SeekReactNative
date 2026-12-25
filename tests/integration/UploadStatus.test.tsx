@@ -1,0 +1,152 @@
+import ImageResizer from "@bam.tech/react-native-image-resizer";
+
+import * as jwtApi from "../../api/jwt";
+import * as observationPhotosApi from "../../api/observationPhotos";
+import * as observationsApi from "../../api/observations";
+import type { ApiObservation } from "../../api/types";
+import { pendingUploads, saveUpload } from "../../localCollection/uploads";
+import { uploadObservation } from "../../utility/uploadHelpers";
+import { failNextWrite } from "../helpers/localCollection";
+import { fireEvent, renderApp, screen, waitFor } from "../helpers/renderApp";
+import { signIn } from "../helpers/signIn";
+
+const queueObservation = ( ) => saveUpload( {
+  observed_on_string: "2024-05-01",
+  taxon_id: null,
+  geoprivacy: "open",
+  captive_flag: false,
+  place_guess: null,
+  latitude: 1,
+  longitude: 2,
+  positional_accuracy: null,
+  description: null,
+  vision: true,
+}, "file:///photo.jpg" );
+
+const serverCreatesObservation = ( ) => jest.spyOn( observationsApi, "createObservation" )
+  .mockResolvedValue( [{ id: 7 } as ApiObservation] );
+
+const openHome = ( ) => renderApp( "Drawer", { screen: "Home" } );
+
+beforeEach( async ( ) => {
+  jest.spyOn( ImageResizer, "createResizedImage" )
+    .mockResolvedValue( { path: "/resized.jpg", uri: "file:///resized.jpg", size: 1, name: "resized.jpg", width: 1, height: 1 } );
+  await signIn( );
+} );
+
+describe( "The upload card on Home", ( ) => {
+  it( "uploads the observations in the queue and says how many", async ( ) => {
+    await queueObservation( );
+    await queueObservation( );
+    jest.spyOn( observationsApi, "createObservation" )
+      .mockResolvedValueOnce( [{ id: 7 } as ApiObservation] )
+      .mockResolvedValueOnce( [{ id: 8 } as ApiObservation] );
+    let takePhotos = ( ) => {};
+    jest.spyOn( observationPhotosApi, "createObservationPhoto" )
+      .mockReturnValue( new Promise( ( resolve ) => { takePhotos = ( ) => resolve( {} ); } ) );
+    openHome( );
+
+    expect( await screen.findByText( "Uploading 2 observations" ) ).toBeVisible( );
+    takePhotos( );
+    expect( await screen.findByText( "2 observations uploaded!" ) ).toBeVisible( );
+    expect( await pendingUploads( ) ).toEqual( [] );
+  } );
+
+  it( "sends only the photo again when the observation was already created", async ( ) => {
+    await queueObservation( );
+    const createObservation = serverCreatesObservation( );
+    const createObservationPhoto = jest.spyOn( observationPhotosApi, "createObservationPhoto" )
+      .mockRejectedValueOnce( new Error( "Network request failed" ) )
+      .mockResolvedValue( {} );
+    openHome( );
+
+    expect( await screen.findByText( "No internet detected. Please try again later." ) ).toBeVisible( );
+    expect( screen.getByText( "1 observation to upload" ) ).toBeVisible( );
+    fireEvent.press( screen.getByText( "UPLOAD NOW" ) );
+
+    expect( await screen.findByText( "1 observation uploaded!" ) ).toBeVisible( );
+    expect( createObservation ).toHaveBeenCalledTimes( 1 );
+    expect( createObservationPhoto ).toHaveBeenCalledTimes( 2 );
+  } );
+
+  it.each( [
+    [
+      { type: "downtime", numOfHours: 3 },
+      "iNaturalist’s server is undergoing maintenance. Please try again in 3 hours.",
+    ],
+    [{ type: "timeout" }, "No internet detected. Please try again later."],
+    [{ type: "login" }, /^Login token failed\. Please log in/],
+  ] as const )( "says why the server gave no token: %j", async ( error, message ) => {
+    await queueObservation( );
+    jest.spyOn( jwtApi, "fetchJSONWebToken" ).mockResolvedValue( { error } );
+    openHome( );
+
+    expect( await screen.findByText( message ) ).toBeVisible( );
+    expect( await pendingUploads( ) ).toHaveLength( 1 );
+  } );
+
+  it( "shows the server's reason when it refuses the observation", async ( ) => {
+    await queueObservation( );
+    jest.spyOn( observationsApi, "createObservation" ).mockRejectedValue( new Error( "Unprocessable" ) );
+    openHome( );
+
+    expect( await screen.findByText( "Upload failed. Error details: Unprocessable" ) ).toBeVisible( );
+  } );
+
+  it( "gives up on an observation whose photo is gone", async ( ) => {
+    await queueObservation( );
+    serverCreatesObservation( );
+    jest.mocked( ImageResizer.createResizedImage ).mockRejectedValue( new Error( "No such file" ) );
+    openHome( );
+
+    expect( await screen.findByText( "Upload failed. Error details: Photo can no longer be accessed on device." ) )
+      .toBeVisible( );
+    await waitFor( async ( ) => expect( await pendingUploads( ) ).toEqual( [] ) );
+  } );
+
+  it( "offers to try again when the photo fails without a reason", async ( ) => {
+    await queueObservation( );
+    serverCreatesObservation( );
+    jest.spyOn( observationPhotosApi, "createObservationPhoto" ).mockRejectedValue( new Error( ) );
+    openHome( );
+
+    expect( await screen.findByText( "UPLOAD NOW" ) ).toBeVisible( );
+    expect( screen.getByText( /^Upload failed/ ) ).toBeVisible( );
+  } );
+
+  it( "joins an upload that posting already started", async ( ) => {
+    const observation = await queueObservation( );
+    const createObservation = serverCreatesObservation( );
+    let takePhoto = ( ) => {};
+    const createObservationPhoto = jest.spyOn( observationPhotosApi, "createObservationPhoto" )
+      .mockReturnValue( new Promise( ( resolve ) => { takePhoto = ( ) => resolve( {} ); } ) );
+    uploadObservation( observation );
+    openHome( );
+
+    expect( await screen.findByText( "Uploading 1 observation" ) ).toBeVisible( );
+    takePhoto( );
+    expect( await screen.findByText( "1 observation uploaded!" ) ).toBeVisible( );
+    expect( createObservation ).toHaveBeenCalledTimes( 1 );
+    expect( createObservationPhoto ).toHaveBeenCalledTimes( 1 );
+  } );
+
+  it( "finishes an upload later when the phone could not save that it was done", async ( ) => {
+    const observation = await queueObservation( );
+    const createObservation = serverCreatesObservation( );
+    jest.spyOn( observationPhotosApi, "createObservationPhoto" )
+      .mockImplementationOnce( async ( ) => {
+        failNextWrite( );
+        return {};
+      } )
+      .mockResolvedValue( {} );
+    await uploadObservation( observation );
+    const [stillPending] = await pendingUploads( );
+    expect( stillPending.uuid ).toBe( observation.uuid );
+
+    openHome( );
+
+    expect( await screen.findByText( "1 observation uploaded!" ) ).toBeVisible( );
+    expect( await pendingUploads( ) ).toEqual( [] );
+    expect( createObservation ).toHaveBeenCalledTimes( 1 );
+  } );
+} );

@@ -1,4 +1,3 @@
-import type { TokenError } from "../api/jwt";
 import { fetchJSONWebToken } from "../api/jwt";
 import { createObservationPhoto } from "../api/observationPhotos";
 import { createObservation } from "../api/observations";
@@ -8,8 +7,11 @@ import type { UploadObservationPOJO, UploadPhotoPOJO } from "../localCollection/
 import { saveObservationId, saveUpload, saveUploadFailed, saveUploadSucceeded } from "../localCollection/uploads";
 import { log } from "../react-native-logs.config";
 import type { EditedObservation } from "../types/domain";
+import assertNever from "./assertNever";
 import { fetchAccessToken } from "./deviceSettings";
 import { resizeImage } from "./photoHelpers";
+import type { FailedUpload, FinishedUpload, UploadFailure, Uploading } from "./uploadState";
+import { queued, transition } from "./uploadState";
 
 const logger = log.extend( "uploadHelpers.js" );
 
@@ -23,83 +25,6 @@ const logger = log.extend( "uploadHelpers.js" );
 
 const resizeImageForUpload = async ( uri: string, outputPath?: string ): Promise<string> => {
   return await resizeImage( uri, 2048, 2048, outputPath );
-};
-
-export type UploadError = TokenError | {
-  error: {
-    type: "photo" | "observation";
-    errorText?: string;
-  };
-};
-
-const errorMessage = ( e: unknown ): string | undefined => ( e as { message?: string } ).message;
-
-const appendPhotoToObservation = async (
-  photo: UploadPhotoPOJO,
-  token: string,
-  uri: string,
-): Promise<boolean | UploadError | undefined> => {
-  const { id, uuid } = photo;
-  const photoParams = {
-    "observation_photo[observation_id]": id,
-    "observation_photo[uuid]": uuid,
-  };
-
-  const options = { api_token: token };
-
-  try {
-    await createObservationPhoto( photoParams, uri, options );
-    return true;
-  } catch ( e ) {
-    const message = errorMessage( e );
-    if ( message === "timeout" ) {
-      return {
-        error: {
-          type: "timeout",
-        },
-      };
-    }
-
-    // when there's no error message, this can be caused by upload starting when user first posts from posting screen
-    // and then immediately going to home screen, where a second upload will start while first is still in progress
-    if ( message ) {
-      return {
-        error: {
-          type: "photo",
-          errorText: message,
-        },
-      };
-    }
-  }
-};
-
-const uploadPhoto = async ( photo: UploadPhotoPOJO, token: string ): Promise<boolean | UploadError | undefined> => {
-  const { uri, id } = photo;
-
-  // const alreadyResized = uri.includes( "/SeekUploads" );
-
-  // now that we're resizing when creating the realm observation, this is unnecessary
-  // except for photos that were already stored with the cameraroll uri
-  const resizedPhoto = await resizeImageForUpload( uri );
-
-  if ( !resizedPhoto ) {
-    // if upload cannot complete because there is no longer a photo to upload
-    // save this setting so Seek does not keep trying to upload it (and crashing each time)
-    saveUploadFailed( id );
-    return {
-      error: {
-        type: "photo",
-        errorText: i18n.t( "post_to_inat_card.error_photo" ),
-      },
-    };
-  }
-  const photoUpload = await appendPhotoToObservation( photo, token, resizedPhoto );
-
-  if ( photoUpload === true ) {
-    saveUploadSucceeded( id );
-    return true;
-  }
-  return photoUpload;
 };
 
 const checkInactiveTaxonIds = async ( id: number | null ): Promise<number | null> => {
@@ -124,27 +49,16 @@ const checkInactiveTaxonIds = async ( id: number | null ): Promise<number | null
   }
 };
 
-type UploadResult = boolean | UploadError | undefined;
+const toFailure = ( e: unknown ): UploadFailure => {
+  const { message } = e as { message?: string };
+  return message === "timeout" ? { type: "timeout" } : { type: "unknown", errorText: message ?? "" };
+};
 
-// Uploads that are currently in progress, keyed by observation uuid.
-// Posting starts an upload right away, and the home screen starts uploads for
-// all pending observations when it gets focus. Without this, both would upload
-// the same observation at the same time; the second photo upload would fail
-// without an error message, and the upload status on the home screen would
-// never update.
-const uploadsInProgress = new Map<string, Promise<UploadResult>>( );
-
-const performUpload = async (
-  observation: UploadObservationPOJO,
-): Promise<UploadResult> => {
-  const login = await fetchAccessToken( );
-  logger.debug( `login: ${login}` );
+const createObservationOnINat = async ( observation: UploadObservationPOJO, token: string ): Promise<UploadPhotoPOJO> => {
   const taxonId = await checkInactiveTaxonIds( observation.taxon_id );
   logger.debug( `taxonId: ${taxonId}` );
 
-
-  const params = {
-    // realm doesn't let you use spread operator, apparently
+  const response = await createObservation( {
     observation: {
       uuid: observation.uuid,
       observed_on_string: observation.observed_on_string,
@@ -159,70 +73,94 @@ const performUpload = async (
       // this shows that the id is recommended by computer vision
       owners_identification_from_vision_requested: observation.vision,
     },
-  };
+  }, { api_token: token } );
+  const { id } = response[0];
+  logger.debug( `id: ${id}` );
 
-  const token = await fetchJSONWebToken( login );
+  return saveObservationId( observation.uuid, id );
+};
 
-  // catch server downtime or login token error
-  if ( typeof token === "object" ) {
-    logger.debug( "token is an object that indicates a server downtime or login token error" );
-    return token;
-  }
-  const options = { api_token: token };
-  logger.debug( `options.api_token: ${options.api_token}` );
-
+// Does the work a state stands for and moves on to the next
+const advance = async ( state: Uploading ): Promise<Uploading | FinishedUpload> => {
   try {
-    if ( !observation.photo.id ) {
-      const response = await createObservation( params, options );
-      const { id } = response[0];
-      logger.debug( `id: ${id}` );
-
-      // a failed write rejects, and is reported as an observation error below
-      const photo = await saveObservationId( observation.uuid, id );
-      return await uploadPhoto( photo, token );
-    } else {
-      // don't try to create an observation which has already been uploaded to
-      // iNat; this leads to limitless repeat identifications if a user suggests a different identification
-      // than what's stored in observation.taxon_id via iNat web/apps
-      return await uploadPhoto( observation.photo, token );
+    switch ( state.status ) {
+      case "authorizing": {
+        const token = await fetchJSONWebToken( await fetchAccessToken( ) );
+        // server downtime or login token error
+        return typeof token === "object"
+          ? transition( state, { type: "fail", error: token.error } )
+          : transition( state, { type: "authorized", token } );
+      }
+      case "creating":
+        return transition( state, {
+          type: "created",
+          photo: await createObservationOnINat( state.observation, state.token ),
+        } );
+      case "sendingPhoto": {
+        const { id, uuid, uri } = state.photo;
+        // now that we're resizing when creating the realm observation, this is unnecessary
+        // except for photos that were already stored with the cameraroll uri
+        const resizedPhoto = await resizeImageForUpload( uri );
+        if ( !resizedPhoto ) {
+          // there is no longer a photo to upload
+          // save this setting so Seek does not keep trying to upload it (and crashing each time)
+          await saveUploadFailed( id );
+          return transition( state, {
+            type: "fail",
+            error: { type: "unknown", errorText: i18n.t( "post_to_inat_card.error_photo" ) },
+          } );
+        }
+        await createObservationPhoto( {
+          "observation_photo[observation_id]": id,
+          "observation_photo[uuid]": uuid,
+        }, resizedPhoto, { api_token: state.token } );
+        await saveUploadSucceeded( id );
+        return transition( state, { type: "photoSent" } );
+      }
+      default:
+        return assertNever( state );
     }
   } catch ( e ) {
-    logger.debug( `error: ${e}` );
-    const message = errorMessage( e );
-    if ( message === "timeout" ) {
-      return {
-        error: {
-          type: "timeout",
-        },
-      };
-    }
-    return {
-      error: {
-        type: "observation",
-        errorText: message,
-      },
-    };
+    logger.debug( `error while ${state.status}: ${e}` );
+    return transition( state, { type: "fail", error: toFailure( e ) } );
   }
 };
 
-const uploadObservation = ( observation: UploadObservationPOJO ): Promise<UploadResult> => {
-  const { uuid } = observation;
-  const inProgress = uploadsInProgress.get( uuid );
-  if ( inProgress ) {
-    return inProgress;
+const run = async ( start: Uploading ): Promise<FinishedUpload> => {
+  let state: Uploading | FinishedUpload = start;
+  while ( state.status !== "uploaded" && state.status !== "failed" ) {
+    state = await advance( state );
   }
+  return state;
+};
 
-  const upload = performUpload( observation ).finally( ( ) => {
-    uploadsInProgress.delete( uuid );
-  } );
-  uploadsInProgress.set( uuid, upload );
-  return upload;
+// Uploads in progress, and those that failed since the app started, keyed by observation uuid.
+// Posting starts an upload right away, and the home screen starts uploads for
+// all pending observations when it gets focus. Without this, both would upload
+// the same observation at the same time.
+// An uploaded one is dropped: when saving that it is done failed, it is still pending and has to run again.
+const uploads = new Map<string, Promise<FinishedUpload> | FailedUpload>( );
+
+const uploadObservation = async ( observation: UploadObservationPOJO ): Promise<FinishedUpload> => {
+  const { uuid } = observation;
+  const previous = uploads.get( uuid ) ?? queued;
+  if ( !( "status" in previous ) ) { return previous; }
+
+  const upload = run( transition( previous, { type: "start", observation } ) );
+  uploads.set( uuid, upload );
+  const finished = await upload;
+  if ( finished.status === "failed" ) {
+    uploads.set( uuid, finished );
+  } else {
+    uploads.delete( uuid );
+  }
+  return finished;
 };
 
 const saveObservationToRealm = async (
   observation: EditedObservation,
   uri: string,
-): Promise<boolean | UploadError | undefined> => {
+): Promise<FinishedUpload | undefined> => {
   try {
     const saved = await saveUpload( observation, uri );
     return uploadObservation( saved );

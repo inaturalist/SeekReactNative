@@ -15,10 +15,11 @@ import { markCurrentUploadAsSeen, pendingUploads } from "../../localCollection/u
 import { colors } from "../../styles/global";
 import { imageStyles, textStyles, viewStyles } from "../../styles/home/uploadStatus";
 import { baseTextStyles } from "../../styles/textStyles";
+import assertNever from "../../utility/assertNever";
 import { useInternetStatus } from "../../utility/customHooks";
 import { resetRouter } from "../../utility/navigationHelpers";
-import type { UploadError } from "../../utility/uploadHelpers";
 import { uploadObservation } from "../../utility/uploadHelpers";
+import type { UploadFailure } from "../../utility/uploadState";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
 import StyledText from "../UIComponents/StyledText";
@@ -43,7 +44,7 @@ const UploadStatus = ( {
     width: `${progress.value}%`,
   } ) );
   const uploadStarted = useRef( false );
-  const [error, setError] = useState<UploadError["error"] | null>( null );
+  const [error, setError] = useState<UploadFailure | null>( null );
   const internet = useInternetStatus( );
   const isMounted = useRef( true );
 
@@ -64,25 +65,25 @@ const UploadStatus = ( {
     }
   };
 
-  const setErrorText = ( ) => {
-    if ( error !== null ) {
-      const { errorText } = error;
-
-      if ( internet === false || error.type === "timeout" ) {
+  const errorText = ( failure: UploadFailure ) => {
+    if ( internet === false ) {
+      return i18n.t( "post_to_inat_card.error_internet" );
+    }
+    switch ( failure.type ) {
+      case "timeout":
         return i18n.t( "post_to_inat_card.error_internet" );
-      } else if ( error.type === "downtime" ) {
-        return i18n.t( "post_to_inat_card.error_downtime", { count: error.numOfHours } );
-      } else if ( error.type === "login" ) {
+      case "downtime":
+        return i18n.t( "post_to_inat_card.error_downtime", { count: failure.numOfHours } );
+      case "login":
         return i18n.t( "post_to_inat_card.error_login" );
-      } else {
-        if ( errorText === "Network request failed" ) {
-          // this covers the case where a user loses internet after landing on home screen
-          // when uploads have already started
-          return i18n.t( "post_to_inat_card.error_internet" );
-        } else {
-          return i18n.t( "post_to_inat_card.error_unknown", { errorText } );
-        }
-      }
+      case "unknown":
+        // this covers the case where a user loses internet after landing on home screen
+        // when uploads have already started
+        return failure.errorText === "Network request failed"
+          ? i18n.t( "post_to_inat_card.error_internet" )
+          : i18n.t( "post_to_inat_card.error_unknown", { errorText: failure.errorText } );
+      default:
+        return assertNever( failure );
     }
   };
 
@@ -100,18 +101,23 @@ const UploadStatus = ( {
         return;
       }
 
-      if ( upload === true ) {
-        completedProgress += tick;
-        currentUploads += 1;
+      switch ( upload.status ) {
+        case "uploaded":
+          completedProgress += tick;
+          currentUploads += 1;
 
-        progress.set( withTiming( completedProgress, { duration: 100 } ) );
-        markCurrentUploadAsSeen( observation );
+          progress.set( withTiming( completedProgress, { duration: 100 } ) );
+          markCurrentUploadAsSeen( observation );
 
-        if ( currentUploads === numPendingUploads ) {
-          updateSuccessfulUploads( currentUploads );
-        }
-      } else if ( typeof upload === "object" && upload.error ) {
-        setError( upload.error );
+          if ( currentUploads === numPendingUploads ) {
+            updateSuccessfulUploads( currentUploads );
+          }
+          break;
+        case "failed":
+          setError( upload.error );
+          break;
+        default:
+          assertNever( upload );
       }
     };
 
@@ -167,7 +173,7 @@ const UploadStatus = ( {
               handlePress={retryUploads}
               text="post_to_inat_card.upload_now"
             />
-            <StyledText style={[baseTextStyles.bodyWhite, textStyles.errorText]}>{setErrorText( )}</StyledText>
+            <StyledText style={[baseTextStyles.bodyWhite, textStyles.errorText]}>{errorText( error )}</StyledText>
           </View>
         )}
         {( internet === true && !error ) && (

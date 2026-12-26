@@ -36,7 +36,7 @@ const ARCameraHeader = ( { prediction }: Props ) => {
     // only update when id changes to avoid camera stutter on Android
     const taxonId = loadedOr( parseTaxonId( id, "the vision model" ), null );
     if ( taxonId !== null ) {
-      getTaxonCommonName( taxonId ).then( ( name ) => {
+      void getTaxonCommonName( taxonId ).then( ( name ) => {
         setCommonName( name );
       } );
     }

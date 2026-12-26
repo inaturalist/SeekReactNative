@@ -131,6 +131,8 @@
     "no-shadow": "off",
     "prettier/prettier": 0,
     "quotes": [2, "double"],
+    "react/jsx-closing-bracket-location": 2,
+    "react/jsx-first-prop-new-line": [2, "multiline"],
     // React-Hooks Plugin
     // The following rules are made available via `eslint-plugin-react-hooks`
     "react-hooks/exhaustive-deps": 2,
@@ -172,18 +174,21 @@
       "parserOptions": { "projectService": true },
       "rules": {
         "@typescript-eslint/await-thenable": 2,
+        // a deliberate fire-and-forget says so with void
+        "@typescript-eslint/no-floating-promises": 2,
         "@typescript-eslint/switch-exhaustiveness-check": [
           2,
           {
             "considerDefaultExhaustiveForUnions": false,
             "requireDefaultForNonUnion": false
           }
-        ]
+        ],
+        "no-void": [2, { "allowAsStatement": true }]
       }
     },
     {
-      // The device settings module owns device storage; its test seeds legacy values, and the Jest setup mocks it and clears it between integration tests
-      "files": ["utility/deviceSettings.ts", "tests/unit/utility/deviceSettings.test.ts", "tests/jest.setup.ts", "tests/integration.post-setup.ts"],
+      // The device settings module owns device storage; its test seeds legacy values, and the Jest setup mocks it and clears it between integration tests; a test helper makes it fail
+      "files": ["utility/deviceSettings.ts", "tests/unit/utility/deviceSettings.test.ts", "tests/jest.setup.ts", "tests/integration.post-setup.ts", "tests/helpers/deviceStorage.ts"],
       "rules": {
         "no-restricted-imports": "off"
       }
@@ -255,9 +260,6 @@
     {
       "files": ["localCollection/**/*.ts"],
       "rules": {
-        // an operation resolves once its write is done; a deliberate fire-and-forget says so with void
-        "@typescript-eslint/no-floating-promises": 2,
-        "no-void": [2, { "allowAsStatement": true }],
         // repeats the base selector, which an override replaces; keep in step
         "no-restricted-syntax": [
           2,

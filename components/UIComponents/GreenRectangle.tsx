@@ -13,16 +13,20 @@ interface Props {
 }
 
 const GreenRectangle = ( { text, color, letterSpacing, textColor }: Props ) => (
-  <View style={[
-    viewStyles.greenButton,
-    color ? { backgroundColor: color } : {},
-  ]}>
-    <StyledText style={[
-      baseTextStyles.challengeItemTitleWhite,
-      textStyles.greenButtonText,
-      letterSpacing ? { letterSpacing } : undefined,
-      textColor && { color: textColor },
-    ]}>
+  <View
+    style={[
+      viewStyles.greenButton,
+      color ? { backgroundColor: color } : {},
+    ]}
+  >
+    <StyledText
+      style={[
+        baseTextStyles.challengeItemTitleWhite,
+        textStyles.greenButtonText,
+        letterSpacing ? { letterSpacing } : undefined,
+        textColor && { color: textColor },
+      ]}
+    >
       {text.toLocaleUpperCase()}
     </StyledText>
   </View>

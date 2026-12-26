@@ -21,7 +21,7 @@ const addCameraFilesAndroid = () => {
     } );
   };
 
-  readDirAssets( "camera" ).then( ( results ) => {
+  void readDirAssets( "camera" ).then( ( results ) => {
     const model = modelFiles.ANDROIDMODEL;
     const geomodel = modelFiles.ANDROIDGEOMODEL;
     const taxonomy = modelFiles.ANDROIDTAXONOMY;
@@ -53,7 +53,7 @@ const addCameraFilesAndroid = () => {
 const checkForModelFileIOS = () => {
   // only undefined on Android, which never calls this
   if ( !MainBundlePath ) { return; }
-  readDir( MainBundlePath ).then( ( results ) => {
+  void readDir( MainBundlePath ).then( ( results ) => {
     const model = modelFiles.IOSMODEL;
     const hasModel = results.find( ( r ) => r.name === model );
     if ( hasModel !== undefined ) {
@@ -72,7 +72,7 @@ const removeDeprecatedModelFilesIOS = () => {
   // On releasing cv model 2.13 (the second one ever), we changed the app to use the model
   // from the main bundle directly  instead of the document directory. This function removes all
   // existing model files from the document directory.
-  readDir( DocumentDirectoryPath ).then( ( results ) => {
+  void readDir( DocumentDirectoryPath ).then( ( results ) => {
     results.forEach( ( result ) => {
       if ( result.name.includes( ".mlmodelc" ) || result.name.includes( "taxonomy" ) ) {
         unlink( `${DocumentDirectoryPath}/${result.name}` ).then( () => {
@@ -86,7 +86,7 @@ const removeDeprecatedModelFilesIOS = () => {
 };
 
 const removeDeprecatedModelFilesAndroid = () => {
-  readDir( DocumentDirectoryPath ).then( ( results ) => {
+  void readDir( DocumentDirectoryPath ).then( ( results ) => {
     results.forEach( ( result ) => {
       if ( result.name === modelFiles.ANDROIDMODEL || result.name === modelFiles.ANDROIDTAXONOMY ) {
         console.log( "Not removing model asset with filename", result.name );

@@ -41,7 +41,7 @@ const useFocusTap = (
   type TapEvent = GestureStateChangeEvent<TapGestureHandlerEventPayload>;
   const onFocus = useCallback( async ( { x, y }: TapEvent ) => {
     if ( !supportsFocusMetering ) { return; }
-    cameraRef?.current?.focusTo( { x, y } );
+    void cameraRef?.current?.focusTo( { x, y } );
     focusLeft.set( x - HALF_SIZE_FOCUS_BOX );
     focusTop.set( y - HALF_SIZE_FOCUS_BOX );
     focusOpacity.set( 1 );

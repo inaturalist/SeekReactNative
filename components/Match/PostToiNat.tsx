@@ -36,7 +36,7 @@ const PostToiNat = ( { color, taxaInfo }: Props ) => {
 
   useEffect( ( ) => {
     const unsubscribe = navigation.addListener( "focus", ( ) => {
-      fetchPostingStatus( );
+      void fetchPostingStatus( );
     } );
 
     return unsubscribe;

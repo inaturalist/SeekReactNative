@@ -32,9 +32,10 @@ const LevelModal = ( {
 }: Props ) => (
   <WhiteModal closeModal={closeModal}>
     <View style={viewStyles.headerMargins}>
-      <GreenText text={screen === "achievements"
-        ? "badges.your_level"
-        : "banner.level_up"}
+      <GreenText
+        text={screen === "achievements"
+          ? "badges.your_level"
+          : "banner.level_up"}
       />
     </View>
     <LinearGradient

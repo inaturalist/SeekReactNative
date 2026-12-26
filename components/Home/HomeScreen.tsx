@@ -39,13 +39,13 @@ const HomeScreen = ( ) => {
     const checkForFirstLaunch = async ( ) => {
       // also adding some other app startup type things in here
       // that don't need to run in App.js or Splash.js
-      cleanupLogFiles( );
+      void cleanupLogFiles( );
       const isFirstLaunch = await checkIfCardShown( );
       if ( isFirstLaunch ) {
         openModal( );
       }
     };
-    checkForFirstLaunch( );
+    void checkForFirstLaunch( );
   }, [] );
 
   useFocusEffect(
@@ -71,7 +71,7 @@ const HomeScreen = ( ) => {
         setNumPendingUploads( 0 );
         setSuccessfulUploads( numUnseenUploads );
         // the card marks only the uploads it finishes itself
-        markUploadsAsSeen( );
+        void markUploadsAsSeen( );
       } else {
         const numPending = ( await pendingUploads( ) ).length;
         if ( numPending > 0 ) {
@@ -85,7 +85,7 @@ const HomeScreen = ( ) => {
     };
 
     const unsubscribe = navigation.addListener( "focus", ( ) => {
-      checkUploads( );
+      void checkUploads( );
     } );
 
     return unsubscribe;

@@ -16,10 +16,12 @@ const INatCard = ( ) => {
   const challenge = loadedOr( useLatestChallenge( ), null );
 
   return (
-    <View style={[
-      viewStyles.container,
-      challenge && viewStyles.topMarginWithChallenge,
-    ]}>
+    <View
+      style={[
+        viewStyles.container,
+        challenge && viewStyles.topMarginWithChallenge,
+      ]}
+    >
       <View style={viewStyles.headerPadding}>
         <GreenText text="about_inat.inaturalist" />
       </View>

@@ -17,11 +17,13 @@ const SettingsScreen = ( ) => {
 
   return (
     <ScrollWithHeader header="menu.settings" footer>
-      <View style={[
-        viewStyles.marginHorizontal,
-        viewStyles.marginTop,
-        isTablet && viewStyles.tabletContainer,
-      ]}>
+      <View
+        style={[
+          viewStyles.marginHorizontal,
+          viewStyles.marginTop,
+          isTablet && viewStyles.tabletContainer,
+        ]}
+      >
         <CameraSettings />
         <SpeciesDetail />
         <LanguagePicker />

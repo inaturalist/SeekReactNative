@@ -49,8 +49,8 @@ const ChallengeProgressCard = ( { challenge }: Props ) => {
     navigation.navigate( "ChallengeDetails" );
   };
 
-  const beginChallenge = ( ) => {
-    startChallenge( index );
+  const beginChallenge = async ( ) => {
+    await startChallenge( index );
     navToChallengeDetails( );
   };
 

@@ -61,7 +61,7 @@ describe( "language", ( ) => {
   } );
 
   it( "loads the language it saved", async ( ) => {
-    toggleLanguage( "de" );
+    await toggleLanguage( "de" );
     expect( await getLanguage( ) ).toBe( "de" );
   } );
 
@@ -204,7 +204,7 @@ describe( "species nearby location", ( ) => {
 
 describe( "stored formats", ( ) => {
   it( "writes the same keys and strings earlier versions read", async ( ) => {
-    toggleLanguage( "de" );
+    await toggleLanguage( "de" );
     setRoute( StoredRoutes.Home );
     setCameraLaunched( false );
     await checkIfFirstLaunch( );

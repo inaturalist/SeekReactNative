@@ -50,7 +50,7 @@ function useAppLog() {
       } );
     };
 
-    executeInNewMonth( logBadgesAppState, "achievements" );
+    void executeInNewMonth( logBadgesAppState, "achievements" );
   }, [] );
 
   useEffect( ( ) => {
@@ -72,7 +72,7 @@ function useAppLog() {
       } );
     };
 
-    executeInNewMonth( logChallengesAppState, "challenges" );
+    void executeInNewMonth( logChallengesAppState, "challenges" );
   }, [] );
 
   useEffect( ( ) => {
@@ -91,7 +91,7 @@ function useAppLog() {
       } );
     };
 
-    executeInNewMonth( logChallengesAppState, "observations" );
+    void executeInNewMonth( logChallengesAppState, "observations" );
   }, [] );
 }
 

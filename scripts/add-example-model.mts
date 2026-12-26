@@ -178,7 +178,7 @@ const downloadCommonNames = async () => {
 
 };
 
-yargs( hideBin( process.argv ) )
+void yargs( hideBin( process.argv ) )
   .usage( "Usage: $0 [args]" )
   .option( "androidFlavor", {
     alias: "f",

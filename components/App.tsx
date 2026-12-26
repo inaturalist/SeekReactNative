@@ -34,7 +34,7 @@ const jsErrorHandler = ( e: Error, isFatal: boolean ) => {
   // if ( !e.name && !e.message ) {return;}
   if ( isFatal ) {
     logger.error( `Fatal JS Error: ${e.stack}` );
-    logToApi( {
+    void logToApi( {
       level: LogLevels.ERROR,
       context: "App.tsx",
       message: e.message,
@@ -57,7 +57,7 @@ setJSExceptionHandler( jsErrorHandler, true );
 setNativeExceptionHandler(
   async ( exceptionString ) => {
     try {
-      logToApi( {
+      void logToApi( {
         level: LogLevels.ERROR,
         message: exceptionString,
         context: "App.tsx",

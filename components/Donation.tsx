@@ -62,11 +62,13 @@ const Donation = ( { navigation, route }: RootStackScreenProps<"Donation"> ) => 
            {i18n.t( "settings.donate_ios" )}
           </StyledText>
           <CopyButton stringToCopy={redirectForiOS} handleHighlight={highlightSelectedText}>
-            <StyledText style={[
-              baseTextStyles.donationLink,
-              textStyles.donateText,
-              selectedText && viewStyles.selectedPressableArea,
-            ]}>
+            <StyledText
+              style={[
+                baseTextStyles.donationLink,
+                textStyles.donateText,
+                selectedText && viewStyles.selectedPressableArea,
+              ]}
+            >
               {redirectForiOS}
             </StyledText>
           </CopyButton>

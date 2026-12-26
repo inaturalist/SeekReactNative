@@ -16,7 +16,7 @@ const logFileName = `${logFileNamePrefix}.{date-today}.txt`;
 
 export const logFileDirectory = `${RNFS.DocumentDirectoryPath}/logs`;
 
-RNFS.exists( logFileDirectory ).then( exists => ( exists
+void RNFS.exists( logFileDirectory ).then( exists => ( exists
   ? Promise.resolve()
   : RNFS.mkdir( logFileDirectory ) ) );
 

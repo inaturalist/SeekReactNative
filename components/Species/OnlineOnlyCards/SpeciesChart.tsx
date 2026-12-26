@@ -59,7 +59,7 @@ const SpeciesChart = ( { id, region }: Props ) => {
       return;
     }
     fetchStarted.current = true;
-    fetchHistogram( id, localSeasonality && region.latitude !== null ? region : undefined )
+    void fetchHistogram( id, localSeasonality && region.latitude !== null ? region : undefined )
       .then( setHistogram );
   }, [id, localSeasonality, region] );
 

@@ -37,7 +37,7 @@ const HorizontalScroll = ( { photoList }: Props ) => {
       return;
     }
     if ( flashList && flashList.current !== null ) {
-      flashList.current?.scrollToIndex( { index, animated: true } );
+      void flashList.current?.scrollToIndex( { index, animated: true } );
     }
   };
 

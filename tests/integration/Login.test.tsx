@@ -4,6 +4,7 @@ import * as usersApi from "../../api/users";
 import i18n from "../../i18n";
 import { fetchAccessToken, saveAccessToken } from "../../utility/deviceSettings";
 import { oauthToken, oauthTokenWrongPassword, userMe } from "../fixtures/api/byHand";
+import { failNextStorageWrite } from "../helpers/deviceStorage";
 import { act, fireEvent, renderApp, screen, waitFor } from "../helpers/renderApp";
 
 const typeLogin = async () => {
@@ -81,5 +82,16 @@ describe( "Logging in to iNaturalist", () => {
     pressLogIn();
 
     await waitFor( () => expect( loginError() ).toHaveTextContent( "Authentication failed" ) );
+  } );
+
+  it( "stays on the screen with an error when the login can't be stored", async () => {
+    jest.spyOn( authApi, "fetchOAuthToken" ).mockResolvedValue( oauthToken.body );
+
+    await fillInLogin();
+    failNextStorageWrite();
+    pressLogIn();
+
+    await waitFor( () => expect( loginError() ).toBeVisible() );
+    expect( screen.queryByText( /^You’ve linked an iNaturalist account/ ) ).not.toBeOnTheScreen();
   } );
 } );

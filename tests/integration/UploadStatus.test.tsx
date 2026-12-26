@@ -130,7 +130,7 @@ describe( "The upload card on Home", ( ) => {
     let takePhoto = ( ) => {};
     const createObservationPhoto = jest.spyOn( observationPhotosApi, "createObservationPhoto" )
       .mockReturnValue( new Promise( ( resolve ) => { takePhoto = ( ) => resolve( {} ); } ) );
-    uploadObservation( observation );
+    void uploadObservation( observation );
     openHome( );
 
     expect( await screen.findByText( "Uploading 1 observation" ) ).toBeVisible( );

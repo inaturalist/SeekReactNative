@@ -37,7 +37,7 @@ const SpeciesDetail = ( ) => {
         setSeasonality( saved.localSeasonality );
       }
     };
-    fetchUserSettings( );
+    void fetchUserSettings( );
     return ( ) => {
       isCurrent = false;
     };

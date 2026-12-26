@@ -99,7 +99,7 @@ const useFetchChallenges = ( ): AsyncResult<ChallengeListItem[], LocalCollection
   const [list, setList] = useState<AsyncResult<ChallengeListItem[], LocalCollectionError>>( { status: "loading" } );
 
   useEffect( ( ) => {
-    recalculateChallenges( );
+    void recalculateChallenges( );
     // watch so the list updates when progress is recalculated or a challenge is started
     return watchChallenges( ( challenges ) => {
       setList( { status: "loaded", data: convertDataToFlashListFormat( createChallengeSections( challenges ) ) } );

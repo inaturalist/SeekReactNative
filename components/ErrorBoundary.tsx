@@ -38,7 +38,7 @@ class ErrorBoundary extends React.Component<React.PropsWithChildren, State> {
     logger.error( stackOf( error ) );
     if ( error.cause ) { logger.error( `Caused by: ${stackOf( error.cause )}` ); }
     logger.error( `Component stack: ${info?.componentStack}` );
-    logToApi( {
+    void logToApi( {
       level: LogLevels.ERROR,
       context: "ErrorBoundary",
       message: error.message,
@@ -64,7 +64,7 @@ class ErrorBoundary extends React.Component<React.PropsWithChildren, State> {
             <GreenButton
               text="error_boundary.restart"
               handlePress={() => RNRestart.restart()}
-              />
+            />
             <StyledText style={[baseTextStyles.body, textStyles.text]}>
               {i18n.t( "error_boundary.error" )}
             </StyledText>

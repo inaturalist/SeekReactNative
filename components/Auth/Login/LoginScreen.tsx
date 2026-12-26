@@ -30,14 +30,14 @@ const LoginScreen = ( ) => {
       setError( true );
     } else {
       fetchOAuthToken( username, password )
-        .then( ( responseJson ) => {
+        .then( async ( responseJson ) => {
           const accessToken = responseJson.access_token;
           if ( !accessToken ) {
             setError( true );
             setErrorMessage( responseJson.error_description ?? i18n.t( "inat_login.authentication_failed" ) );
           } else {
-            saveAccessToken( accessToken );
-            updateLogin( );
+            await saveAccessToken( accessToken );
+            void updateLogin( );
             navigate( "LoginSuccess" );
           }
         } ).catch( ( ) => { // SyntaxError: JSON Parse error: Unrecognized token '<'

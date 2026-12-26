@@ -25,7 +25,8 @@ const TapToLoad = ( { handlePress, backgroundColor }: Props ) => (
       style={[
         textStyles.text,
         backgroundColor === "white" ? baseTextStyles.body : baseTextStyles.bodyWhite,
-      ]}>
+      ]}
+    >
         {i18n.t( "results.tap" )}
     </StyledText>
   </Pressable>

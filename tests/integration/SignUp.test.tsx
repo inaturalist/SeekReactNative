@@ -2,6 +2,7 @@ import * as authApi from "../../api/auth";
 import * as jwtApi from "../../api/jwt";
 import * as usersApi from "../../api/users";
 import { createdUser, createdUserToConfirm, oauthToken, oauthTokenWrongPassword, refusedUser, userMe } from "../fixtures/api/byHand";
+import { failNextStorageWrite } from "../helpers/deviceStorage";
 import { fireEvent, renderApp, screen, waitFor } from "../helpers/renderApp";
 
 const fillInSignUp = async () => {
@@ -81,5 +82,17 @@ describe( "Signing up for iNaturalist", () => {
     pressSignUp();
 
     await waitFor( () => expect( screen.getByTestId( "loginError" ) ).toHaveTextContent( "Authentication failed" ) );
+  } );
+
+  it( "stays on the screen with an error when the login can't be stored", async () => {
+    jest.spyOn( authApi, "createUser" ).mockResolvedValue( createdUser.body );
+    jest.spyOn( authApi, "fetchOAuthToken" ).mockResolvedValue( oauthToken.body );
+
+    await fillInSignUp();
+    failNextStorageWrite();
+    pressSignUp();
+
+    await waitFor( () => expect( screen.getByTestId( "loginError" ) ).toHaveTextContent( "Authentication failed" ) );
+    expect( screen.queryByText( /^You’ve linked an iNaturalist account/ ) ).not.toBeOnTheScreen();
   } );
 } );

@@ -30,7 +30,7 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
 
   const getLoggedIn = useCallback( ( ) => fetchAccessToken( ).then( async ( token ) => {
     if ( !token ) {
-      setupChallenges( false );
+      void setupChallenges( false );
       await deleteLogin( ).catch( ( e ) => console.log( e, "can't delete saved login" ) );
       setLogin( null );
       setUserProfile( null );
@@ -53,7 +53,7 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
         isAdmin: savedLogin.isAdmin,
       };
       setUserProfile( profileObj );
-      setupChallenges( savedLogin.isAdmin ).then( ( upcomingAdded ) => {
+      void setupChallenges( savedLogin.isAdmin ).then( ( upcomingAdded ) => {
         // lets admins know to expect the newest challenge before the start of the month
         if ( upcomingAdded ) { showAdminAlert( ); }
       } );
@@ -62,7 +62,7 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
   } ), [] );
 
   useEffect( ( ) => {
-    getLoggedIn( );
+    void getLoggedIn( );
   }, [getLoggedIn] );
 
   const updateLogin = ( ) => getLoggedIn( );

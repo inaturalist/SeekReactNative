@@ -209,7 +209,7 @@ const FrameProcessorCamera = ( props: Props ) => {
   const onError = useCallback(
     ( error: Error ) => {
       console.log( "error", error );
-      logToApi( {
+      void logToApi( {
         level: LogLevels.ERROR,
         context: "FrameProcessorCamera.tsx",
         message: error.message,

@@ -368,7 +368,6 @@
     "error_device": "කණගාටුයි, ඔබ භාවිතා කරන උපාංගය සඳහා සහය නොදක්වයි",
     "error_take": "කණගාටුයි, ඔබගේ ඡායාරූපය ග්‍රහණය කර ගැනීමට අපට නොහැකි විය",
     "error_photos": "මෙම ඡායාරූප ඇල්බමයේ කිසිදු ඡායාරූපයක් හමු නොවීය. වෙනත් ඇල්බමයක් තෝරා ගැනීමට උත්සාහ කරන්න.",
-    "error_version": "Seek හි AR කැමරාවට iOS 11.0+ අවශ්‍ය වේ. ඔබගේ උපාංගය {{OS}} යන OS අනුවාදය ධාවනය කරයි.",
     "error_cameraManager": "කණගාටුයි, කැමරා කළමනාකරු ප්‍රවේශනය කිරීමට අපොහොසත් විය",
     "error_photoError": "කණගාටුයි, ඡායාරූප වස්තුව හමු නොවීය",
     "error_selected_photos": "If your permissions are set to 'Selected Photos', you may need to restart Seek or visit iOS Settings > Seek > Photos > Selected Photos to choose which photos to display here.",

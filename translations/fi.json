@@ -368,7 +368,6 @@
     "error_device": "Käyttämääsi laitetta ei valitettavasti tueta",
     "error_take": "Valitettavasti emme pystyneet tallentamaan valokuvaa",
     "error_photos": "Tästä valokuva-albumista ei löytynyt valokuvia. Yritä valitsemalla toinen albumi.",
-    "error_version": "Seekin AR-kameran vähimmäisvaatimus on iOS 11.0. Laitteessasi on käyttöjärjestelmäversio {{OS}}.",
     "error_cameraManager": "Valitettavasti kameran hallinnan lataaminen epäonnistui",
     "error_photoError": "Valitettavasti kuvaa ei löytynyt",
     "error_selected_photos": "Jos käyttöoikeutesi on asetettu 'Valitut kuvat', saatat joutua käynnistämään Seekin uudelleen tai vieraile iOS Asetukset > Seek > Kuvat > Valitut Kuvat valitaksesi mitkä kuvat näytetään tässä.",

@@ -38,15 +38,15 @@ const SignUpScreen = ( { route, navigation }: Props ) => {
 
   const retrieveOAuthToken = ( ) => {
     fetchOAuthToken( user.login, user.password )
-      .then( ( responseJson ) => {
+      .then( async ( responseJson ) => {
         const accessToken = responseJson.access_token;
         if ( !accessToken ) {
           setError( responseJson.error_description ?? i18n.t( "inat_login.authentication_failed" ) );
           return;
         }
 
-        saveAccessToken( accessToken );
-        updateLogin( );
+        await saveAccessToken( accessToken );
+        void updateLogin( );
         resetForm( );
         navigation.navigate( "LoginSuccess" );
       } ).catch( ( e ) => {

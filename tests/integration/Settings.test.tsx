@@ -42,7 +42,7 @@ describe( "In-app language", () => {
 
   it( "goes back to the device's language without asking", async () => {
     const alert = jest.spyOn( Alert, "alert" ).mockImplementation( () => {} );
-    toggleLanguage( "es" );
+    await toggleLanguage( "es" );
     i18n.locale = "es";
     await openSettings();
 

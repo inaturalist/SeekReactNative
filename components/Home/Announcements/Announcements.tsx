@@ -90,7 +90,7 @@ const Announcements = ( ) => {
   const locale = i18n.locale;
 
   const fetchAnnouncements = useCallback( ( ) => {
-    loadAnnouncements( locale ).then( ( next ) => setAnnouncements( keepLoaded( next ) ) );
+    void loadAnnouncements( locale ).then( ( next ) => setAnnouncements( keepLoaded( next ) ) );
   }, [locale] );
 
   const { userProfile } = useUser( );

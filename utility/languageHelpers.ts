@@ -57,13 +57,13 @@ const handleLocalizationChange = ( ) => {
   const { languageTag } = RNLocalize.getLocales()[0] || fallback;
 
   i18n.locale = languageTag;
-  checkRTLSettings( );
+  void checkRTLSettings( );
 };
 
 const loadUserLanguagePreference = ( preferredLanguage: string ) => {
   if ( preferredLanguage !== "device" ) {
     i18n.locale = preferredLanguage;
-    checkRTLSettings( );
+    void checkRTLSettings( );
   } else {
     handleLocalizationChange();
   }

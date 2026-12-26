@@ -55,7 +55,7 @@ const CameraSettings = ( ) => {
         setSettings( saved );
       }
     };
-    fetchUserSettings( );
+    void fetchUserSettings( );
     return ( ) => {
       isCurrent = false;
     };

@@ -1,3 +1,4 @@
+import ImageResizer from "@bam.tech/react-native-image-resizer";
 import { read } from "@lodev09/react-native-exify";
 import { CameraRoll } from "@react-native-camera-roll/camera-roll";
 import * as ImagePicker from "react-native-image-picker";
@@ -5,6 +6,7 @@ import type { CameraPhotoOutput, CameraProps, PhotoFile } from "react-native-vis
 import * as visionCamera from "react-native-vision-camera";
 import { getPredictionsForImage } from "vision-camera-plugin-inatvision";
 
+import { observations } from "../../localCollection/observations";
 import { makeObservation, makeTaxon } from "../factories";
 import { seedLocalCollection } from "../helpers/localCollection";
 import { act, fireEvent, renderApp, screen, waitFor } from "../helpers/renderApp";
@@ -107,6 +109,28 @@ describe( "The AR camera", ( ) => {
 
     expect( await screen.findByText( "YOU RESIGHTED A SPECIES!" ) ).toBeVisible( );
     expect( screen.queryByText( /You first observed it on/ ) ).toBeNull( );
+  } );
+
+  it( "replaces the photo of a resighted species once, also when tapped twice", async ( ) => {
+    await seedLocalCollection( { observations: [makeObservation( { taxon: makeTaxon( { id: 54779 } ) } )] } );
+    jest.spyOn( ImagePicker, "launchImageLibrary" ).mockResolvedValue( { assets: [{ uri: "file:///gallery/oak.jpg" }] } );
+    jest.mocked( read ).mockResolvedValueOnce( {} );
+    jest.mocked( getPredictionsForImage ).mockResolvedValueOnce( {
+      predictions: [{ name: "Quercus alba", taxon_id: 54779, rank_level: 10, combined_score: 90, ancestor_ids: [47126, 54779] }],
+    } as never );
+    await openCamera( );
+    fireEvent.press( screen.getByLabelText( "Open photo gallery" ) );
+    const newPhoto = await screen.findByTestId( "replacePhoto" );
+    jest.mocked( ImageResizer.createResizedImage ).mockClear( );
+
+    fireEvent.press( newPhoto );
+    fireEvent.press( newPhoto );
+
+    await waitFor( async ( ) => {
+      const [observation] = await observations( );
+      expect( observation.taxon?.defaultPhoto?.mediumUrl ).toBe( "file:///gallery/oak.jpg" );
+    } );
+    expect( ImageResizer.createResizedImage ).toHaveBeenCalledTimes( 1 );
   } );
 
   it( "matches a gallery photo whose EXIF can't be read", async ( ) => {

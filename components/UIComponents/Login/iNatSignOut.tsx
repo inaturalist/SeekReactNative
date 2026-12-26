@@ -14,7 +14,7 @@ const INatSignOut = ( ) => {
   const logUserOut = async ( ) => {
     const loggedOut = await removeAccessToken( );
     if ( loggedOut !== false ) {
-      updateLogin( );
+      await updateLogin( );
     }
   };
 

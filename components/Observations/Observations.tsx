@@ -109,13 +109,13 @@ const Observations = ( ) => {
     if ( routeName !== StoredRoutes.Observations ) {
       setSearchText( "" );
       setLoading( true );
-      fetchObservations( );
+      await fetchObservations( );
     }
   };
 
   useEffect( ( ) => {
     const unsubscribe = navigation.addListener( "focus", ( ) => {
-      fetchRoute( );
+      void fetchRoute( );
     } );
 
     return unsubscribe;
@@ -124,7 +124,7 @@ const Observations = ( ) => {
   const deleteObservation = async ( id: TaxonId ) => {
     await localCollection.deleteObservation( id );
     setObservations( [] );
-    fetchObservations( );
+    await fetchObservations( );
   };
 
   const clearText = useCallback( ( ) => {

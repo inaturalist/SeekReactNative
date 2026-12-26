@@ -25,7 +25,7 @@ const SpeciesTaxonomy = ( { ancestors, id }: Props ) => {
   useEffect( ( ) => {
     if ( ( ancestors && ancestors.length > 0 ) ) {
       const species = ancestors.filter( ( a ) => a.rank === "species" );
-      getTaxonCommonName( id ).then( ( name ) => {
+      void getTaxonCommonName( id ).then( ( name ) => {
         species[0].preferred_common_name = name || null;
         setTaxonomyList( ancestors );
       } );

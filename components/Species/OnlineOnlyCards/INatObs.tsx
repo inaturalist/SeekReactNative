@@ -43,7 +43,7 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
         taxon_id: id,
       };
 
-      settleApi(
+      void settleApi(
         withRateLimitRetry( ( ) => fetchSpeciesCounts( params ) )
           .then( ( { results } ) => ( results.length > 0 ? results[0].count : 0 ) ),
         "nearby species count"

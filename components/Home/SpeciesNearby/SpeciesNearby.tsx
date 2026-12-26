@@ -85,7 +85,7 @@ const SpeciesNearby = ( ) => {
 
     // false once the user picks another place or taxon, so a late answer can't replace the new one
     let isCurrent = true;
-    fetchSpeciesNearby( {
+    void fetchSpeciesNearby( {
       lat: latitude,
       lng: longitude,
       ...( taxonIds[taxaType] && { taxon_id: taxonIds[taxaType] } ),

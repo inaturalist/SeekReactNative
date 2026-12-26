@@ -32,7 +32,7 @@ const ChallengeDetailsHeader = ( { challenge, showMission }: Props ) => {
   const handlePress = ( ) => {
     if ( !challenge.startedDate ) {
       // show the mission once it is started
-      startChallenge( challenge.index ).then( ( ) => showMission( challenge.index ) );
+      void startChallenge( challenge.index ).then( ( ) => showMission( challenge.index ) );
     } else if ( challenge.startedDate && challenge.percentComplete < 100 ) {
       navigation.navigate( "Camera" );
     } else if ( challenge.startedDate && challenge.percentComplete === 100 ) {

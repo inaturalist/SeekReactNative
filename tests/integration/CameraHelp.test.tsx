@@ -17,7 +17,7 @@ describe( "Camera help", () => {
     // the longest names
     { language: "el", ranks: greekRanks },
   ] )( "opens from the camera and names the seven taxonomic ranks in the user's language ($language)", async ( { language, ranks } ) => {
-    toggleLanguage( language );
+    await toggleLanguage( language );
     // the splash screen, which this skips, gives the app time to load the language
     i18n.locale = language;
     renderApp( "Camera" );

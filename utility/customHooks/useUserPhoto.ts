@@ -82,7 +82,7 @@ const useUserPhoto = ( item: Item | null ): AsyncResult<Photo, PhotoError> => {
     }
     const load = Platform.OS === "ios" ? loadV1Photo : loadSeekV2Photo;
     // a photo that loads after the item changed is still set, as before
-    load( item ).then( ( loaded ) => {
+    void load( item ).then( ( loaded ) => {
       setPhoto( keepLoaded( loaded
         ? { status: "loaded", data: loaded }
         : { status: "failed", error: { type: "noPhoto" } } ) );

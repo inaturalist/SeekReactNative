@@ -12,7 +12,7 @@ const useFetchNotifications = ( ): AsyncResult<NotificationPOJO[], LocalCollecti
   // refetched on focus so a notification tapped (and marked seen) loses its dot when the user comes back
   useFocusEffect( useCallback( ( ) => {
     let isCurrent = true;
-    settleLocal( fetchNotifications( ), "notifications" ).then( ( result ) => {
+    void settleLocal( fetchNotifications( ), "notifications" ).then( ( result ) => {
       if ( isCurrent ) { setNotifications( keepLoaded( result ) ); }
     } );
     return ( ) => {

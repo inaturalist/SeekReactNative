@@ -4,7 +4,7 @@ import * as jwtApi from "../../api/jwt";
 import * as observationPhotosApi from "../../api/observationPhotos";
 import * as observationsApi from "../../api/observations";
 import type { ApiObservation } from "../../api/types";
-import { pendingUploads, saveUpload } from "../../localCollection/uploads";
+import { checkForNumSuccessfulUploads, pendingUploads, saveUpload } from "../../localCollection/uploads";
 import { uploadObservation } from "../../utility/uploadHelpers";
 import { makeCoordinates } from "../factories";
 import { failNextWrite } from "../helpers/localCollection";
@@ -158,5 +158,37 @@ describe( "The upload card on Home", ( ) => {
     expect( await screen.findByText( "1 observation uploaded!" ) ).toBeVisible( );
     expect( await pendingUploads( ) ).toEqual( [] );
     expect( createObservation ).toHaveBeenCalledTimes( 1 );
+  } );
+
+  it( "tells about uploads that finish one after the other, then uploads the next one", async ( ) => {
+    jest.spyOn( observationsApi, "createObservation" )
+      .mockResolvedValueOnce( [{ id: 7 } as ApiObservation] )
+      .mockResolvedValueOnce( [{ id: 8 } as ApiObservation] )
+      .mockResolvedValueOnce( [{ id: 9 } as ApiObservation] );
+    jest.spyOn( observationPhotosApi, "createObservationPhoto" ).mockResolvedValue( {} );
+    const leaveHome = async ( ) => {
+      fireEvent.press( screen.getByTestId( "side-menu-about" ) );
+      await waitFor( ( ) => expect( screen.queryByText( "1 observation uploaded!" ) ).not.toBeVisible( ) );
+    };
+    const returnHome = async ( ) => {
+      fireEvent.press( screen.getByTestId( "side-menu-home" ) );
+      // a new upload replaces the card
+      await waitFor( ( ) => expect( screen.getByText( "1 observation uploaded!" ) ).toBeVisible( ) );
+    };
+
+    await uploadObservation( await queueObservation( ) );
+    openHome( );
+    expect( await screen.findByText( "1 observation uploaded!" ) ).toBeVisible( );
+    await waitFor( async ( ) => expect( await checkForNumSuccessfulUploads( ) ).toBe( 0 ) );
+
+    await leaveHome( );
+    await uploadObservation( await queueObservation( ) );
+    await returnHome( );
+    await waitFor( async ( ) => expect( await checkForNumSuccessfulUploads( ) ).toBe( 0 ) );
+
+    await leaveHome( );
+    await queueObservation( );
+    await returnHome( );
+    await waitFor( async ( ) => expect( await pendingUploads( ) ).toEqual( [] ) );
   } );
 } );

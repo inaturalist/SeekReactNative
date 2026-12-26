@@ -33,9 +33,12 @@ const UserLoginProvider = ( { children }: PropsWithChildren ) => {
       void setupChallenges( false );
       await deleteLogin( ).catch( ( e ) => console.log( e, "can't delete saved login" ) );
       setLogin( null );
+      setUserProfile( null );
     } else {
       // no profile without internet
       const profile = loadedOr( await fetchUserProfile( token ), null );
+      // the user signed out, or in again, while the profile was loading
+      if ( await fetchAccessToken( ) !== token ) { return; }
       const savedLogin = await saveLogin( profile, token ).catch( ( e ) => {
         console.log( e, "can't fetch saved login" );
         return null;

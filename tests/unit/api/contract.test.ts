@@ -177,7 +177,21 @@ if ( !isRecording ) {
       ( ) => fetchJSONWebToken( "not-a-real-token" ),
       { status: "loaded", data: byHand.apiToken.body.api_token }
     );
-    itAccepts( "no API token", byHand.apiTokenSignedOut, async ( ) => ( await fetchJSONWebToken( null ) ).status, "failed" );
+    itAccepts(
+      "no API token",
+      byHand.apiTokenSignedOut,
+      ( ) => fetchJSONWebToken( null ),
+      { status: "failed", error: { type: "login", isLoginRejected: true } }
+    );
+    itAccepts(
+      "a maintenance page instead of an API token, without rejecting the login",
+      byHand.apiTokenMaintenance,
+      async ( ) => {
+        const answer = await fetchJSONWebToken( "not-a-real-token" );
+        return answer.status === "failed" && !answer.error.isLoginRejected;
+      },
+      true
+    );
     itAccepts( "a login", byHand.oauthToken, ( ) => fetchOAuthToken( "someone", "password" ), byHand.oauthToken.body );
     itAccepts(
       "a wrong password",

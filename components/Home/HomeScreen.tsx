@@ -70,6 +70,8 @@ const HomeScreen = ( ) => {
         setShowUploadCard( true );
         setNumPendingUploads( 0 );
         setSuccessfulUploads( numUnseenUploads );
+        // the card marks only the uploads it finishes itself
+        void markUploadsAsSeen( );
       } else {
         const numPending = ( await pendingUploads( ) ).length;
         if ( numPending > 0 ) {
@@ -88,12 +90,6 @@ const HomeScreen = ( ) => {
 
     return unsubscribe;
   }, [navigation] );
-
-  useEffect( ( ) => {
-    if ( successfulUploads > 0 ) {
-      void markUploadsAsSeen( );
-    }
-  }, [successfulUploads] );
 
   return (
     <ScrollNoHeader showUploadCard={showUploadCard}>

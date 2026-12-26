@@ -69,11 +69,11 @@ const FullWebView = ( { navigation, headerText, uri, loggedIn }: Props ) => {
 
   React.useEffect( ( ) => {
     const unsubscribe = navigation.addListener( "blur", async ( ) => {
-      // Log out user if they navigate away from the webview and checking
-      // if server does no longer send back a token
+      // Log out user if they navigate away from the webview and the server no longer accepts their login,
+      // because they can delete their account there. Stay logged in when the server can't be asked.
       const login = await fetchAccessToken();
       const jwt = await fetchJSONWebToken( login );
-      if ( jwt.status === "failed" ) {
+      if ( jwt.status === "failed" && jwt.error.isLoginRejected ) {
         const loggedOut = await removeAccessToken( );
         if ( loggedOut !== false ) {
           await updateLogin( );

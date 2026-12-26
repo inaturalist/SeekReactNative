@@ -46,11 +46,12 @@ const ErrorMessage = ( { error }: Props ) => {
     message = error;
   }
   return (
-    <View style={[
-      viewStyles.errorMargin,
-      viewStyles.row,
-      error === "credentials" && viewStyles.smallerMargin,
-    ]}
+    <View
+      style={[
+        viewStyles.errorMargin,
+        viewStyles.row,
+        error === "credentials" && viewStyles.smallerMargin,
+      ]}
     >
       <Image source={icons.error} style={imageStyles.image} />
       <View style={viewStyles.textContainer}>

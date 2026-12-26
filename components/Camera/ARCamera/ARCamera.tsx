@@ -107,7 +107,7 @@ const ARCamera = ( ) => {
   const { hasPermission, requestPermission } = location;
   useEffect( () => {
     if ( !hasPermission ) {
-      requestPermission();
+      void requestPermission();
     }
   }, [hasPermission, requestPermission] );
 
@@ -209,7 +209,7 @@ const ARCamera = ( ) => {
     // but there's a pull request for it as of March 2021
 
     await showCameraSaveFailureAlert( e, uri );
-    navigateToResults( uri, predictions );
+    await navigateToResults( uri, predictions );
   }, [navigateToResults] );
 
   const savePhoto = useCallback( async ( photo: HandledPhoto ) => {
@@ -224,7 +224,8 @@ const ARCamera = ( ) => {
         // camera roll but not read anything about it. Keep in mind this is just
         // a hack around a bug in CameraRoll. See our fork of @react-native-camera-roll
         const uriForResults = ( uri && !uri.match( /placeholder/ ) ) ? uri : photo.uri;
-        navigateToResults( uriForResults, photo.predictions );
+        // the catch below is for a photo that was not saved
+        void navigateToResults( uriForResults, photo.predictions );
       } )
       .catch( ( e ) => handleCameraRollSaveError( photo.uri, photo.predictions, e ) );
   }, [handleCameraRollSaveError, navigateToResults] );
@@ -289,10 +290,10 @@ const ARCamera = ( ) => {
     const checkPermissions = async ( ) => {
       const result = await checkSavePermissions( );
       logger.debug( `checkSavePermission resolved with: ${result}` );
-      savePhoto( photo );
+      void savePhoto( photo );
     };
     // on Android, this permission check will pop up every time; on iOS it only pops up first time a user opens camera
-    checkPermissions( );
+    void checkPermissions( );
   }, [savePhoto] );
 
   const photoOutput = usePhotoOutput( {
@@ -323,7 +324,7 @@ const ARCamera = ( ) => {
       callback( photoWithPredictions );
     } catch( e ) {
       const err = e instanceof Error ? e : undefined;
-      logToApi( {
+      void logToApi( {
         level: LogLevels.ERROR,
         context: "ARCamera.tsx",
         message: err?.message ?? String( e ),
@@ -370,7 +371,7 @@ const ARCamera = ( ) => {
       );
       if ( !hasCameraPermission ) {
         console.log( "Requesting camera permission..." );
-        requestCameraPermission();
+        void requestCameraPermission();
       }
       if ( status === "denied" ) {
         // If the user has not granted permission we have to show an error message
@@ -397,7 +398,7 @@ const ARCamera = ( ) => {
 
     const unsubscribe = navigation.addListener( "focus", ( ) => {
       setObservation( null );
-      checkForFirstCameraLaunch( );
+      void checkForFirstCameraLaunch( );
     } );
 
     return unsubscribe;

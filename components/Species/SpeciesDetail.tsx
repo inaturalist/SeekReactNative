@@ -99,7 +99,7 @@ const SpeciesDetailContent = ( { id }: { readonly id: TaxonId } ) => {
   const highlightSelectedText = useCallback( ( ) => dispatch( { type: ACTION.HIGHLIGHT_SELECTION } ), [] );
 
   const checkInternetConnection = useCallback( ( ) => {
-    checkForInternet( ).then( ( network ) => {
+    void checkForInternet( ).then( ( network ) => {
       if ( network === "none" || network === "unknown" ) {
         dispatch( { type: ACTION.ERROR } );
       } else {

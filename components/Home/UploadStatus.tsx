@@ -107,7 +107,7 @@ const UploadStatus = ( {
           currentUploads += 1;
 
           progress.set( withTiming( completedProgress, { duration: 100 } ) );
-          markCurrentUploadAsSeen( observation );
+          void markCurrentUploadAsSeen( observation );
 
           if ( currentUploads === numPendingUploads ) {
             updateSuccessfulUploads( currentUploads );
@@ -132,7 +132,7 @@ const UploadStatus = ( {
         // TODO: don't we need to reset here?
         // progress.set( 0 );
         uploadStarted.current = true;
-        checkUploads( );
+        void checkUploads( );
       }
     }
 

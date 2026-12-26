@@ -55,7 +55,7 @@ const SpeciesNearbyChallenge = ( { challenge }: Props ) => {
         return { status: "failed", error: { type: "unknown" } };
       }
     };
-    fetchSpecies( ).then( ( result ) => {
+    void fetchSpecies( ).then( ( result ) => {
       if ( isCurrent ) { setTaxa( result ); }
     } );
     return ( ) => {

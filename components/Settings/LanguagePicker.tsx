@@ -39,6 +39,13 @@ const LanguagePicker = () => {
   // the language the iOS wheel is on, which only applies once the user confirms it
   const [pickerValue, setPickerValue] = useState( displayLanguage );
 
+  const applyLanguage = useCallback( async ( value: string ) => {
+    // this changes translations on Settings screen in real-time
+    i18n.locale = value;
+    await toggleLanguage( value );
+    await toggleLanguagePreference( );
+  }, [toggleLanguagePreference] );
+
   const showAlert = useCallback( ( value: string ) => {
     const valueLabel = languages[value];
     Alert.alert( "", i18n.t( "settings.change_language", { language: valueLabel } ), [
@@ -49,14 +56,11 @@ const LanguagePicker = () => {
       }, {
         text: i18n.t( "settings.confirm" ),
         onPress: ( ) => {
-          // this changes translations on Settings screen in real-time
-          i18n.locale = value;
-          toggleLanguage( value );
-          toggleLanguagePreference();
+          void applyLanguage( value );
         },
       },
     ] );
-  }, [toggleLanguagePreference] );
+  }, [applyLanguage] );
   
   const handleValueChange = useCallback( ( value: string ) => {
     // this prevents the double render on new Android install
@@ -73,10 +77,7 @@ const LanguagePicker = () => {
 
     // if the user selects language to be set to device language don't show alert
     if ( value === "device" ) {
-      // this changes translations on Settings screen in real-time
-      i18n.locale = value;
-      toggleLanguage( value );
-      toggleLanguagePreference();
+      void applyLanguage( value );
       return;
     }
     if ( Platform.OS === "ios" ) {
@@ -84,7 +85,7 @@ const LanguagePicker = () => {
     } else {
       showAlert( value );
     }
-  }, [displayLanguage, preferredLanguage, toggleLanguagePreference, showAlert] );
+  }, [displayLanguage, preferredLanguage, applyLanguage, showAlert] );
 
   const onDonePress = useCallback( ( ) => {
     if ( pickerValue ) {

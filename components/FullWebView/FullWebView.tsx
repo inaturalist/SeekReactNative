@@ -45,7 +45,7 @@ const FullWebView = ( { navigation, headerText, uri, loggedIn }: Props ) => {
       }
       setToken( jwt );
     }
-    fetchData();
+    void fetchData();
     return ( ) => {
       current = false;
     };
@@ -76,7 +76,7 @@ const FullWebView = ( { navigation, headerText, uri, loggedIn }: Props ) => {
       if ( jwt.status === "failed" ) {
         const loggedOut = await removeAccessToken( );
         if ( loggedOut !== false ) {
-          updateLogin( );
+          await updateLogin( );
         }
       }
     } );

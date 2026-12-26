@@ -157,7 +157,8 @@ const SelectSpecies = ( {
           tintColor={colors.white}
           style={imageStyles.search}
         />
-        <TextInput accessibilityLabel="Text input field"
+        <TextInput
+          accessibilityLabel="Text input field"
           onChangeText={handleTextChange}
           placeholder={i18n.t( "posting.look_up" )}
           placeholderTextColor={colors.placeholderGray}

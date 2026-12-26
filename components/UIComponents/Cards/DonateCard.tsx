@@ -21,32 +21,40 @@ const DonateCard = ( ) => {
 
   return (
     <View style={viewStyles.whiteContainer}>
-      <StyledText style={[
-        baseTextStyles.header,
-        name !== "Settings" && textStyles.header,
-      ]}>
+      <StyledText
+        style={[
+          baseTextStyles.header,
+          name !== "Settings" && textStyles.header,
+        ]}
+      >
         {i18n.t( "settings.donate_header" ).toLocaleUpperCase( )}
       </StyledText>
-      <View style={[
-        viewStyles.paddingAboveText,
-        isHomeScreen && viewStyles.textContainer,
-      ]}>
-        <StyledText style={[
-          baseTextStyles.body,
-          isLandscape && viewStyles.landscapeContainerRestrictedWidth,
-        ]}>
+      <View
+        style={[
+          viewStyles.paddingAboveText,
+          isHomeScreen && viewStyles.textContainer,
+        ]}
+      >
+        <StyledText
+          style={[
+            baseTextStyles.body,
+            isLandscape && viewStyles.landscapeContainerRestrictedWidth,
+          ]}
+        >
           {i18n.t( "settings.donate_description" )}
         </StyledText>
       </View>
-      <View style={[
-        viewStyles.marginGreenButton,
-        isHomeScreen && viewStyles.marginGreenButtonLarge,
-      ]} />
+      <View
+        style={[
+          viewStyles.marginGreenButton,
+          isHomeScreen && viewStyles.marginGreenButtonLarge,
+        ]}
+      />
       { Platform.OS !== "ios" && <>
         <GreenButton
           text="settings.donate"
           handlePress={navToDonation}
-          />
+        />
         <View style={viewStyles.marginBottom} />
       </> }
     </View>

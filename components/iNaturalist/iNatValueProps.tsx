@@ -9,10 +9,13 @@ import StyledText from "../UIComponents/StyledText";
 
 
 const INatValueProps = ( ) => [1, 2, 3, 4].map( ( item ) => (
-  <View key={item.toString()} style={[
-    viewStyles.valuePropBullets,
-    viewStyles.bulletContainer,
-  ]}>
+  <View
+    key={item.toString()}
+    style={[
+      viewStyles.valuePropBullets,
+      viewStyles.bulletContainer,
+    ]}
+  >
     <View style={viewStyles.iconContainer}>
       <Image
         source={icons[`iNat_valueprop_bullet_${item}`]}

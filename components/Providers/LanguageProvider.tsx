@@ -7,7 +7,7 @@ import { handleLocalizationChange, loadUserLanguagePreference } from "../../util
 
 const LanguageContext = React.createContext<
   {
-    toggleLanguagePreference: () => void;
+    toggleLanguagePreference: () => Promise<void>;
     preferredLanguage: string | null;
   } | undefined
 >( undefined );
@@ -36,7 +36,7 @@ const LanguageProvider = ( { children }: React.PropsWithChildren ) => {
   }, [preferredLanguage] );
 
   React.useEffect( ( ) => {
-    getLanguagePreference( );
+    void getLanguagePreference( );
     const listener = AppState.addEventListener( "change", handleAppStateChange );
 
 		return () => listener.remove();

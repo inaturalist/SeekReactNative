@@ -18,7 +18,7 @@ const DebugEmailScreen = ( ) => {
   const [failed, setFailed] = useState( false );
 
   const sendEmailAttachment = ( ) => {
-    emailRecentLogs( ( error, event ) => {
+    void emailRecentLogs( ( error, event ) => {
       setFailed( true );
       console.log( "error", error );
       console.log( "event", event );

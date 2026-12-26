@@ -28,10 +28,12 @@ const SpeciesNearbyChallengeError = ( { error }: Props ) => {
   return (
     <>
       <View style={viewStyles.marginMedium} />
-      <View style={[
-        viewStyles.center,
-        viewStyles.speciesNearbyErrorContainer,
-      ]}>
+      <View
+        style={[
+          viewStyles.center,
+          viewStyles.speciesNearbyErrorContainer,
+        ]}
+      >
         <StyledText style={[baseTextStyles.body, textStyles.speciesNearbyErrorText]}>{setErrorText( )}</StyledText>
       </View>
     </>

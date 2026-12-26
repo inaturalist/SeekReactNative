@@ -23,7 +23,7 @@ async function getOtherDetails( ) {
     DETAILS.push( `SDK ${await getApiLevel( )}` );
   }
 }
-getOtherDetails( );
+void getOtherDetails( );
 
 // User agent being used, when calling the iNat APIs
 function createUserAgent( ) {

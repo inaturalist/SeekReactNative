@@ -47,7 +47,7 @@ const useLocationName = ( latitude: number | null, longitude: number | null ): A
     let isCurrent = true;
 
     // reverseGeocodeLocation
-    settleLocation(
+    void settleLocation(
       fetchLocationName( latitude, longitude )
         .then( ( name ) => name ?? i18n.t( "location_picker.undefined" ) ), // for oceans
       "location name"
@@ -83,7 +83,7 @@ const useLocationPermission = (): boolean | null => {
     };
 
     if ( Platform.OS === "android" ) {
-      fetchPermissionStatus();
+      void fetchPermissionStatus();
     }
     return () => {
       isCurrent = false;
@@ -115,7 +115,7 @@ const useTruncatedUserCoords = ( granted: boolean | null ): AsyncResult<Coordina
 
     // granted stays a dependency so coords are fetched again when the permission changes
     if ( !locationDenied ) {
-      fetchCoords( );
+      void fetchCoords( );
     }
 
     return ( ) => {
@@ -144,7 +144,7 @@ const useInternetStatus = ( ): boolean => {
       }
     };
 
-    checkForInternet( );
+    void checkForInternet( );
     return ( ) => {
       isCurrent = false;
     };

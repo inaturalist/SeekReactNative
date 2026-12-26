@@ -13,7 +13,7 @@ const useAsyncResult = <Data, Failure>(
 
   useEffect( ( ) => {
     let isCurrent = true;
-    load( )?.then( ( settled ) => {
+    void load( )?.then( ( settled ) => {
       if ( isCurrent ) { setResult( keepLoaded( settled ) ); }
     } );
     return ( ) => {

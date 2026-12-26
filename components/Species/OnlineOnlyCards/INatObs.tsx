@@ -43,7 +43,7 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
         taxon_id: id,
       };
 
-      settleApi(
+      void settleApi(
         withRateLimitRetry( ( ) => fetchSpeciesCounts( params ) )
           .then( ( { results } ) => ( results.length > 0 ? results[0].count : 0 ) ),
         "nearby species count"
@@ -84,10 +84,11 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
                   </StyledText>
                 </>
               )}
-              <StyledText style={[
-                baseTextStyles.emptyState,
-                region.latitude !== null ? viewStyles.margin : undefined,
-              ]}
+              <StyledText
+                style={[
+                  baseTextStyles.emptyState,
+                  region.latitude !== null ? viewStyles.margin : undefined,
+                ]}
               >
                 {i18n.t( "species_detail.worldwide" )}
               </StyledText>

@@ -36,7 +36,7 @@ const SectionHeader = ( { id, dataLength, open, toggleSection }: Props ) => {
   }
 
   const fetchBadgeCount = useCallback( () => {
-    iconicTaxonBadges( id ).then( ( { badges: taxonBadges } ) => {
+    void iconicTaxonBadges( id ).then( ( { badges: taxonBadges } ) => {
       setBadgeCount( taxonBadges.filter( ( b ) => b.earned ).length );
     } );
   }, [id] );

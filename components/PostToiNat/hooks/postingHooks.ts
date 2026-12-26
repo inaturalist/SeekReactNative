@@ -23,7 +23,7 @@ const useSearchSpecies = ( speciesName: string | null ): AsyncResult<Suggestion[
         locale: i18n.locale,
       };
 
-      settleApi( autocompleteTaxa( params ), "species" ).then( ( response ) => {
+      void settleApi( autocompleteTaxa( params ), "species" ).then( ( response ) => {
         if ( response.status === "failed" ) {
           setSuggestions( keepLoaded<Suggestion[], ApiError>( response ) );
           return;

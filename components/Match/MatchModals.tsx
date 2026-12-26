@@ -157,7 +157,7 @@ const MatchModals = ( {
 
   useEffect( ( ) => {
     if ( levelModal ) {
-      speciesCount( ).catch( ( ) => 0 ).then( ( count ) => {
+      void speciesCount( ).catch( ( ) => 0 ).then( ( count ) => {
         if ( count === 30 || count === 75 ) {
           // trigger review at 30 and 75 species
           showStoreReview( );
@@ -196,7 +196,7 @@ const MatchModals = ( {
   const checkChallenges = ( ) => {
     checkForChallengesCompleted( ).then( ( { challengeComplete, challengeInProgress: nextChallengeInProgress } ) => {
       dispatch( { type: ACTION_TYPE.SET_CHALLENGES, challenge: challengeComplete, challengeInProgress: nextChallengeInProgress } );
-      setChallengeProgress( "none" );
+      void setChallengeProgress( "none" );
     } ).catch( ( ) => console.log( "could not check for challenges" ) );
   };
 
@@ -239,7 +239,7 @@ const MatchModals = ( {
   useEffect( ( ) => {
     const unsubscribe = navigation.addListener( "blur", ( ) => {
       if ( screenType === "newSpecies" ) {
-        setChallengeProgress( "none" );
+        void setChallengeProgress( "none" );
       }
     } );
 

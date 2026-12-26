@@ -57,7 +57,7 @@ const SpeciesHeader = ( { loading, photos, taxon, id, selectedText, highlightSel
   useFocusEffect(
     useCallback( ( ) => {
       const onBackPress = ( ) => {
-        backAction( );
+        void backAction( );
         return true; // following custom Android back behavior template in React Navigation
       };
 

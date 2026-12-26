@@ -368,7 +368,6 @@
     "error_device": "Λυπούμαστε, η συσκευή που χρησιμοποιείτε δεν υποστηρίζεται",
     "error_take": "Λυπούμαστε, δεν μπορέσαμε να συλλάβουμε τη φωτογραφία σας",
     "error_photos": "Δεν βρέθηκαν φωτογραφίες σε αυτό το άλμπουμ φωτογραφιών. Δοκιμάστε να επιλέξετε ένα διαφορετικό άλμπουμ.",
-    "error_version": "Η κάμερα AR του Seek απαιτεί iOS 11.0+. Η συσκευή σας εκτελεί OS έκδοση {{OS}}.",
     "error_cameraManager": "Συγγνώμη, η Διαχείριση Κάμερας απέτυχε να φορτώσει",
     "error_photoError": "Λυπούμαστε, το φωτογραφικό αντικείμενο δεν βρέθηκε",
     "error_selected_photos": "If your permissions are set to 'Selected Photos', you may need to restart Seek or visit iOS Settings > Seek > Photos > Selected Photos to choose which photos to display here.",

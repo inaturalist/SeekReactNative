@@ -37,6 +37,20 @@ describe( "Announcements on the home screen", () => {
     expect( searchAnnouncements ).toHaveBeenCalledWith( expect.objectContaining( { locale: "en" } ), expect.anything() );
   } );
 
+  it( "goes away when the user signs out", async () => {
+    serverHas( [announcement] );
+    renderApp( "Drawer", { screen: "Home" } );
+    expect( await shownAnnouncement() ).toBeVisible();
+
+    fireEvent.press( screen.getByTestId( "side-menu-inat" ) );
+    fireEvent.press( await screen.findByText( "SIGN OUT OF INATURALIST" ) );
+    await waitFor( () => expect( screen.queryByText( "SIGN OUT OF INATURALIST" ) ).not.toBeOnTheScreen() );
+    fireEvent.press( screen.getByTestId( "side-menu-home" ) );
+
+    await waitFor( () => expect( screen.getByText( "SPECIES NEARBY" ) ).toBeVisible() );
+    expect( screen.queryByText( "INATURALIST ANNOUNCEMENTS" ) ).not.toBeOnTheScreen();
+  } );
+
   it( "shows no card without an announcement for the home screen", async () => {
     const searchAnnouncements = serverHas( [{ ...announcement, placement: "mobile" }] );
     renderApp( "Drawer", { screen: "Home" } );

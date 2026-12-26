@@ -36,10 +36,8 @@ describe( "Closing the page where users can delete their account", () => {
   const closePage = async ( answer: () => Promise<Response> ) => {
     await signIn();
     renderApp( "Drawer", { screen: "Settings" } );
-    const deleteButton = await screen.findByText( i18n.t( "settings.delete" ).toLocaleUpperCase() );
-    // the button only works once the user is signed in
-    await act( async () => { await new Promise( ( resolve ) => { setTimeout( resolve, 50 ); } ); } );
-    fireEvent.press( deleteButton );
+    // only signed-in users see the button
+    fireEvent.press( await screen.findByText( i18n.t( "settings.delete" ).toLocaleUpperCase() ) );
     const close = await screen.findByLabelText( i18n.t( "accessibility.close" ) );
 
     const askServer = jest.fn( answer );

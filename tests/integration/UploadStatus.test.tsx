@@ -4,6 +4,7 @@ import * as jwtApi from "../../api/jwt";
 import * as observationPhotosApi from "../../api/observationPhotos";
 import * as observationsApi from "../../api/observations";
 import type { ApiObservation } from "../../api/types";
+import * as uploads from "../../localCollection/uploads";
 import { checkForNumSuccessfulUploads, pendingUploads, saveUpload } from "../../localCollection/uploads";
 import { uploadObservation } from "../../utility/uploadHelpers";
 import { makeCoordinates } from "../factories";
@@ -190,5 +191,40 @@ describe( "The upload card on Home", ( ) => {
     await queueObservation( );
     await returnHome( );
     await waitFor( async ( ) => expect( await pendingUploads( ) ).toEqual( [] ) );
+  } );
+
+  // Home counts the uploads, then the card reads which ones to follow. This finishes one in between.
+  const finishBeforeCardReads = ( finish: ( ) => Promise<unknown> ) => {
+    const readUploads = pendingUploads;
+    const read = jest.spyOn( uploads, "pendingUploads" );
+    read.mockImplementationOnce( readUploads ).mockImplementationOnce( async ( ) => {
+      await finish( );
+      return readUploads( );
+    } );
+    return read;
+  };
+
+  it( "says that an upload is done when it finishes just before the card follows it", async ( ) => {
+    const observation = await queueObservation( );
+    serverCreatesObservation( );
+    jest.spyOn( observationPhotosApi, "createObservationPhoto" ).mockResolvedValue( {} );
+    finishBeforeCardReads( ( ) => uploadObservation( observation ) );
+    openHome( );
+
+    expect( await screen.findByText( "1 observation uploaded!" ) ).toBeVisible( );
+    expect( screen.queryByText( /^Uploading/ ) ).not.toBeOnTheScreen( );
+    await waitFor( async ( ) => expect( await checkForNumSuccessfulUploads( ) ).toBe( 0 ) );
+  } );
+
+  it( "goes away when the last upload is given up just before the card follows it", async ( ) => {
+    const observation = await queueObservation( );
+    serverCreatesObservation( );
+    jest.mocked( ImageResizer.createResizedImage ).mockRejectedValue( new Error( "No such file" ) );
+    const read = finishBeforeCardReads( ( ) => uploadObservation( observation ) );
+    openHome( );
+
+    await waitFor( ( ) => expect( read.mock.calls.length ).toBeGreaterThanOrEqual( 2 ) );
+    await waitFor( ( ) => expect( screen.queryByText( /^Uploading/ ) ).not.toBeOnTheScreen( ) );
+    expect( await pendingUploads( ) ).toEqual( [] );
   } );
 } );

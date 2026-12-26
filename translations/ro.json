@@ -368,7 +368,6 @@
     "error_device": "Ne pare rău, aparatul utilizat nu este compatibil",
     "error_take": "Ne pare rău, nu-ți  putem salva fotografia",
     "error_photos": "Nu s-au găsit fotografii în acest album foto. Încearcă să selectezi un album diferit.",
-    "error_version": "Camera Seek AR necesită iOS 11.0+. Aparatul tău rulează versiunea OS {{OS}}.",
     "error_cameraManager": "Ne pare rău, Managerul Camerei n-a putut fi încărcat",
     "error_photoError": "Ne pare rău, obiectul foto nu a fost găsit",
     "error_selected_photos": "Dacă permisiunile tale sunt setate pe „Fotografii selectate”, poate fi necesar să repornești Seek sau să vizitezi Setări iOS > Seek > Fotografii > Fotografii selectate, pentru a alege ce fotografii să fie afișate aici.",

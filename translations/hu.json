@@ -368,7 +368,6 @@
     "error_device": "Az eszköz, amit használsz, nem támogatott",
     "error_take": "A fénykép készítés sikertelen",
     "error_photos": "Nem található fénykép ebben az albumban. Próbálj másik albumot választani.",
-    "error_version": "Seek AR kamerához legalább iOS 11.0+ szükséges. Az eszközöd OS verziója {{OS}}. ",
     "error_cameraManager": "A kamera menedzser betöltése sikertelen",
     "error_photoError": "A fénykép objektum nem található",
     "error_selected_photos": "Ha az engedély a 'Selected Photos'-ra lett beállítva, akkor a Seek újraindítása javasolt, vagy az iOS Settings > Seek > Photos > Selected Photos állíts be, hogy milyen fotó jelenjen meg itt.",

@@ -1,5 +1,5 @@
 import { log } from "../../../react-native-logs.config";
-import { parseCoordinates, parseRecordedCoordinates, truncateCoordinates } from "../../../utility/coordinates";
+import { parseCoordinates, parsePlace, parseRecordedCoordinates, truncateCoordinates } from "../../../utility/coordinates";
 
 const logError = () => jest.spyOn( log.extend( "coordinates" ), "error" );
 const none = { latitude: null, longitude: null };
@@ -45,6 +45,18 @@ describe( "parseCoordinates", () => {
     expect( parseCoordinates( latitude, longitude, "a test" ) ).toEqual( { status: "loaded", data: none } );
 
     expect( error ).not.toHaveBeenCalled();
+  } );
+} );
+
+describe( "parsePlace", () => {
+  it.each( [
+    [0, 0, { latitude: 0, longitude: 0 }],
+    [51.5, -0.1, { latitude: 51.5, longitude: -0.1 }],
+    [null, null, null],
+    [51.5, null, null],
+    [91, 0, null],
+  ] )( "reads %p, %p as %p", ( latitude, longitude, expected ) => {
+    expect( parsePlace( latitude, longitude, "a test" ) ).toEqual( expected );
   } );
 } );
 

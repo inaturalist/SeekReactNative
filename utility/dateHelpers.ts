@@ -92,19 +92,10 @@ const locales: Record<string, Locale> = {
   "zh-TW": zhTW,
 };
 
-interface LocaleConfig {
-  locale?: Locale;
-}
-
-const setLocale = ( ): LocaleConfig => {
-  if ( locales[i18n.locale] ) {
-    return { locale: locales[i18n.locale] };
-  } else if ( locales[localeNoHyphens( i18n.locale )] ) {
-    return { locale: locales[localeNoHyphens( i18n.locale )] };
-  }
-
-  return { };
-};
+// Read for every date, because the language can change. Without a locale, date-fns writes English
+const setLocale = ( ): { locale: Locale | undefined } => (
+  { locale: locales[i18n.locale] ?? locales[localeNoHyphens( i18n.locale )] }
+);
 
 const requiresParent = ( birthday: string ): boolean => {
   const thirteen = subYears( new Date(), 13 );
@@ -132,11 +123,9 @@ const serverBackOnlineTime = ( gmtTime: string ): number => differenceInHours( n
 
 const namePhotoByTime = (): string => format( new Date(), "ddMMyy_HHmmSSSS" );
 
-const locale = locales[i18n.locale] || locales[i18n.locale.split( "-" )[0]];
+const formatDateToDisplay = ( date: Date ): string => format( date, "PPPPp", setLocale( ) );
 
-const formatDateToDisplay = ( date: Date ): string => format( date, "PPPPpaaa", { locale } );
-
-const formatDateToDisplayShort = ( date: Date | number ): string => format( date, "PPp", { locale } );
+const formatDateToDisplayShort = ( date: Date | number ): string => format( date, "PPp", setLocale( ) );
 
 const SERVER_DATETIME_PATTERN = "EEE MMM dd yyyy HH:mm:ss 'GMT' xxxx (zzz)";
 const SERVER_DATETIME_PATTERN_NO_ZONE = "EEE MMM dd yyyy HH:mm:ss";
@@ -153,7 +142,7 @@ function timeZoneAbbreviationIsUnreliable(
   timeZone: string,
   dateLocale: Locale,
 ): boolean {
-  const offset = TimeZone.formatInTimeZone( date, timeZone, "xxx", { locale: dateLocale } );
+  const offset = TimeZone.formatInTimeZone( date, timeZone, "xxx" );
   if ( offset === "+00:00" ) {
     return false;
   }
@@ -162,8 +151,7 @@ function timeZoneAbbreviationIsUnreliable(
 
 // format like iNatIOS: https://github.com/inaturalist/INaturalistIOS/blob/b668c19cd5dc917eac52b5ba740c60a00266b030/INaturalistIOS/INatModel.m#L57
 // Javascript-like date format, e.g. @"Sun Mar 18 2012 17:07:20 GMT-0700 (PDT)"
-// date: can be Date from Picker, or an iso string
-const formatGMTTimeWithTimeZone = ( date: Date | string | null ): GMTTimeResult => {
+const formatGMTTimeWithTimeZone = ( date: Date | null ): GMTTimeResult => {
   if ( !date ) {
     return {
       dateForServer: null,
@@ -172,43 +160,34 @@ const formatGMTTimeWithTimeZone = ( date: Date | string | null ): GMTTimeResult 
   }
   const formatOpts = { locale: enUS };
 
-  const parsedDate = typeof date === "string" ? parseISO( date ) : date;
   const timeZone = RNLocalize.getTimeZone( );
 
   try {
     let serverPattern = SERVER_DATETIME_PATTERN;
     if (
       ZONE_ABBREVIATION_TOKEN.test( serverPattern )
-      && timeZoneAbbreviationIsUnreliable( parsedDate, timeZone, enUS )
+      && timeZoneAbbreviationIsUnreliable( date, timeZone, enUS )
     ) {
       // Fall back to a numeric offset (e.g. "GMT+10") instead of an
       // abbreviation Hermes can't reliably resolve for this zone
       serverPattern = serverPattern.replace( ZONE_ABBREVIATION_TOKEN, "O" );
     }
     return {
-      dateForServer: TimeZone.formatInTimeZone( parsedDate, timeZone, serverPattern, formatOpts ),
-      dateForDisplay: formatDateToDisplay( TimeZone.toZonedTime( parsedDate, timeZone ) ),
+      dateForServer: TimeZone.formatInTimeZone( date, timeZone, serverPattern, formatOpts ),
+      dateForDisplay: formatDateToDisplay( TimeZone.toZonedTime( date, timeZone ) ),
     };
   } catch ( error ) {
     if ( error instanceof RangeError ) {
       return {
-        dateForServer: format( parsedDate, SERVER_DATETIME_PATTERN_NO_ZONE, formatOpts ),
-        dateForDisplay: formatDateToDisplay( parsedDate ),
+        dateForServer: format( date, SERVER_DATETIME_PATTERN_NO_ZONE, formatOpts ),
+        dateForDisplay: formatDateToDisplay( date ),
       };
     }
     throw error;
   }
 };
 
-const formatYearMonthDay = ( date?: string | Date | null ): string => {
-  if ( date && typeof date === "string" ) {
-    return format( parseISO( date ), "yyyy-MM-dd" );
-  }
-  if ( date && typeof date === "object" ) {
-    return format( date, "yyyy-MM-dd" );
-  }
-  return format( new Date(), "yyyy-MM-dd" );
-};
+const formatYearMonthDay = ( date = new Date() ): string => format( date, "yyyy-MM-dd" );
 
 const formatHourMonthSecond = (): string => format( new Date(), "H:mm:ss" );
 

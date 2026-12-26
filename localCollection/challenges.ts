@@ -102,20 +102,6 @@ const fetchIncompleteChallenges = ( realm: Realm ): Realm.Results<ChallengeRealm
   realm.objects( ChallengeRealm ).filtered( "percentComplete != 100 AND startedDate != null" )
 );
 
-const fetchObservationsAfterChallengeStarted = ( realm: Realm, { startedDate }: { startedDate: Date | null } ): ObservationRealm[] => {
-  const seenTaxa: ObservationRealm[] = [];
-  const allObservations = realm.objects( ObservationRealm ).sorted( "date" );
-
-  if ( startedDate ) {
-    allObservations.forEach( ( observation ) => {
-      if ( observation.date && observation.date >= startedDate ) {
-        seenTaxa.push( observation );
-      }
-    } );
-  }
-  return seenTaxa;
-};
-
 const checkForChallengeInProgress = ( percentComplete: number, prevPercent: number, started: ChallengeRealm ): void => {
   if ( percentComplete >= 75 && prevPercent < 75 ) {
     createNotification( "challengeProgress", started.index );
@@ -156,7 +142,7 @@ const recalculateChallenges = (): Promise<void> => {
   return Realm.open( realmConfig ).then( ( realm ) => {
     fetchIncompleteChallenges( realm ).forEach( ( started ) => {
       realm.write( () => {
-        const seenTaxa = fetchObservationsAfterChallengeStarted( realm, started );
+        const seenTaxa = Array.from( realm.objects( ObservationRealm ).filtered( "date >= $0", started.startedDate ) );
 
         // deleting numbers observed each time to update with fresh results
         realm.delete( started.numbersObserved );
@@ -255,10 +241,8 @@ const checkForChallengesCompleted = async ( ): Promise<{
       .filtered( "startedDate != null AND percentComplete == 100" )
       .sorted( "completedDate", true );
 
-    const challengeInProgress = challengeProgressIndex !== null
-      ? realm.objects( ChallengeRealm )
-        .filtered( "index == $0 AND percentComplete != 100", challengeProgressIndex )[0]
-      : undefined;
+    const challengeInProgress = realm.objects( ChallengeRealm )
+      .filtered( "index == $0 AND percentComplete != 100", challengeProgressIndex )[0];
     const challengeComplete = completed.length > Number( prevChallengesCompleted ) ? completed[0] : undefined;
 
     return {

@@ -121,6 +121,16 @@ describe( "recalculateBadges", () => {
     expect( earned( "birds-2" ) ).toBe( false );
     expect( earned( "level-1" ) ).toBe( true );
   } );
+
+  it( "gives back a badge that lost its mark but not its date, as an older version left it", async () => {
+    const earnedDate = new Date( "2020-05-01" );
+    addBadge( "birds-1", 0, false, BIRDS, 5 );
+    realm.write( () => { realm.objects( BadgeRealm )[0].earnedDate = earnedDate; } );
+
+    await recalculateBadges();
+
+    expect( realm.objects( BadgeRealm )[0] ).toMatchObject( { earned: true, earnedDate } );
+  } );
 } );
 
 describe( "deleteBadges", () => {
@@ -134,6 +144,29 @@ describe( "deleteBadges", () => {
     expect( earned( "birds-1" ) ).toBe( true );
     expect( earned( "birds-2" ) ).toBe( false );
   } );
+
+  it( "counts all species for a level, and the species of its own taxon for a badge", async () => {
+    addBadge( "level-0", 0, true, null, 0 );
+    addBadge( "level-1", 1, true, null, 3 );
+    addBadge( "level-2", 2, true, null, 4 );
+    addBadge( "birds-1", 3, true, BIRDS, 1 );
+    addBadge( "birds-2", 4, true, BIRDS, 2 );
+    addTaxa( BIRDS, 1 );
+    addTaxa( AMPHIBIANS, 2 );
+
+    await deleteBadges();
+
+    expect( ["level-0", "level-1", "level-2", "birds-1", "birds-2"].map( earned ) ).toEqual( [true, true, false, true, false] );
+  } );
+
+  it( "takes back many badges at once", async () => {
+    const names = Array.from( { length: 10 }, ( _, i ) => `birds-${i}` );
+    names.forEach( ( name, i ) => addBadge( name, i, true, BIRDS, i + 1 ) );
+
+    await deleteBadges();
+
+    expect( names.filter( earned ) ).toEqual( [] );
+  } );
 } );
 
 describe( "setupBadges", () => {
@@ -141,6 +174,19 @@ describe( "setupBadges", () => {
     setupBadges();
 
     await waitFor( () => expect( realm.objects( BadgeRealm ) ).toHaveLength( Object.keys( badgesDict ).length ) );
+  } );
+
+  it( "stores a level without a taxon and a species badge with its taxon, also over those already stored", async () => {
+    const byName = ( name: string ) => realm.objects( BadgeRealm ).filtered( "name == $0", name )[0];
+    addBadge( "Tadpole", 5, false, BIRDS, 7 );
+    addBadge( "1st Bird", 5, false, null, 7 );
+
+    setupBadges();
+
+    await waitFor( () => expect( realm.objects( BadgeRealm ) ).toHaveLength( Object.keys( badgesDict ).length ) );
+    expect( byName( "Tadpole" ) ).toMatchObject( { iconicTaxonName: null, iconicTaxonId: 0, count: 0, index: 0, earned: true } );
+    expect( byName( "1st Bird" ) )
+      .toMatchObject( { iconicTaxonName: "taxon_picker.birds", iconicTaxonId: 3, count: 1, index: 100, earned: false } );
   } );
 } );
 
@@ -168,6 +214,13 @@ describe( "checkForNewBadges", () => {
     expect( latestBadge?.name ).toBe( "birds-1" );
     expect( latestBadge ).not.toBeInstanceOf( Realm.Object );
     expect( latestLevel?.name ).toBe( "level-1" );
+  } );
+
+  it( "announces no level before the first species", async () => {
+    setBadgesEarned( "0" );
+    addBadge( "level-0", 0, true, null, 0 );
+
+    expect( await checkForNewBadges() ).toEqual( { latestBadge: null, latestLevel: null } );
   } );
 
   it( "returns nothing new when no level is earned", async () => {

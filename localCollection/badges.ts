@@ -37,7 +37,6 @@ const earnedBadges = async ( ): Promise<EarnedBadges> => {
   const badges = realm.objects( BadgeRealm );
 
   const speciesBadges = Object.values( taxonIds ).flatMap( ( id ) => {
-    if ( id === null ) { return []; }
     const highestEarned = badges
       .filtered( "iconicTaxonName != null AND iconicTaxonId == $0", id )
       .sorted( [["earned", true], ["index", true]] )[0];
@@ -125,10 +124,6 @@ const deleteBadges = (): Promise<void> => {
       const earned = realm.objects( BadgeRealm ).filtered( "earned == true" );
 
       earned.forEach( ( badge: Badge ) => {
-        if ( !badge || badge.count === 0 ) { // check for !badge so realm doesn't catch error
-          return;
-        }
-
         if ( badge.iconicTaxonId !== 0 ) {
           const collectionLength = collectedTaxa.filtered( "iconicTaxonId == $0", badge.iconicTaxonId ).length;
 

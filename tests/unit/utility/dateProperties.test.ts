@@ -145,7 +145,7 @@ describe( "the date posted to iNaturalist", () => {
       const shown = ( options: Intl.DateTimeFormatOptions ) => moment.toLocaleString( "en-US", { timeZone, ...options } );
       const [shownTime, half] = shown( { hour: "numeric", minute: "2-digit" } ).split( /\s/ );
       expect( String( dateForDisplay ).replace( /(st|nd|rd|th),/, "," ) ).toBe(
-        `${shown( { dateStyle: "full" } )} at ${shownTime} ${half === "AM" ? "a.m." : "p.m."}`
+        `${shown( { dateStyle: "full" } )} at ${shownTime} ${half}`
       );
       // the text has no seconds in its offset, which some zones had until 1972
       expect( Math.abs( new Date( String( dateForServer ) ).getTime() - moment.getTime() ) ).toBeLessThan( 60 * 1000 );

@@ -368,7 +368,6 @@
     "error_device": "Spiacenti, il dispositivo in uso non è supportato",
     "error_take": "Spiacenti, non siamo riusciti a scattare la tua foto",
     "error_photos": "Nessuna foto trovata in questo album. Prova a selezionarne un altro.",
-    "error_version": "La Fotocamera AR di Seek richiede iOS 11.0+. Il tuo dispositivo sta usando la versione dell'OS {{OS}}.",
     "error_cameraManager": "Spiacenti, impossibile caricare il Gestore della Fotocamera",
     "error_photoError": "Spiacenti, l'oggetto della foto non è stato trovato",
     "error_selected_photos": "Se le tue autorizzazioni sono impostate a 'Foto Selezionate', potresti dover riavviare Seek o visitare le Impostazioni di iOS > Seek > Foto > Foto Selezionate per scegliere quali foto mostrare qui.",

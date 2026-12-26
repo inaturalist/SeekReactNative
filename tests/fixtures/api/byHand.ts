@@ -30,6 +30,7 @@ const dismissedAnnouncement = { request: `PUT ${SITE}/announcements/1/dismiss`, 
 
 const apiToken = { request: `GET ${SITE}/users/api_token`, sent: { authorization: "Bearer not-a-real-token" }, status: 200, body: { api_token: "not-a-real-token" } };
 const apiTokenSignedOut = { request: `GET ${SITE}/users/api_token`, status: 401 };
+const apiTokenMaintenance = { request: `GET ${SITE}/users/api_token`, status: 503, body: "<html>Down for maintenance</html>" };
 
 const oauthToken = {
   request: `POST ${SITE}/oauth/token`,
@@ -94,6 +95,7 @@ const log = { request: `POST ${API}/v2/log`, status: 200, body: "" };
 export {
   announcements,
   apiToken,
+  apiTokenMaintenance,
   apiTokenSignedOut,
   createdObservation,
   createdObservationPhoto,

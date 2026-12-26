@@ -10,9 +10,12 @@ export interface TokenError {
   type: "downtime" | "timeout" | "login";
   errorText?: string;
   numOfHours?: number;
+  // the server doesn't accept the user's login, for example because the account was deleted;
+  // without it the login may still be good, like when there is no internet
+  isLoginRejected?: true;
 }
 
-// loginToken is null when logged out; the server then answers without a body, which counts as a login error
+// loginToken is null when logged out; the server then answers 401 without a body, like for any login it doesn't accept
 const fetchJSONWebToken = async ( loginToken: string | null ): Promise<SettledResult<string | undefined, TokenError>> => {
   const headers = {
     "Content-Type": "application/json",
@@ -24,6 +27,9 @@ const fetchJSONWebToken = async ( loginToken: string | null ): Promise<SettledRe
 
   try {
     const r = await fetch( `${site}/users/api_token`, { headers } );
+    if ( r.status === 401 ) {
+      return { status: "failed", error: { type: "login", isLoginRejected: true } };
+    }
     const parsedResponse = await r.json();
     return { status: "loaded", data: parsedResponse.api_token };
   } catch ( e ) {

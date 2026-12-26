@@ -28,6 +28,7 @@ const INatHeaderLoggedOut = ( ) => {
           <GreenButton
             handlePress={logIntoiNat}
             text="about_inat.log_in_with_inat"
+            testID="log-in-with-inat"
           />
         </View>
         <GreenText text="about_inat.use_inat_to" />

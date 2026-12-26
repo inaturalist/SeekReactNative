@@ -7,6 +7,8 @@
     "config.example.ts",
     // Metro picks these in place of their siblings in an e2e build
     "**/*.e2e-mock.ts",
+    // stryker.config.mjs gives it to Jest
+    "tests/mutation.setup.ts",
     // run by hand
     "scripts/*.mts",
     // a test runs ESLint on it

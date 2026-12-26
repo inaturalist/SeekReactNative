@@ -45,6 +45,7 @@ const ChallengeScreen = ( ) => {
   return (
     <ViewWithHeader testID="challenge-screen-container" header="challenges.header">
       <FlashList
+        testID="challenge-list"
         scrollEventThrottle={1}
         contentContainerStyle={styles.challengeList}
         data={list}

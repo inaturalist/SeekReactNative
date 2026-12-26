@@ -211,6 +211,7 @@ const PostForm = ( { image }: { image: ObservationImage } ) => {
         <GreenButton
           handlePress={saveObservation}
           text="posting.header"
+          testID="submit-post"
           disabled={disabled}
         />
       </View>

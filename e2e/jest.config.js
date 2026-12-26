@@ -2,7 +2,8 @@
 module.exports = {
   rootDir: "..",
   testMatch: ["<rootDir>/e2e/**/*.test.ts"],
-  testTimeout: 120000,
+  // on CI the first journey runs on a cold simulator and took over 4 minutes
+  testTimeout: 600000,
   maxWorkers: 1,
   globalSetup: "detox/runners/jest/globalSetup",
   globalTeardown: "detox/runners/jest/globalTeardown",

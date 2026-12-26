@@ -1,0 +1,51 @@
+##
+# Check whether the tests notice broken domain logic. Never a required check.
+##
+name: Mutation testing
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 2 * * 1'
+
+jobs:
+  mutation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    permissions:
+      contents: read
+    steps:
+    - name: Check out Git repository
+      uses: actions/checkout@v6
+
+    - name: Setup repo
+      run: cp config.example.ts config.ts
+
+    - name: Install Node.js, NPM and Yarn
+      uses: actions/setup-node@v6
+      with:
+        node-version-file: '.nvmrc'
+        cache: 'npm'
+
+    - name: Install deps
+      run: npm ci
+
+    - name: Break the domain logic and run the tests
+      run: npm run test:mutation -- --reporters clear-text,html > mutation.txt
+
+    - name: Publish the score and the surviving mutants
+      if: ${{ !cancelled() }}
+      run: |
+        {
+          echo '```'
+          grep -A 20 '% Mutation score' mutation.txt
+          echo '```'
+          echo '```diff'
+          grep -v 'INFO\|% Mutation score' mutation.txt
+          echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"
+
+    - uses: actions/upload-artifact@v6
+      if: ${{ !cancelled() }}
+      with:
+        name: mutation-report
+        path: reports/mutation/mutation.html

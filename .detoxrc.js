@@ -10,6 +10,8 @@ module.exports = {
       teardownTimeout: 900000,
     },
   },
+  // tests import what they use from detox, and "expect" stays the one from Jest
+  behavior: { init: { exposeGlobals: false } },
   apps: {
     "ios.debug": {
       type: "ios.app",

@@ -53,7 +53,7 @@ const ChallengeMissionCard = ( { challenge }: Props ) => {
     return (
       <>
         {missionDetails[missionIndex] && missionDetails[missionIndex].number === item.observations
-          ? <Image source={icons.checklist} style={imageStyles.checklist} />
+          ? <Image testID={`completed-${item.mission}`} source={icons.checklist} style={imageStyles.checklist} />
           : <StyledText allowFontScaling={false} style={textStyles.bullets}>&#8226;</StyledText>}
         <View style={viewStyles.textContainer}>
           <StyledText style={[baseTextStyles.body, textStyles.text]}>{missionNoSubBullets || header}</StyledText>

@@ -368,7 +368,6 @@
     "error_device": "Przepraszamy, ale Twoje urządzenie nie jest wspierane",
     "error_take": "Przepraszamy, ale nie mogliśmy zrobić zdjęcia",
     "error_photos": "W tym albumie nie znaleziono żadnych zdjęć. Spróbuj wybrać inny album.",
-    "error_version": "Aparat AR aplikacji Seek wymaga systemu iOS 11.0 lub nowszego. Twoje urządzenie posiada wersję {{OS}}.",
     "error_cameraManager": "Przepraszamy, nie udało się załadować Menedżera Aparatu",
     "error_photoError": "Niestety zdjęcie nie zostało znalezione",
     "error_selected_photos": "Jeśli twoje pozwolenia są ustawione na \"Wybrane zdjęcia\", może być konieczne ponowne uruchomienie Seek lub odwiedzenie Ustawień iOS > Seek > Zdjęcia > Wybrane zdjęcia, aby wybrać, które zdjęcia mają zostać tutaj wyświetlone.",

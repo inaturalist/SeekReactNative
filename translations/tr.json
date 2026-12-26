@@ -368,7 +368,6 @@
     "error_device": "Üzgünüz, kullandığınız cihaz desteklenmiyor",
     "error_take": "Üzgünüz, fotoğrafınızı çekemedik",
     "error_photos": "Bu albümde hiç fotoğraf bulunamadı. Farklı bir albüm seçmeyi deneyin.",
-    "error_version": "Seek'in AR Kameras iOS +11.0 gerektirir. Aygıtınızda OS işletim sisteminin {{OS}} sürümü çalışıyor.",
     "error_cameraManager": "Üzgünüz, Kamera Yöneticisi yüklenemedi",
     "error_photoError": "Üzgünüz, fotoğraf nesnesi bulunamadı",
     "error_selected_photos": "Eğer izinlerin 'Seçilen Fotoğraflar' olarak ayarlandıysa, Seek'i yeniden başlatman gerekebilir veya burada gösterilecek fotoğrafları seçmek için iOS Ayarları > Seek > Fotoğraflar > Seçilen Fotoğraflar kısmından düzenleyebilirsin.",

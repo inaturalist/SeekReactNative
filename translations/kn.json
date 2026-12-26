@@ -368,7 +368,6 @@
     "error_device": "ಕ್ಷಮಿಸಿ, ನೀವು ಬಳಸುತ್ತಿರುವ ಸಾಧನ ಬೆಂಬಲಿತವಾಗಿಲ್ಲ",
     "error_take": "ಕ್ಷಮಿಸಿ, ನಿಮ್ಮ ಚಿತ್ರವನ್ನು ತೆಗೆಯಲು ನಮಗೆ ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
     "error_photos": "ಈ ಚಿತ್ರಸಂಪುಟದಲ್ಲಿ ಯಾವುದೇ ಚಿತ್ರಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆಯ ಚಿತ್ರಸಂಪುಟವನ್ನು ಆರಿಸಿ ಪ್ರಯತ್ನಿಸಿ.",
-    "error_version": "Seek's AR Camera requires iOS 11.0+. Your device is running OS version {{OS}}.",
     "error_cameraManager": "Sorry, the Camera Manager failed to load",
     "error_photoError": "Sorry, the photo object was not found",
     "error_selected_photos": "If your permissions are set to 'Selected Photos', you may need to restart Seek or visit iOS Settings > Seek > Photos > Selected Photos to choose which photos to display here.",

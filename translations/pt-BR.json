@@ -368,7 +368,6 @@
     "error_device": "Desculpe, o dispositivo que você está usando não é compatível",
     "error_take": "Desculpe, não conseguimos capturar a sua foto",
     "error_photos": "Nenhuma foto foi encontrada neste álbum de fotos. Tente selecionar um álbum diferente.",
-    "error_version": "A Câmera de AR do Seek requer o iOS 11.0+. Seu dispositivo está executando a versão de SO {{OS}}.",
     "error_cameraManager": "Desculpe, não foi possível carregar o Gerenciador de Câmera",
     "error_photoError": "Desculpe, o objeto da foto não foi encontrado",
     "error_selected_photos": "Se suas permissões estiverem definidas para 'Fotos Selecionadas', você pode precisar reiniciar o Seek ou visitar as Configurações do iOS > Busca > Fotos > Fotos selecionadas para escolher quais fotos exibir aqui.",

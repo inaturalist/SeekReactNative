@@ -368,7 +368,6 @@
     "error_device": "Das Gerät, das du verwendest, wird nicht unterstützt",
     "error_take": "Wir konnten dein Foto leider nicht aufnehmen",
     "error_photos": "Es wurden keine Fotos in diesem Fotoalbum gefunden. Versuche ein anderes Album auszuwählen.",
-    "error_version": "Die AR Kamera von Seek benötigt iOS 11.0+. Dein Gerät benutzt OS-Version {{OS}}.",
     "error_cameraManager": "Der Kamera-Manager konnte nicht geladen werden",
     "error_photoError": "Entschuldigung, das Foto-Objekt wurde nicht gefunden",
     "error_selected_photos": "Wenn deine Berechtigungen auf 'Ausgewählte Fotos' gesetzt sind, musst du Seek vielleicht neu starten oder unter iOS-Einstellungen > Seek > Fotos > Ausgewählte Fotos entscheiden, welche Fotos hier angezeigt werden sollen.",

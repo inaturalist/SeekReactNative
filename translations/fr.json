@@ -368,7 +368,6 @@
     "error_device": "Désolé, l’appareil utilisé n’est pas pris en charge",
     "error_take": "Désolé, nous n'avons pas pu prendre votre photo",
     "error_photos": "Aucune photo n'a été trouvée dans cet album. Essayez de sélectionner un autre album.",
-    "error_version": "La caméra de réalité augmentée de Seek nécessite iOS 11.0+. Votre appareil utilise la version OS {{OS}}.",
     "error_cameraManager": "Désolé, le gestionnaire de caméra n'a pas réussi à charger.",
     "error_photoError": "Désolé, l'objet photo n'a pas été trouvé",
     "error_selected_photos": "Si vos permissions sont définies à 'Photos sélectionnées', vous devrez peut-être redémarrer Seek ou aller à Réglages iOS > Seek > Photos > Photos sélectionnées pour choisir quelles photos afficher ici.",

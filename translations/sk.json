@@ -368,7 +368,6 @@
     "error_device": "Je nám ľúto, zariadenie, ktoré používate, nie je podporované",
     "error_take": "Ospravedlňujeme sa, nepodarilo sa nám zachytiť fotografiu",
     "error_photos": "V tomto albume neboli nájdené žiadne fotografie. Skúste vybrať iný album.",
-    "error_version": "Seek AR Camera vyžaduje iOS 11.0+. Vaše zariadenie beží na OS verzii {{OS}}.",
     "error_cameraManager": "Ospravedlňujeme sa, ale nepodarilo sa načítať správca fotoaparátu",
     "error_photoError": "Ospravedlňujeme sa, foto-objekt nebol nájdený",
     "error_selected_photos": "Ak sú vaše oprávnenia nastavené na 'Vybrané fotografie', možno budete musieť reštartovať Seek alebo navštíviť nastavenia iOS > Seek > Fotky > Vybrané fotky, aby ste si mohli vybrať, ktoré fotky sa zobrazia tu.",

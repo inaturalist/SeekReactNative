@@ -368,7 +368,6 @@
     "error_device": "Beklager, den enhed du bruger er ikke understøttet",
     "error_take": "Beklager, vi kunne ikke tage dit foto",
     "error_photos": "Ingen billeder blev fundet i dette fotoalbum. Prøv at vælge et andet album.",
-    "error_version": "Seek's AR-kamera kræver iOS 11.0+. Din enhed kører OS version {{OS}}.",
     "error_cameraManager": "Beklager, kamera-manageren kunne ikke starte.",
     "error_photoError": "Beklager, fotoobjektet blev ikke fundet",
     "error_selected_photos": "Hvis dine tilladelser er sat til 'Valgte billeder', skal du muligvis genstarte Seek eller gå til iOS-indstillinger > Seek > Billeder > Valgte Billeder for at vælge, hvilke billeder der skal vises her.",

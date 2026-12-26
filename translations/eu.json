@@ -368,7 +368,6 @@
     "error_device": "Barka, erabiltzen duzun gailua ez dago babestua",
     "error_take": "Barka, ezin izan dugu argazkia atera",
     "error_photos": "Ez da argazkirik aurkitu album honetan. Saia zaitez beste album bat aukeratzen.",
-    "error_version": "Seeken AR Kamarak iOS 11.0+ behar du. Zure gailua {{OS}} OS bertsioarekin dabil.",
     "error_cameraManager": "Barka, Kamera Kudeatzailea ez da kargatu",
     "error_photoError": "Barka, argazkiaren objektua ez da aurkitu",
     "error_selected_photos": "Zure baimenetan 'Aukeratutako Argazkiak' aukeratuz gero, baliteke Seek berrabiarazi behar izatea edo joan iOS Ezarpenak > Seek > Argazkiak > Aukeratutako Argazkiak hemen erakutsi beharreko argazkiak aukeratzeko.",

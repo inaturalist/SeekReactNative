@@ -368,7 +368,6 @@
     "error_device": "Ho sentim, el dispositiu que utilitzes no està suportat",
     "error_take": "Ho sentim, no hem pogut capturar la teva foto",
     "error_photos": "No hem trobat cap foto en aquest àlbum de fotos. Prova seleccionar un altre àlbum.",
-    "error_version": "La Càmera AR necessita iOS 11.0+. El teu dispositiu de la versió {{OS}} de OS.",
     "error_cameraManager": "Ho sentim, no s'ha pogut carregar el Gestor de la Càmera",
     "error_photoError": "Ho sentim, no s'ha trobat l'objecte de la fotografia",
     "error_selected_photos": "Si els teus permisos s'han configurat com a 'Fotos Seleccionades', pots necessitar reiniciar Seek o visitar la Configuració d'iOS > Seek > Fotos > Fotos Seleccionades per seleccionar quines fotos s'han de mostrar aquí.",

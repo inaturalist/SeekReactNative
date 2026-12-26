@@ -368,7 +368,6 @@
     "error_device": "Tyvärr, enheten du använder stöds inte",
     "error_take": "Tyvärr, vi kunde inte ta din bild",
     "error_photos": "Inga bilder hittades i detta fotoalbum. Försök välja ett annat album.",
-    "error_version": "Seeks AR-kamera kräver iOS 11.0+. Din enhet kör OS-version {{OS}}.",
     "error_cameraManager": "Tyvärr kunde inte kamerahanteraren laddas",
     "error_photoError": "Tyvärr kunde inte bildobjektet hittas",
     "error_selected_photos": "Om dina behörigheter är inställda på 'Valda bilder', kan du behöva starta om Seek eller gå till iOS-inställningar > Seek > Bilder > Valda bilder för att välja vilka bilder som ska visas här.",

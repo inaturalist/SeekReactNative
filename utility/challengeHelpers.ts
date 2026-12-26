@@ -12,45 +12,18 @@ interface SeenTaxon {
 
 const calculatePercent = ( seen: number, total: number ): number => Math.round( ( seen / total ) * 100 );
 
-const checkForAncestors = ( seenTaxa: SeenTaxon[], taxaId: number ): number[] => {
-  const taxaWithAncestors = seenTaxa.filter( ( t ) => (
-    t.taxon && t.taxon.ancestorIds.length > 0
-  ) );
-  const matchingAncestors: number[] = [];
-
-  taxaWithAncestors.forEach( ( observation ) => {
-    if ( !observation.taxon ) { return; }
-    const ancestors = Array.from( observation.taxon.ancestorIds );
-    if ( ancestors.includes( taxaId ) ) {
-      matchingAncestors.push( taxaId );
-    }
-  } );
-  return matchingAncestors;
-};
+// an observation can be stored without ancestors, then only its iconic taxon tells
+const isInTaxon = ( { taxon }: SeenTaxon, taxonId: number ): boolean => (
+  taxon !== null && ( taxon.iconicTaxonId === taxonId || Array.from( taxon.ancestorIds ).includes( taxonId ) )
+);
 
 const calculateTaxaSeenPerMission = ( types: string[], seenTaxa: SeenTaxon[] ): number => {
   let count = 0;
 
-  types.forEach( ( taxa ) => {
-    let taxaPerMission: number;
-
-    if ( taxa === "all" ) {
-      taxaPerMission = seenTaxa.length;
-    } else {
-      const taxaId = taxonDictForMissions[taxa];
-      const taxaTypeSeen = seenTaxa.filter( ( t ) => (
-        t.taxon && t.taxon.iconicTaxonId === taxaId
-      ) );
-      const matchingAncestors = checkForAncestors( seenTaxa, taxaId );
-      if ( taxaTypeSeen.length > 0 ) {
-        taxaPerMission = taxaTypeSeen.length;
-      } else if ( matchingAncestors.length > 0 ) {
-        taxaPerMission = matchingAncestors.length;
-      } else {
-        taxaPerMission = 0;
-      }
-    }
-    count += taxaPerMission;
+  types.forEach( ( type ) => {
+    count += type === "all"
+      ? seenTaxa.length
+      : seenTaxa.filter( seen => isInTaxon( seen, taxonDictForMissions[type] ) ).length;
   } );
 
   return count;

@@ -44,18 +44,22 @@ const SpeciesTaxonomy = ( { ancestors, id }: Props ) => {
           >
             <Image source={icons.greenDot} style={viewStyles.bullet} />
             <View>
-              <StyledText style={[
-                baseTextStyles.bodyBold,
-                ancestor.rank === "species" && baseTextStyles.boldItalic,
-              ]}>
+              <StyledText
+                style={[
+                  baseTextStyles.bodyBold,
+                  ancestor.rank === "species" && baseTextStyles.boldItalic,
+                ]}
+              >
                 {ancestor.rank !== "species" && `${capitalizeNames( i18n.t( `camera.${ancestor.rank}` ) ) || ""} `}
                 {ancestor.name}
               </StyledText>
-              <StyledText style={[
-                baseTextStyles.body,
-                textStyles.taxonomyText,
-                !ancestor.preferred_common_name && baseTextStyles.italic,
-              ]}>
+              <StyledText
+                style={[
+                  baseTextStyles.body,
+                  textStyles.taxonomyText,
+                  !ancestor.preferred_common_name && baseTextStyles.italic,
+                ]}
+              >
                 {ancestor.preferred_common_name
                   ? capitalizeNames( ancestor.preferred_common_name )
                   : ancestor.name}

@@ -66,10 +66,7 @@ const CameraSettings = ( ) => {
       <StyledText style={baseTextStyles.header}>{i18n.t( "settings.header" ).toLocaleUpperCase()}</StyledText>
       <View style={viewStyles.marginSmall} />
       <View style={viewStyles.radioButtonSmallMargin}>
-        {radioButtons.map( ( obj, i ) => <RadioButton
-            key={`${obj.label}${i}`}
-            style={viewStyles.radioMargin}
-          >
+        {radioButtons.map( ( obj, i ) => <RadioButton key={`${obj.label}${i}`} style={viewStyles.radioMargin}>
             <RadioButtonInput
               obj={obj}
               index={i}

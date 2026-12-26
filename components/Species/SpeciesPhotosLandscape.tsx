@@ -49,12 +49,14 @@ const SpeciesPhotosLandscape = ( { loading, photos, id }: Props ) => {
           ]}
         />
         {photo.attribution && (
-          <StyledText style={[
-            baseTextStyles.button,
-            textStyles.ccButtonText,
-            isLandscape && baseTextStyles.buttonRegular,
-            { maxWidth: columnWidth },
-          ]}>
+          <StyledText
+            style={[
+              baseTextStyles.button,
+              textStyles.ccButtonText,
+              isLandscape && baseTextStyles.buttonRegular,
+              { maxWidth: columnWidth },
+            ]}
+          >
             {localizeAttributionsLandscape( photo.attribution, photo.license_code )}
           </StyledText>
         )}

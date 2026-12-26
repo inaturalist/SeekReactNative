@@ -18,10 +18,7 @@ const INatStatsPhotos = ( ) => {
 
   const renderPhotos = ( ) => photos.map( ( photo, index ) => (
     <View key={index} style={viewStyles.center}>
-      {photo?.photoUrl && <Image
-        source={{ uri: photo.photoUrl }}
-        style={imageStyles.image}
-      />}
+      {photo?.photoUrl && <Image source={{ uri: photo.photoUrl }} style={imageStyles.image} />}
       <StyledText style={[baseTextStyles.body, textStyles.caption]}>
         {i18n.t( "about_inat.x_seen_by_user", { speciesName: photo.commonName, user: photo.attribution } )}
       </StyledText>

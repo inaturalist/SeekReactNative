@@ -30,10 +30,12 @@ const AccountDeletion = ( ) => {
         {i18n.t( "settings.danger_zone" ).toLocaleUpperCase( )}
       </StyledText>
       <View style={viewStyles.paddingAboveText}>
-        <StyledText style={[
-          baseTextStyles.body,
-          isLandscape && viewStyles.landscapeContainerRestrictedWidth,
-        ]}>
+        <StyledText
+          style={[
+            baseTextStyles.body,
+            isLandscape && viewStyles.landscapeContainerRestrictedWidth,
+          ]}
+        >
           {i18n.t( "settings.delete_account" )}
         </StyledText>
       </View>

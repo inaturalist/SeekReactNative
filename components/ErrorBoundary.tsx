@@ -64,7 +64,7 @@ class ErrorBoundary extends React.Component<React.PropsWithChildren, State> {
             <GreenButton
               text="error_boundary.restart"
               handlePress={() => RNRestart.restart()}
-              />
+            />
             <StyledText style={[baseTextStyles.body, textStyles.text]}>
               {i18n.t( "error_boundary.error" )}
             </StyledText>

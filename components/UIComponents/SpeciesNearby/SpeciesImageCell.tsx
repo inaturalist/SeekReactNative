@@ -81,7 +81,8 @@ const SpeciesImageCell = ( { item }: Props ) => {
           name === "ChallengeDetails" ? baseTextStyles.body : baseTextStyles.bodyWhite,
           textStyles.speciesNameText,
           !commonName && baseTextStyles.italicWhite,
-        ]}>
+        ]}
+      >
       {commonName
           ? i18n.locale === "de" ? commonName.replace( /(- |-)/g, "-\n" ) : commonName
           : item.name}

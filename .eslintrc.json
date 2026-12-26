@@ -131,6 +131,8 @@
     "no-shadow": "off",
     "prettier/prettier": 0,
     "quotes": [2, "double"],
+    "react/jsx-closing-bracket-location": 2,
+    "react/jsx-first-prop-new-line": [2, "multiline"],
     // React-Hooks Plugin
     // The following rules are made available via `eslint-plugin-react-hooks`
     "react-hooks/exhaustive-deps": 2,

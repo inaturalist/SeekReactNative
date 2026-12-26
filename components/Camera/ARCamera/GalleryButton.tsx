@@ -139,9 +139,7 @@ const GalleryButton = ( { onOpen, onCancel }: Props ) => {
   };
 
   if ( imageSelected ) {
-    return <View
-      style={viewStyles.galleryButton}
-    >
+    return <View style={viewStyles.galleryButton}>
       <LoadingWheel color="white" />
     </View>;
   }
@@ -152,7 +150,7 @@ const GalleryButton = ( { onOpen, onCancel }: Props ) => {
         accessible
         onPress={showPhotoGallery}
         style={viewStyles.galleryButton}
-      >
+    >
       <Image source={icons.gallery} />
     </TouchableOpacity>
   );

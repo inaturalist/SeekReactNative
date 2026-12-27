@@ -14,6 +14,7 @@ import { baseTextStyles } from "../../../styles/textStyles";
 import type { ApiError, AsyncResult } from "../../../types/asyncResult";
 import { withRateLimitRetry } from "../../../utility/apiRetry";
 import { loadedOr, settleApi } from "../../../utility/asyncResult";
+import { hasLocation } from "../../../utility/coordinates";
 import type { MaybeRegion } from "../../../utility/customHooks/useRegion";
 import { localizeNumber } from "../../../utility/helpers";
 import type { DrawerStackScreenProps } from "../../Navigation/types";
@@ -38,7 +39,7 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
       if ( id === null ) { return; }
       const params = {
         // without a region the count is worldwide
-        ...( region.latitude !== null && { lat: region.latitude, lng: region.longitude } ),
+        ...( hasLocation( region ) && { lat: region.latitude, lng: region.longitude } ),
         radius: 50,
         taxon_id: id,
       };
@@ -74,7 +75,7 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
               <Image source={logos.bird} style={imageStyles.bird} />
             </TouchableOpacity>
             <View style={viewStyles.textContainer}>
-              {region.latitude !== null && (
+              {hasLocation( region ) && (
                 <>
                   <StyledText style={baseTextStyles.emptyState}>
                     {i18n.t( "species_detail.near" )}
@@ -87,7 +88,7 @@ const INatObs = ( { id, timesSeen, region }: Props ) => {
               <StyledText
                 style={[
                   baseTextStyles.emptyState,
-                  region.latitude !== null ? viewStyles.margin : undefined,
+                  hasLocation( region ) ? viewStyles.margin : undefined,
                 ]}
               >
                 {i18n.t( "species_detail.worldwide" )}

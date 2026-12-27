@@ -8,7 +8,7 @@ import type { EditedObservation, ObservationImage, PostTaxon } from "../../types
 import assertNever from "../../utility/assertNever";
 import { loadedOr } from "../../utility/asyncResult";
 import type { Coordinates } from "../../utility/coordinates";
-import { noCoordinates } from "../../utility/coordinates";
+import { hasLocation, noCoordinates } from "../../utility/coordinates";
 import { useLocationName } from "../../utility/customHooks";
 import { formatGMTTimeWithTimeZone, isAndroidDateInFuture } from "../../utility/dateHelpers";
 import { savePostingSuccess } from "../../utility/deviceSettings";
@@ -157,17 +157,6 @@ const PostForm = ( { image }: { image: ObservationImage } ) => {
   };
 
   const saveObservation = ( ) => {
-    // If the location ended up with 0,0 coordinates. Not sure how but we do have som eobservations on null island.
-    if (
-      editedObservation.latitude === 0 &&
-      editedObservation.longitude === 0
-    ) {
-      Alert.alert(
-        i18n.t( "posting.error_title_2" ),
-        i18n.t( "posting.error_message_2" )
-      );
-      return;
-    }
     // If the location ended up with null as its observed_on_string.
     if ( editedObservation.observed_on_string === null ) {
       Alert.alert(
@@ -177,7 +166,7 @@ const PostForm = ( { image }: { image: ObservationImage } ) => {
       return;
     }
     // If the location is undefined, i.e. location permissions were not granted
-    if ( editedObservation.latitude === null ) {
+    if ( !hasLocation( editedObservation ) ) {
       Alert.alert(
         i18n.t( "posting.error_title_no_location" ),
         i18n.t( "posting.error_message_no_location" ),

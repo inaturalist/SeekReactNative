@@ -12,6 +12,7 @@ import { textStyles, viewStyles } from "../../../styles/species/speciesStats";
 import { baseTextStyles } from "../../../styles/textStyles";
 import { withRateLimitRetry } from "../../../utility/apiRetry";
 import { loadedOr, settleApi } from "../../../utility/asyncResult";
+import { hasLocation } from "../../../utility/coordinates";
 import { useAsyncResult } from "../../../utility/customHooks/useAsyncResult";
 import type { MaybeRegion } from "../../../utility/customHooks/useRegion";
 import StyledText from "../../UIComponents/StyledText";
@@ -43,7 +44,7 @@ const SpeciesStats = ( { loading, stats, region, id, seenDate }: Props ) => {
     );
   };
 
-  const tagsToShow = loadedOr( useAsyncResult( useCallback( ( ) => ( region.latitude !== null && id && stats ? settleApi(
+  const tagsToShow = loadedOr( useAsyncResult( useCallback( ( ) => ( hasLocation( region ) && id && stats ? settleApi(
     withRateLimitRetry( ( ) => searchObservations( {
       per_page: 1,
       lat: region.latitude,

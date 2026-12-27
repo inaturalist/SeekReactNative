@@ -11,7 +11,7 @@ import type { NearbyTaxon } from "../../../types/domain";
 import assertNever from "../../../utility/assertNever";
 import { loadedOr } from "../../../utility/asyncResult";
 import { fetchUnobservedChallengeTaxaIds } from "../../../utility/challengeHelpers";
-import { noCoordinates } from "../../../utility/coordinates";
+import { hasLocation, noCoordinates } from "../../../utility/coordinates";
 import { useInternetStatus } from "../../../utility/customHooks";
 import GreenText from "../../UIComponents/GreenText";
 import LoadingWheel from "../../UIComponents/LoadingWheel";
@@ -39,15 +39,16 @@ const SpeciesNearbyChallenge = ( { challenge }: Props ) => {
   const taxonId = unobservedTaxaIds.join( "," );
 
   useEffect( ( ) => {
-    if ( taxa?.status !== "loading" || !internet || latitude === null || !hasUnobservedTaxa ) { return; }
+    const place = { latitude, longitude };
+    if ( taxa?.status !== "loading" || !internet || !hasLocation( place ) || !hasUnobservedTaxa ) { return; }
 
     let isCurrent = true;
     const fetchSpecies = async ( ): Promise<AsyncResult<NearbyTaxon[], ApiError>> => {
       try {
         const observed = await fetchAllObservedTaxaIds( );
         return await fetchSpeciesNearby( {
-          lat: latitude,
-          lng: longitude,
+          lat: place.latitude,
+          lng: place.longitude,
           taxon_id: taxonId,
           without_taxon_id: observed.join( "," ),
         } );
@@ -80,7 +81,7 @@ const SpeciesNearbyChallenge = ( { challenge }: Props ) => {
       case "loading":
         // it starts once there is a connection and a location
         if ( !internet ) { return <SpeciesNearbyChallengeError error="offline" />; }
-        if ( latitude === null ) { return <SpeciesNearbyChallengeError error="location" />; }
+        if ( !hasLocation( { latitude, longitude } ) ) { return <SpeciesNearbyChallengeError error="location" />; }
         return (
           <View style={viewStyles.loadingWheelContainer}>
             <LoadingWheel color={colors.seekForestGreen} />

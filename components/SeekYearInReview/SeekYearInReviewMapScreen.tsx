@@ -10,8 +10,8 @@ import { textStyles, viewStyles } from "../../styles/species/rangeMap";
 import { baseTextStyles } from "../../styles/textStyles";
 import { loadedOr } from "../../utility/asyncResult";
 import type { Coordinates } from "../../utility/coordinates";
+import { hasLocation } from "../../utility/coordinates";
 import { fetchTruncatedUserLocation } from "../../utility/locationHelpers";
-import { hasLocation } from "../../utility/observationHelpers";
 import Legend from "../Modals/LegendModal";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import Modal from "../UIComponents/Modals/Modal";
@@ -72,7 +72,7 @@ const SeekYearInReviewMapScreen = ( ) => {
     return unsubscribe;
   }, [navigation] );
 
-  if ( mapRegion.latitude === undefined ) {
+  if ( !hasLocation( mapRegion ) ) {
     return null;
   }
 

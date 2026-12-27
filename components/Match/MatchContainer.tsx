@@ -7,6 +7,7 @@ import styles from "../../styles/match/match";
 import { baseTextStyles } from "../../styles/textStyles";
 import type { Observation } from "../../types/domain";
 import { loadedOr } from "../../utility/asyncResult";
+import { hasLocation } from "../../utility/coordinates";
 import { useCommonName } from "../../utility/customHooks/useCommonName";
 import { renderHeaderText, renderText, setGradients } from "../../utility/matchHelpers";
 import type { DrawerStackScreenProps } from "../Navigation/types";
@@ -44,8 +45,6 @@ const MatchContainer = ( {
   const taxaId = taxon && taxon.taxaId;
   const scientificName = taxon && taxon.scientificName;
   const rank = taxon && taxon.rank;
-  const latitude = image && image.latitude;
-  const longitude = image && image.longitude;
 
   const taxaInfo = {
     // don't pass taxon data in when user has flagged as misidentification
@@ -69,7 +68,7 @@ const MatchContainer = ( {
 
   const greenButtonText = speciesIdentified ? "results.view_species" : "results.take_photo";
 
-  const showSpeciesNearby = ( screenType === "commonAncestor" && rank !== undefined && rank < 60 ) && ( latitude != null && longitude != null );
+  const showSpeciesNearby = ( screenType === "commonAncestor" && rank !== undefined && rank < 60 ) && hasLocation( image );
 
   return (
     <View style={[styles.marginLarge, isLandscape && styles.marginLandscape]}>
@@ -91,7 +90,7 @@ const MatchContainer = ( {
       <View style={styles.marginMedium} />
       {showSpeciesNearby && (
         <>
-          <SpeciesNearby ancestorId={taxaId} latitude={latitude} longitude={longitude} />
+          <SpeciesNearby ancestorId={taxaId} latitude={image.latitude} longitude={image.longitude} />
           <View style={styles.marginMedium} />
         </>
       )}

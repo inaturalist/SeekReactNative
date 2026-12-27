@@ -9,6 +9,7 @@ import styles from "../../../styles/species/speciesChart";
 import { baseTextStyles } from "../../../styles/textStyles";
 import type { ApiError, AsyncResult } from "../../../types/asyncResult";
 import { loadedOr } from "../../../utility/asyncResult";
+import { hasLocation } from "../../../utility/coordinates";
 import { useFetchUserSettings } from "../../../utility/customHooks/useFetchUserSettings";
 import type { MaybeRegion } from "../../../utility/customHooks/useRegion";
 import { createShortMonthsList } from "../../../utility/dateHelpers";
@@ -52,14 +53,14 @@ const SpeciesChart = ( { id, region }: Props ) => {
     // not showing chart at all if user prefers local seasonality
     // but has location permissions off
     // and is looking at a species they haven't observed before
-    if ( localSeasonality && region.latitude === null ) {
+    if ( localSeasonality && !hasLocation( region ) ) {
       return;
     }
     if ( localSeasonality === undefined || fetchStarted.current ) {
       return;
     }
     fetchStarted.current = true;
-    void fetchHistogram( id, localSeasonality && region.latitude !== null ? region : undefined )
+    void fetchHistogram( id, localSeasonality && hasLocation( region ) ? region : undefined )
       .then( setHistogram );
   }, [id, localSeasonality, region] );
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Region } from "react-native-maps";
 
 import type { Coordinates, MaybeCoordinates } from "../coordinates";
-import { noCoordinates } from "../coordinates";
+import { hasLocation, noCoordinates } from "../coordinates";
 
 // Without coordinates until a seen observation or the user location provides them
 export type MaybeRegion = ( Region & Coordinates ) | Exclude<MaybeCoordinates, Coordinates>;
@@ -17,7 +17,7 @@ const createRegion = ( { latitude, longitude }: Coordinates ): MaybeRegion => ( 
 // the seen observation's location wins; the user location is only used when nothing is seen
 const initialRegion = ( coords: MaybeCoordinates | null, seenTaxa: MaybeCoordinates | null ): MaybeRegion => {
   const place = seenTaxa ?? coords;
-  return place && place.latitude !== null ? createRegion( place ) : noCoordinates;
+  return hasLocation( place ) ? createRegion( place ) : noCoordinates;
 };
 
 const useRegion = (
@@ -31,9 +31,9 @@ const useRegion = (
   if ( prevInputs.coords !== coords || prevInputs.seenTaxa !== seenTaxa ) {
     const seenTaxaChanged = prevInputs.seenTaxa !== seenTaxa;
     setPrevInputs( { coords, seenTaxa } );
-    if ( seenTaxaChanged && seenTaxa && seenTaxa.latitude !== null ) {
+    if ( seenTaxaChanged && hasLocation( seenTaxa ) ) {
       setRegion( createRegion( seenTaxa ) );
-    } else if ( !seenTaxa && coords && coords.latitude !== null ) {
+    } else if ( !seenTaxa && hasLocation( coords ) ) {
       setRegion( createRegion( coords ) );
     }
   }

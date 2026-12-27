@@ -5,6 +5,7 @@ import { fetchTaxon } from "../../api/taxa";
 import { addToCollection, observationOfTaxon } from "../../localCollection/observations";
 import type { Observation, ObservationImage, Prediction } from "../../types/domain";
 import { loadedOr, settleLocal } from "../../utility/asyncResult";
+import { hasLocation } from "../../utility/coordinates";
 import { formatShortMonthDayYear } from "../../utility/dateHelpers";
 import { iconicTaxaIds } from "../../utility/dictionaries/taxonomyDicts";
 import { createLocationAlert } from "../../utility/locationHelpers";
@@ -67,7 +68,7 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
   }, [] );
 
   const handleSpecies = async ( image: ObservationImage, param: Prediction, id: TaxonId ) => {
-    const { errorCode, latitude } = image;
+    const { errorCode } = image;
     const species = Object.assign( { }, param );
 
     const createSpecies = ( photo: string | null | undefined, isSeen: boolean, seenDate: string | null ) => {
@@ -103,7 +104,7 @@ const ObservationProvider = ( { children }: PropsWithChildren ) => {
       console.log( "addToCollection resolved" );
 
       // also added to online server results
-      if ( latitude === null && errorCode !== 0 ) {
+      if ( !hasLocation( image ) && errorCode !== 0 ) {
         createLocationAlert( errorCode );
       }
     }

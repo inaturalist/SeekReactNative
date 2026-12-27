@@ -1,5 +1,4 @@
 import type { ObservationPOJO } from "../localCollection/types";
-import type { Coordinates } from "./coordinates";
 
 const sortNewestToOldest = ( observations: { data: unknown[] }[] ) => {
   observations.sort( ( a, b ) => {
@@ -47,10 +46,6 @@ const createSectionList = (
   return obs;
 };
 
-const hasLocation = <Observed extends ObservationPOJO>( observation: Observed ): observation is Observed & Coordinates =>
-  observation.latitude !== null;
-
 export {
   createSectionList,
-  hasLocation,
 };

@@ -9,6 +9,7 @@ import MapView, {
 
 import icons from "../../../assets/icons";
 import styles from "../../../styles/species/speciesMap";
+import { hasLocation } from "../../../utility/coordinates";
 import type { MaybeRegion } from "../../../utility/customHooks/useRegion";
 import EnvConfig from "../../../utility/envConfig";
 import type { DrawerStackScreenProps } from "../../Navigation/types";
@@ -31,14 +32,14 @@ const SpeciesMap = ( {
 
   const navToRangeMap = React.useCallback( ( ) => {
     // the map is hidden without a region, so this is only reachable with one
-    if ( region.latitude === null ) {
+    if ( !hasLocation( region ) ) {
       return;
     }
     navigation.navigate( "RangeMap", { region, id, seenDate } );
   }, [id, navigation, region, seenDate] );
 
   const displayMap = ( ) => {
-    if ( region.latitude === null || !id ) {
+    if ( !hasLocation( region ) || !id ) {
       return null;
     }
 
@@ -75,7 +76,7 @@ const SpeciesMap = ( {
   };
 
   return (
-    <SpeciesDetailCard text="species_detail.range_map" hide={region.latitude === null}>
+    <SpeciesDetailCard text="species_detail.range_map" hide={!hasLocation( region )}>
       {displayMap( )}
       <GreenButton
         handlePress={navToRangeMap}

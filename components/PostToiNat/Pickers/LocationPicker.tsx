@@ -14,7 +14,7 @@ import { imageStyles, textStyles, viewStyles } from "../../../styles/home/locati
 import { baseTextStyles } from "../../../styles/textStyles";
 import { loadedOr } from "../../../utility/asyncResult";
 import type { Coordinates, Latitude, Longitude } from "../../../utility/coordinates";
-import { parsePlace } from "../../../utility/coordinates";
+import { hasLocation, parsePlace } from "../../../utility/coordinates";
 import type { Coords } from "../../../utility/locationHelpers";
 import {
   fetchCoordsByLocationName,
@@ -62,13 +62,12 @@ const LocationPicker = ( {
   const userCoords = loadedOr( useFetchUserLocation( ), null );
 
   // set while rendering: the first region shown is the center to compare against
-  if ( region.latitude != null && region.longitude != null && initialCenter === null ) {
+  if ( hasLocation( region ) && initialCenter === null ) {
     setInitialCenter( { latitude: region.latitude, longitude: region.longitude } );
   }
 
   const hasUserChangedLocation = initialCenter != null
-    && region.latitude != null
-    && region.longitude != null
+    && hasLocation( region )
     && ( Math.abs( region.latitude - initialCenter.latitude ) > COORD_EPSILON
       || Math.abs( region.longitude - initialCenter.longitude ) > COORD_EPSILON );
 
@@ -122,9 +121,10 @@ const LocationPicker = ( {
     || prevInputs.longitude !== longitude
     || prevInputs.userCoords !== userCoords ) {
     setPrevInputs( { latitude, longitude, userCoords } );
-    if ( latitude !== null && longitude !== null ) {
+    const photoPlace = { latitude, longitude };
+    if ( hasLocation( photoPlace ) ) {
       // if photo has location, set map to that location
-      updateRegion( latitude, longitude );
+      updateRegion( photoPlace.latitude, photoPlace.longitude );
     } else {
       // otherwise, set to user location
       setCoords( userCoords );
@@ -182,7 +182,7 @@ const LocationPicker = ( {
           />
         </View>
       </View>
-      {region.latitude !== null && displayMap( )}
+      {hasLocation( region ) && displayMap( )}
       <View style={viewStyles.footer}>
         <SafeAreaView edges={["bottom"]}>
           <GreenButton

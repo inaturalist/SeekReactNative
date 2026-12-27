@@ -17,7 +17,7 @@ import type { ObservationImage } from "../../../types/domain";
 import { requestGalleryMediaPermissions } from "../../../utility/androidHelpers.android";
 import { loadedOr } from "../../../utility/asyncResult";
 import type { MaybeCoordinates } from "../../../utility/coordinates";
-import { noCoordinates } from "../../../utility/coordinates";
+import { hasLocation, noCoordinates } from "../../../utility/coordinates";
 import { dirGeomodel, dirModel, dirTaxonomy } from "../../../utility/dirStorage";
 import type { ObservationDate } from "../../../utility/observationDate";
 import readPhotoExif from "../../../utility/parseExif";
@@ -83,15 +83,15 @@ const GalleryButton = ( { onOpen, onCancel }: Props ) => {
     const path = uri.split( "file://" );
     const reactUri = Platform.OS === "android" ? path[1] : uri;
 
-    const hasLocation = location.latitude !== null;
+    const hasPhotoLocation = hasLocation( location );
     InatVision.getPredictionsForImage( {
       version: "2.13",
       uri: reactUri,
       modelPath: dirModel,
       taxonomyPath: dirTaxonomy,
-      useGeomodel: hasLocation,
+      useGeomodel: hasPhotoLocation,
       geomodelPath: dirGeomodel,
-      location: hasLocation ? location : undefined,
+      location: hasPhotoLocation ? location : undefined,
     } )
       .then( ( result ) => {
         const { predictions } = result;

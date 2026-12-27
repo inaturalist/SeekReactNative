@@ -15,7 +15,7 @@ import { anyTimeZone, setTimeZone } from "../../helpers/timeZone";
 fc.configureGlobal( { ...fc.readConfigureGlobal( ), numRuns: 1000 } );
 
 const DAY = 24 * 60 * 60 * 1000;
-const EPOCH_RESET = "1970:01:01 00:00:00";
+const EPOCH = "1970:01:01 00:00:00";
 
 const wholeSeconds = ( min: number, max: number ) => (
   fc.integer( { min: min / 1000, max: max / 1000 } ).map( seconds => new Date( seconds * 1000 ) )
@@ -63,7 +63,7 @@ const exifLike = fc.tuple(
   paddedNumber( 61, 2 ),
 ).map( ( [year, month, day, hour, minute, second] ) => `${year}:${month}:${day} ${hour}:${minute}:${second}` );
 
-const anyTag = fc.oneof( exifLike, fc.string(), fc.constantFrom( undefined, "", "    :  :     :  :  ", EPOCH_RESET ) );
+const anyTag = fc.oneof( exifLike, fc.string(), fc.constantFrom( undefined, "", "    :  :     :  :  ", EPOCH ) );
 
 const inZone = ( timeZone: string ) => {
   setTimeZone( timeZone );
@@ -80,8 +80,6 @@ describe( "the date of a photo", () => {
     await fc.assert( fc.property( anyMoment, anyTimeZone, ( moment, timeZone ) => {
       inZone( timeZone );
       const text = exifText( moment, timeZone );
-      // what a camera with a reset clock writes, and the moment stored for one in UTC, are both taken as no date
-      fc.pre( text !== EPOCH_RESET && moment.getTime() !== 0 );
 
       const parsed = parseObservationDate( text, "a test" );
 
@@ -101,8 +99,6 @@ describe( "the date of a photo", () => {
       const date = exif.status === "loaded" ? exif.data.date : null;
       if ( date ) {
         expect( [DateTimeOriginal, DateTime] ).toContain( exifText( date, timeZone ) );
-        expect( exifText( date, timeZone ) ).not.toBe( EPOCH_RESET );
-        expect( date.getTime() ).not.toBe( 0 );
       }
     } ) );
   } );
@@ -119,12 +115,13 @@ describe( "the date of a photo taken in the hour that daylight saving skips", ()
 } );
 
 describe( "the date of a stored observation", () => {
-  it( "is never the 1970 date of a camera whose clock was reset, in every time zone", async () => {
-    await fc.assert( fc.property( anyTimeZone, ( timeZone ) => {
+  it( "is kept, also around 1970-01-01, in every time zone", async () => {
+    await fc.assert( fc.property( anyMoment, anyTimeZone, ( moment, timeZone ) => {
       inZone( timeZone );
 
-      expect( parseObservationDate( new Date( 0 ), "a test" ).status ).toBe( "failed" );
-      expect( parseObservationDate( new Date( 1970, 0, 1 ), "a test" ).status ).toBe( "failed" );
+      [moment, new Date( 0 ), new Date( 1970, 0, 1 )].forEach( date => {
+        expect( parseObservationDate( date, "a test" ) ).toEqual( { status: "loaded", data: date } );
+      } );
     } ) );
   } );
 } );

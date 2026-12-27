@@ -138,11 +138,28 @@ describe( "Post to iNaturalist", () => {
     ) );
   } );
 
+  // photos are read in UTC here, where the first of these is timestamp 0
+  it.each( [
+    ["1970:01:01 00:00:00", "Jan 01 1970"],
+    ["1969:12:31 16:00:00", "Dec 31 1969"],
+  ] )( "posts a photo dated %s", async ( DateTimeOriginal, posted ) => {
+    const createObservation = jest.spyOn( observationsApi, "createObservation" ).mockReturnValue( new Promise( () => {} ) );
+    await openPostScreen( { DateTimeOriginal } );
+
+    fireEvent.press( screen.getAllByText( "POST TO INATURALIST" ).at( -1 )! );
+
+    await waitFor( () => expect( createObservation ).toHaveBeenCalledWith(
+      expect.objectContaining( { observation: expect.objectContaining( {
+        observed_on_string: expect.stringContaining( posted ) as unknown,
+      } ) as unknown } ),
+      expect.anything()
+    ) );
+  } );
+
   it.each( [
     ["no date", undefined],
     ["a blank date", ""],
     ["a malformed date", "0000:00:00 00:00:00"],
-    ["the date of a clock that was reset", "1970:01:01 00:00:00"],
   ] )( "asks for a date when the photo has %s", async ( _case, DateTimeOriginal ) => {
     const alert = jest.spyOn( Alert, "alert" );
     await openPostScreen( { DateTimeOriginal } );

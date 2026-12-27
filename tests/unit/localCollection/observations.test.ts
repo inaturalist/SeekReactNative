@@ -55,11 +55,17 @@ describe( "observations", () => {
     expect( result[0].taxon ).not.toBeInstanceOf( Realm.Object );
   } );
 
-  it.each( [["blank", null], ["zero", new Date( 0 )]] )( "returns no date for one stored with a %s date", async ( _case, date ) => {
-    addObservation( 3, "Pinus strobus", date );
+  it( "returns no date for one stored without", async () => {
+    addObservation( 3, "Pinus strobus", null );
 
     expect( ( await observationOfTaxon( makeTaxonId( 3 ) ) )?.date ).toBeNull();
     expect( await observations() ).toHaveLength( 3 );
+  } );
+
+  it( "returns the date of one from 1970-01-01", async () => {
+    addObservation( 3, "Pinus strobus", new Date( 0 ) );
+
+    expect( ( await observationOfTaxon( makeTaxonId( 3 ) ) )?.date ).toEqual( new Date( 0 ) );
   } );
 
   it( "returns no taxon for one stored with an invalid taxon id", async () => {

@@ -5,8 +5,8 @@ import badgeImages from "../../assets/badges";
 import type { ChallengePOJO } from "../../localCollection/types";
 import { imageStyles, viewStyles } from "../../styles/badges/achievements";
 import { createBadgeSetList } from "../../utility/badgeHelpers";
-import BadgeContainer from "../Achievements/BadgeContainer";
 import ChallengeModal from "../Modals/ChallengeEarnedModal";
+import BadgeContainer from "../UIComponents/BadgeContainer";
 import Modal from "../UIComponents/Modals/Modal";
 import type { YearChallengeBadge } from "./hooks/seekYearInReviewHooks";
 

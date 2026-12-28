@@ -18,8 +18,6 @@ import {
   useUploadedObservationCount,
 } from "../../utility/customHooks";
 import { hasLocation } from "../../utility/observationHelpers";
-// TODO: refactor into component folder
-import SpeciesBadges from "../Achievements/SpeciesBadges";
 import LevelModal from "../Modals/LevelModal";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useAppOrientation } from "../Providers/AppOrientationProvider";
@@ -30,6 +28,7 @@ import GreenText from "../UIComponents/GreenText";
 import Modal from "../UIComponents/Modals/Modal";
 import MonthlyChart from "../UIComponents/MonthlyChart";
 import ScrollWithHeader from "../UIComponents/Screens/ScrollWithHeader";
+import SpeciesBadges from "../UIComponents/SpeciesBadges";
 import StyledText from "../UIComponents/StyledText";
 import type { YearStats } from "./hooks/seekYearInReviewHooks";
 import {

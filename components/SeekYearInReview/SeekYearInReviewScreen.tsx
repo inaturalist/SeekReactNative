@@ -28,6 +28,7 @@ import BannerHeader from "../UIComponents/BannerHeader";
 import GreenButton from "../UIComponents/Buttons/GreenButton";
 import GreenText from "../UIComponents/GreenText";
 import Modal from "../UIComponents/Modals/Modal";
+import MonthlyChart from "../UIComponents/MonthlyChart";
 import ScrollWithHeader from "../UIComponents/Screens/ScrollWithHeader";
 import StyledText from "../UIComponents/StyledText";
 import type { YearStats } from "./hooks/seekYearInReviewHooks";
@@ -38,8 +39,6 @@ import {
 } from "./hooks/seekYearInReviewHooks";
 // TODO: this a copy from ChallengeBadges, with only the data fetching hook swaped out. Could be refactored into dumb component with only styling, and data as prop
 import SeekYearInReviewChallengeBadges from "./SeekYearInReviewChallengeBadges";
-// TODO: this a copy from SpeciesChart. Could be refactored into dumb component with onl styling, and data as prop
-import SeekYearInReviewChart from "./SeekYearInReviewChart";
 import SeekYearInReviewMap from "./SeekYearInReviewMap";
 import SeekYearInReviewPhotos from "./SeekYearInReviewPhotos";
 
@@ -221,7 +220,7 @@ const SeekYearInReviewScreen = () => {
         />
         <GreenText text="seek_year_in_review.observations_by_month" />
         <View style={viewStyles.smallDivider} />
-        <SeekYearInReviewChart data={state.histogram} />
+        <MonthlyChart data={state.histogram} />
         <View style={viewStyles.divider} />
         {observationsWithLocation.length > 0 && (
           <>

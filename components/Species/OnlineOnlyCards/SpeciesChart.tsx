@@ -1,19 +1,12 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View } from "react-native";
-import type { NumberProp } from "react-native-svg";
-import { Circle } from "react-native-svg";
-import { LineChart, XAxis } from "react-native-svg-charts";
+import React, { useEffect, useRef, useState } from "react";
 
-import { colors } from "../../../styles/global";
-import styles from "../../../styles/species/speciesChart";
-import { baseTextStyles } from "../../../styles/textStyles";
 import type { ApiError, AsyncResult } from "../../../types/asyncResult";
 import { loadedOr } from "../../../utility/asyncResult";
 import { useFetchUserSettings } from "../../../utility/customHooks/useFetchUserSettings";
 import type { MaybeRegion } from "../../../utility/customHooks/useRegion";
-import { createShortMonthsList } from "../../../utility/dateHelpers";
 import type { HistogramDataPoint } from "../../../utility/speciesDetailHelpers";
 import { fetchHistogram } from "../../../utility/speciesDetailHelpers";
+import MonthlyChart from "../../UIComponents/MonthlyChart";
 import SpeciesDetailCard from "../../UIComponents/SpeciesDetailCard";
 
 interface Props {
@@ -22,23 +15,6 @@ interface Props {
 }
 
 const noData: HistogramDataPoint[] = [];
-
-interface DecoratorProps {
-  readonly data: HistogramDataPoint[];
-  // LineChart passes these to its children
-  x?: ( _: number ) => NumberProp;
-  y?: ( _: number ) => NumberProp;
-}
-
-const Decorator = ( { data, x, y }: DecoratorProps ) => x && y && data.map( ( value ) => (
-  <Circle
-    key={`circle-${value.month}`}
-    cx={x( value.month )}
-    cy={y( value.count )}
-    fill={colors.seekiNatGreen}
-    r={4}
-  />
-) );
 
 const SpeciesChart = ( { id, region }: Props ) => {
   const settings = loadedOr( useFetchUserSettings( ), null );
@@ -63,39 +39,9 @@ const SpeciesChart = ( { id, region }: Props ) => {
       .then( setHistogram );
   }, [id, localSeasonality, region] );
 
-  const xAccessor = ( { item }: { item: HistogramDataPoint } ) => item.month;
-  const yAccessor = ( { item }: { item: HistogramDataPoint } ) => item.count;
-  const lineChartSvg = { stroke: colors.seekForestGreen };
-
-  const xAxis = useMemo( ( ) => {
-    const allMonths = createShortMonthsList();
-    const formatXAxis = ( index: number ) => allMonths[index];
-    const formatLabel = ( value: number ) => formatXAxis( value - 1 );
-    return (
-      <XAxis
-        contentInset={styles.xAxisWidth}
-        data={data}
-        formatLabel={formatLabel}
-        svg={baseTextStyles.chartAxis}
-        xAccessor={xAccessor}
-      />
-    );
-  }, [data] );
   return (
     <SpeciesDetailCard text="species_detail.monthly_obs" hide={data.length === 0}>
-      <View style={styles.chartContainer}>
-        <LineChart
-          contentInset={styles.chartInset}
-          data={data}
-          style={styles.chart}
-          svg={lineChartSvg}
-          xAccessor={xAccessor}
-          yAccessor={yAccessor}
-        >
-          <Decorator data={data} />
-        </LineChart>
-        {xAxis}
-      </View>
+      <MonthlyChart data={data} />
     </SpeciesDetailCard>
   );
 };

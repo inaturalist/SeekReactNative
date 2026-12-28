@@ -120,7 +120,7 @@ describe( "Year in Review", () => {
     await seedLocalCollection( { observations } );
     await renderReview();
     await screen.findByText( "OBSERVATIONS MAP" );
-    const chart = screen.getByTestId( "year-in-review-chart-container" );
+    const chart = screen.getByTestId( "monthly-chart-container" );
 
     // the chart draws once it knows its size
     const layout = { nativeEvent: { layout: { width: 300, height: 100 } } };

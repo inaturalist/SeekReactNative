@@ -77,4 +77,17 @@ describe( "Announcements on the home screen", () => {
       .toHaveProp( "source", { html: newerDismissibleAnnouncement.body } ) );
     expect( dismissAnnouncement ).toHaveBeenCalledWith( { id: oldest.id }, expect.anything() );
   } );
+
+  it( "takes a dismissed announcement off the screen when the server can't be reached", async () => {
+    const oldest = { ...announcement, dismissible: true };
+    serverHas( [newerDismissibleAnnouncement, oldest] );
+    jest.spyOn( announcementsApi, "dismissAnnouncement" ).mockRejectedValue( new Error( "Network request failed" ) );
+    renderApp( "Drawer", { screen: "Home" } );
+    expect( await shownAnnouncement() ).toHaveProp( "source", { html: oldest.body } );
+
+    fireEvent.press( screen.getByText( "DISMISS" ) );
+
+    await waitFor( () => expect( screen.getByTestId( "announcements-webview" ) )
+      .toHaveProp( "source", { html: newerDismissibleAnnouncement.body } ) );
+  } );
 } );

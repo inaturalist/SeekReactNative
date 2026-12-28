@@ -38,7 +38,6 @@ interface Props {
   observations: Section[];
   searchText: string;
   openModal: ( photo: { uri: string } | null, taxon: TaxonPOJO ) => void;
-  updateObs: ( observations: Section[] ) => void;
   clearText: () => void;
 }
 
@@ -47,11 +46,9 @@ const ObsList = ( {
   observations,
   searchText,
   openModal,
-  updateObs,
   clearText,
 }: Props ) => {
-  // TODO: preferably we should use setHiddenSections to change state
-  const [hiddenSections] = useState<number[]>( [] );
+  const [hiddenSections, setHiddenSections] = useState<number[]>( [] );
   const [itemScrolledId, setItemScrolledId] = useState<number | null>( null );
   const [hasAnimated, setHasAnimated] = useState<boolean>( false );
 
@@ -61,19 +58,10 @@ const ObsList = ( {
   );
 
   const toggleSection = useCallback(
-    ( id: number ) => {
-      const updatedObs = observations.slice(); // this is needed to force a refresh of SectionList
-      const idToHide = hiddenSections.indexOf( id );
-
-      if ( idToHide !== -1 ) {
-        hiddenSections.splice( idToHide, 1 );
-      } else {
-        hiddenSections.push( id );
-      }
-
-      updateObs( updatedObs );
-    },
-    [observations, hiddenSections, updateObs],
+    ( id: number ) => setHiddenSections( ( hidden ) => (
+      hidden.includes( id ) ? hidden.filter( ( h ) => h !== id ) : [...hidden, id]
+    ) ),
+    [],
   );
 
   const sectionIsHidden = useCallback(

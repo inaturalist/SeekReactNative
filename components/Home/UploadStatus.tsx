@@ -29,6 +29,7 @@ interface Props {
   numPendingUploads: number;
   updateSuccessfulUploads: ( number: number ) => void;
   closeCard: ( ) => void;
+  recountUploads: ( ) => void;
 }
 
 const UploadStatus = ( {
@@ -36,6 +37,7 @@ const UploadStatus = ( {
   numPendingUploads,
   updateSuccessfulUploads,
   closeCard,
+  recountUploads,
 }: Props ) => {
   // progress bar adapted from: https://blog.logrocket.com/how-to-build-a-progress-bar-with-react-native/
   const navigation = useNavigation<DrawerStackScreenProps<"Home">["navigation"]>( );
@@ -123,6 +125,11 @@ const UploadStatus = ( {
 
     const checkUploads = async ( ) => {
       const pending = await pendingUploads( );
+      // an upload ended after numPendingUploads was counted, so this card would wait for it forever
+      if ( isMounted.current && pending.length !== numPendingUploads ) {
+        recountUploads( );
+        return;
+      }
       pending.forEach( observation => beginUpload( observation ) );
     };
 
@@ -138,7 +145,7 @@ const UploadStatus = ( {
     return ( ) => {
       isCurrent = false;
     };
-  }, [numPendingUploads, updateSuccessfulUploads, progress] );
+  }, [numPendingUploads, updateSuccessfulUploads, recountUploads, progress] );
 
   const retryUploads = ( ) => resetRouter( navigation );
 

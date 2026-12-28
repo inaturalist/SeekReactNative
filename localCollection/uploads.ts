@@ -2,6 +2,7 @@ import Realm from "realm";
 import * as createUUID from "uuid";
 
 import type { EditedObservation } from "../types/domain";
+import { hasLocation } from "../utility/coordinates";
 import { invariant } from "../utility/invariant";
 import realmConfig from "./models";
 import type { UploadObservationPOJO } from "./models/UploadObservationRealm";
@@ -55,7 +56,7 @@ const saveObservationId = async ( uuid: string, id: number ): Promise<UploadPhot
 const saveUpload = async ( observation: EditedObservation, uri: string ): Promise<UploadObservationPOJO> => {
   const realm = await Realm.open( realmConfig );
   invariant(
-    observation.observed_on_string !== null && observation.latitude !== null,
+    observation.observed_on_string !== null && hasLocation( observation ),
     "an observation to upload has a date and a location"
   );
   const obsUUID = createUUID.v4();

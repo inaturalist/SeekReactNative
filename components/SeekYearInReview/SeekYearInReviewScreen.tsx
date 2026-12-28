@@ -13,11 +13,11 @@ import {
 } from "../../styles/seekYearInReview/seekYearInReview";
 import { baseTextStyles } from "../../styles/textStyles";
 import { loadedOr } from "../../utility/asyncResult";
+import { hasLocation } from "../../utility/coordinates";
 import {
   useSpeciesCount,
   useUploadedObservationCount,
 } from "../../utility/customHooks";
-import { hasLocation } from "../../utility/observationHelpers";
 import LevelModal from "../Modals/LevelModal";
 import type { DrawerStackScreenProps } from "../Navigation/types";
 import { useAppOrientation } from "../Providers/AppOrientationProvider";

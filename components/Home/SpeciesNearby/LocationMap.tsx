@@ -9,6 +9,7 @@ import postingIcons from "../../../assets/posting";
 import i18n from "../../../i18n";
 import { imageStyles, textStyles, viewStyles } from "../../../styles/home/locationPicker";
 import { baseTextStyles } from "../../../styles/textStyles";
+import { hasLocation } from "../../../utility/coordinates";
 import { checkLocationPermissionGranted } from "../../../utility/locationHelpers";
 import StyledText from "../../UIComponents/StyledText";
 
@@ -30,8 +31,6 @@ const LocationMap = ( {
   returnToUserLocation,
   posting = false,
 }: Props ) => {
-  const { latitude, longitude } = region;
-  const hasCoords = latitude !== null && longitude !== null;
   const onUserLocationPressed = async ( ) => {
     const granted = await checkLocationPermissionGranted();
     if ( !granted ) {
@@ -55,11 +54,11 @@ const LocationMap = ( {
   };
   return (
     <View style={viewStyles.container}>
-      {hasCoords ? (
+      {hasLocation( region ) ? (
         <MapView
           onRegionChangeComplete={onRegionChange}
           provider={PROVIDER_DEFAULT}
-          region={{ ...region, latitude, longitude }} // need region instead of initial region for return to user location
+          region={region} // need region instead of initial region for return to user location
           style={viewStyles.map}
         />
       ) : (
@@ -72,7 +71,7 @@ const LocationMap = ( {
       <View pointerEvents="none" style={viewStyles.pinFixed}>
         {posting
           ? <Image source={postingIcons.crosshair} />
-          : hasCoords ? <Image source={icons.locationPin} style={imageStyles.markerPin} /> : null}
+          : hasLocation( region ) ? <Image source={icons.locationPin} style={imageStyles.markerPin} /> : null}
       </View>
       <TouchableOpacity
         accessibilityLabel={i18n.t( "accessibility.user_location" )}

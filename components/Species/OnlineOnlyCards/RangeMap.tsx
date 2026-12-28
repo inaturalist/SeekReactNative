@@ -9,6 +9,7 @@ import i18n from "../../../i18n";
 import { textStyles, viewStyles } from "../../../styles/species/rangeMap";
 import { baseTextStyles } from "../../../styles/textStyles";
 import type { Coordinates } from "../../../utility/coordinates";
+import { hasLocation } from "../../../utility/coordinates";
 import EnvConfig from "../../../utility/envConfig";
 import { fetchTruncatedUserLocation } from "../../../utility/locationHelpers";
 import Legend from "../../Modals/LegendModal";
@@ -71,7 +72,7 @@ const RangeMap = () => {
     return unsubscribe;
   }, [navigation] );
 
-  if ( mapRegion.latitude === undefined ) {
+  if ( !hasLocation( mapRegion ) ) {
     return null;
   }
 

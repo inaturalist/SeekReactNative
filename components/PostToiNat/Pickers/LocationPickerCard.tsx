@@ -14,7 +14,7 @@ import styles from "../../../styles/posting/postToiNat";
 import { baseTextStyles } from "../../../styles/textStyles";
 import type { EditedObservation } from "../../../types/domain";
 import type { Coordinates } from "../../../utility/coordinates";
-import { truncateCoordinates } from "../../../utility/coordinates";
+import { hasLocation, truncateCoordinates } from "../../../utility/coordinates";
 import StyledText from "../../UIComponents/StyledText";
 import LocationPicker from "./LocationPicker";
 
@@ -30,9 +30,9 @@ const LocationPickerCard = ( { location, updateLocation, observation }: Props ) 
   const openModal = ( ) => setShowModal( true );
   const closeModal = useCallback( ( ) => setShowModal( false ), [] );
 
-  const coordinateString = observation.latitude === null
-    ? null
-    : i18n.t( "posting.latitude_longitude", { ...truncateCoordinates( observation ) } );
+  const coordinateString = hasLocation( observation )
+    ? i18n.t( "posting.latitude_longitude", { ...truncateCoordinates( observation ) } )
+    : null;
 
   return (
     <>

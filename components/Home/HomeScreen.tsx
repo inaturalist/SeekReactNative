@@ -61,35 +61,41 @@ const HomeScreen = ( ) => {
     }, [] )
   );
 
-  useEffect( ( ) => {
-    // need to do this on home screen since it changes the styling of SpeciesNearby and status bar
-    const checkUploads = async ( ) => {
-      const numUnseenUploads = await checkForNumSuccessfulUploads( );
+  // need to do this on home screen since it changes the styling of SpeciesNearby and status bar
+  const checkUploads = useCallback( async ( ) => {
+    const numUnseenUploads = await checkForNumSuccessfulUploads( );
 
-      if ( numUnseenUploads > 0 ) {
+    if ( numUnseenUploads > 0 ) {
+      setShowUploadCard( true );
+      setNumPendingUploads( 0 );
+      setSuccessfulUploads( numUnseenUploads );
+      // the card marks only the uploads it finishes itself
+      void markUploadsAsSeen( );
+    } else {
+      const numPending = ( await pendingUploads( ) ).length;
+      if ( numPending > 0 ) {
+        // reset the card, since it may still show the result of an earlier upload
         setShowUploadCard( true );
-        setNumPendingUploads( 0 );
-        setSuccessfulUploads( numUnseenUploads );
-        // the card marks only the uploads it finishes itself
-        void markUploadsAsSeen( );
-      } else {
-        const numPending = ( await pendingUploads( ) ).length;
-        if ( numPending > 0 ) {
-          // reset the card, since it may still show the result of an earlier upload
-          setShowUploadCard( true );
-          setSuccessfulUploads( 0 );
-          setNumPendingUploads( numPending );
-          setUploadCardKey( key => key + 1 );
-        }
+        setSuccessfulUploads( 0 );
+        setNumPendingUploads( numPending );
+        setUploadCardKey( key => key + 1 );
       }
-    };
+    }
+  }, [] );
 
+  const recountUploads = useCallback( ( ) => {
+    // stays closed when there is nothing left to tell
+    setShowUploadCard( false );
+    void checkUploads( );
+  }, [checkUploads] );
+
+  useEffect( ( ) => {
     const unsubscribe = navigation.addListener( "focus", ( ) => {
       void checkUploads( );
     } );
 
     return unsubscribe;
-  }, [navigation] );
+  }, [navigation, checkUploads] );
 
   return (
     <ScrollNoHeader showUploadCard={showUploadCard}>
@@ -105,6 +111,7 @@ const HomeScreen = ( ) => {
           numPendingUploads={numPendingUploads}
           updateSuccessfulUploads={updateSuccessfulUploads}
           closeCard={closeCard}
+          recountUploads={recountUploads}
         />
       )}
       <SpeciesNearby />

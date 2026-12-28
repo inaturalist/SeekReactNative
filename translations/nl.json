@@ -368,7 +368,6 @@
     "error_device": "Sorry, het apparaat dat je gebruikt wordt niet ondersteund",
     "error_take": "Het spijt ons, we konden je foto niet opslaan",
     "error_photos": "Er zijn geen foto's gevonden in dit fotoalbum. Probeer een ander album.",
-    "error_version": "Seek's AR Camera vereist iOS 11.0+. Je apparaat draait op OS versie {{OS}}.",
     "error_cameraManager": "Sorry, de Camera Manager kon niet worden geladen",
     "error_photoError": "Sorry, het foto-object is niet gevonden",
     "error_selected_photos": "Als je toestemmingen zijn ingesteld op \"Geselecteerd foto's\" moet je mogelijk Seek herstarten of naar iOS  Instellingen > Seek > Foto's > Geselecteerde foto's gaan om te kiezen welke foto's hier moeten worden getoond.",

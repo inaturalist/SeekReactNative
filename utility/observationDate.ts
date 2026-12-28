@@ -22,11 +22,9 @@ const dateFromExif = ( text: string ): Date | null => {
   return exists ? new Date( year, month - 1, day, hour, minute, second ) : null;
 };
 
-// Older versions stored 1899 for a photo dated 0000:00:00, and midnight on 1970-01-01 for a camera whose clock was reset.
-// 1900 is also where the date picker starts.
-const isPlausible = ( date: Date ): boolean => (
-  date.getFullYear() >= 1900 && date.getTime() !== 0 && date.getTime() !== new Date( 1970, 0, 1 ).getTime()
-);
+// Older versions stored 1899 for a photo dated 0000:00:00. 1900 is also where the date picker starts.
+// Dates around 1970-01-01 are valid: a missing date is null and never becomes one of them.
+const isPlausible = ( date: Date ): boolean => date.getFullYear() >= 1900;
 
 // Takes a Date, as the local collection stores it, or the text of a photo's EXIF.
 // source says in the app log where an invalid date came from.

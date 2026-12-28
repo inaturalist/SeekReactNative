@@ -75,7 +75,7 @@ const loadAnnouncements = async ( locale: string ): Promise<SettledResult<ApiAnn
 
 const Announcements = ( ) => {
   const [result, setAnnouncements] = React.useState<AsyncResult<ApiAnnouncement[], AnnouncementsError>>( { status: "loading" } );
-  // TODO: handle error
+  // A failed load shows no card, on purpose: the card is optional
   const announcements = loadedOr( result, [] );
 
   const netInfo = useNetInfo();
@@ -117,21 +117,13 @@ const Announcements = ( ) => {
   const { id, dismissible, body } = topAnnouncement;
 
   const dismiss = async ( ) => {
+    // Off the screen at once: when the server didn't hear of it, the next load brings it back
+    setAnnouncements( { status: "loaded", data: announcements.filter( ( a ) => a.id !== id ) } );
     const token = await fetchApiToken( );
     if ( token.status === "failed" ) { return; }
-    dismissAnnouncement( { id }, { api_token: token.data } )
-      .then( ( ) => {
-        // Optimistically remove the announcement from the list in state
-        const newAnnouncements = announcements.filter( ( a ) => a.id !== id );
-        setAnnouncements( { status: "loaded", data: newAnnouncements } );
-
-        // Refetch announcements
-        fetchAnnouncements();
-      } )
-      .catch( ( err: unknown ) => {
-        // TODO: handle error
-        console.log( err, "err dismissing announcement" );
-      } );
+    const dismissed = await settleApi( dismissAnnouncement( { id }, { api_token: token.data } ), "dismiss announcement" );
+    // A refetch after a failed dismiss would put the card straight back
+    if ( dismissed.status === "loaded" ) { fetchAnnouncements(); }
   };
 
   return (

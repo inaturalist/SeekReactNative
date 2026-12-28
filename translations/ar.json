@@ -368,7 +368,6 @@
     "error_device": "المعذرة، الجهاز الذي تستخدمه غير مدعوم",
     "error_take": "المعذرة، لم نتمكن من التقاط صورتك",
     "error_photos": "لم يتم العثور على صور في ألبوم الصور هذا. حاول اختيار ألبوم مختلف.",
-    "error_version": "كاميرا AR الخاصة بتطبيق Seek تتطلب iOS الإصدار 11 وما فوق. جهازك يستخدم إصدار OS الإصدار {{OS}}.",
     "error_cameraManager": "عذرًا، فشل مدير الكاميرا في التحميل",
     "error_photoError": "عذرًا، لم يتم العثور على كائن الصورة",
     "error_selected_photos": "If your permissions are set to 'Selected Photos', you may need to restart Seek or visit iOS Settings > Seek > Photos > Selected Photos to choose which photos to display here.",

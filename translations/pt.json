@@ -368,7 +368,6 @@
     "error_device": "Desculpa, o dispositivo que estás a usar não é suportado",
     "error_take": "Desculpa, não conseguimos capturar a tua foto",
     "error_photos": "Não foram encontradas fotos neste álbum. Tenta selecionar outro.",
-    "error_version": "A Câmara AR do Seek requer iOS 11.0+. O teu dispositivo está a usar a versão de OS {{OS}}.",
     "error_cameraManager": "Desculpa, o Gestor da Câmara falhou ao carregar.",
     "error_photoError": "Desculpa, o objeto da foto não foi encontrado.",
     "error_selected_photos": "Se as tuas permissões estiverem definidas como \"Fotos Selecionadas\", podes ter de reiniciar o Seek ou visitar as Definições do iOS > Seek > Fotos > Fotos Selecionadas e escolher que fotos exibir aqui.",

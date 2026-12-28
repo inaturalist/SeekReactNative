@@ -368,7 +368,6 @@
     "error_device": "Jammer, die toestel wat u gebruik word nie ondersteun nie",
     "error_take": "Jammer, ons kon nie u foto vasvang nie",
     "error_photos": "Geen foto’s is in hierdie album gevind nie. Kies asb. ’n ander album.",
-    "error_version": "Seek se UR-kamera vereis iOS 11.0+. U toestel loop op iOS-weergawe {{OS}}.",
     "error_cameraManager": "Jammer, die Kamerabestuurder kon nie laai nie",
     "error_photoError": "Jammer, die foto-voorwerp is nie gevind nie",
     "error_selected_photos": "Indien u toestemmings ingestel is op ‘Geselekteerde foto’s’ moet u dalk Seek herbegin of na iOS Instellings > Seek > Foto’s > Geselekteerde foto’s gaan om te kies welke foto’s vertoon mag word.",

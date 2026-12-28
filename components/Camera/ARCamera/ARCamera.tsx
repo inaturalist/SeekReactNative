@@ -29,7 +29,7 @@ import {
   handleLog,
   showCameraSaveFailureAlert,
 } from "../../../utility/cameraHelpers";
-import { noCoordinates } from "../../../utility/coordinates";
+import { hasLocation, noCoordinates } from "../../../utility/coordinates";
 import { checkIfCameraLaunched, savePostingSuccess } from "../../../utility/deviceSettings";
 import { resetRouter } from "../../../utility/navigationHelpers";
 import { observedNow } from "../../../utility/observationDate";
@@ -184,7 +184,7 @@ const ARCamera = ( ) => {
     // especially when user has location permissions off
     // this is also needed for ancestor screen, species nearby
     const { image, errorCode } = await fetchImageLocationOrErrorCode( userImage, login );
-    const hasCoordinates = image.latitude !== null;
+    const hasCoordinates = hasLocation( image );
     logToApi( {
       level: LogLevels.INFO,
       message: `hasCoordinates ${hasCoordinates}`,

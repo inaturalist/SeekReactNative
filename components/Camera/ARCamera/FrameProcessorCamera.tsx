@@ -8,6 +8,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { LogLevels, logToApi } from "../../../api/log";
 import { loadedOr } from "../../../utility/asyncResult";
 import type { LogMessage } from "../../../utility/cameraHelpers";
+import { hasLocation } from "../../../utility/coordinates";
 import {
   useIsForeground,
   useTruncatedUserCoords,
@@ -124,7 +125,7 @@ const FrameProcessorCamera = ( props: Props ) => {
     onTaxaDetected( result );
   };
 
-  const hasUserLocation = coords !== null;
+  const hasUserLocation = hasLocation( coords );
   const useGeomodel = useLocation && hasUserLocation;
   // The vision-plugin has a function to look up the location of the user in a h3 gridded world
   // unfortunately, I was not able to run this new function in the worklets directly,

@@ -27,7 +27,7 @@ export interface CoordinatesError { type: "coordinates" }
 // The device gave no location, or no name for one
 export interface LocationError { type: "location" }
 
-// A date that doesn't exist, or that stands for none, like 1970-01-01 00:00:00
+// A date that doesn't exist, or that stands for none, like 0000-00-00 00:00:00
 export interface ObservationDateError { type: "observationDate" }
 
 // A taxon id that is no positive whole number

@@ -11,6 +11,7 @@ import { baseTextStyles } from "../../../styles/textStyles";
 import assertNever from "../../../utility/assertNever";
 import { loadedOr } from "../../../utility/asyncResult";
 import type { Coordinates } from "../../../utility/coordinates";
+import { hasLocation } from "../../../utility/coordinates";
 import { useLocationPermission } from "../../../utility/customHooks";
 import { taxonIds } from "../../../utility/dictionaries/taxonomyDicts";
 import { fetchTruncatedUserLocation } from "../../../utility/locationHelpers";
@@ -50,9 +51,9 @@ const SpeciesNearby = ( ) => {
   const checkLocation = useCallback( ( ) => {
     const fail = ( type: SpeciesNearbyFailure["type"] ) => setSpeciesNearby( current => (
       // the user may have picked a place on the map in the meantime
-      current.latitude === null
-        ? { ...current, taxa: { status: "failed", error: { type } } }
-        : current
+      hasLocation( current )
+        ? current
+        : { ...current, taxa: { status: "failed", error: { type } } }
     ) );
 
     if ( Platform.OS === "android" && granted === false ) {
@@ -75,19 +76,20 @@ const SpeciesNearby = ( ) => {
 
   // also runs when the status changes: a first failure gets one more try, and so does every new attempt to load
   useEffect( ( ) => {
-    if ( latitude === null ) {
+    if ( !hasLocation( { latitude, longitude } ) ) {
       checkLocation( );
     }
-  }, [checkLocation, latitude, taxa.status] );
+  }, [checkLocation, latitude, longitude, taxa.status] );
 
   useEffect( ( ) => {
-    if ( taxa.status !== "loading" || latitude === null ) { return; }
+    const place = { latitude, longitude };
+    if ( taxa.status !== "loading" || !hasLocation( place ) ) { return; }
 
     // false once the user picks another place or taxon, so a late answer can't replace the new one
     let isCurrent = true;
     void fetchSpeciesNearby( {
-      lat: latitude,
-      lng: longitude,
+      lat: place.latitude,
+      lng: place.longitude,
       ...( taxonIds[taxaType] && { taxon_id: taxonIds[taxaType] } ),
     } ).then( ( result ) => {
       if ( isCurrent ) {

@@ -129,8 +129,7 @@ const UploadStatus = ( {
     if ( numPendingUploads > 0 && !uploadStarted.current ) {
       // only check uploads once
       if ( isCurrent ) {
-        // TODO: don't we need to reset here?
-        // progress.set( 0 );
+        // no progress reset needed: HomeScreen remounts this card (key) for each new batch
         uploadStarted.current = true;
         void checkUploads( );
       }

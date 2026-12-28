@@ -132,8 +132,6 @@ const Observations = ( ) => {
     resetObservations( );
   }, [resetObservations] );
 
-  const updateObs = useCallback( ( obs: Section[] ) => setObservations( obs ), [] );
-
   return (
     <ViewWithHeader header="observations.header">
       <Modal
@@ -163,7 +161,6 @@ const Observations = ( ) => {
               searchText={searchText}
               clearText={clearText}
               openModal={openModal}
-              updateObs={updateObs}
             />
           )}
       </View>

@@ -34,7 +34,7 @@ const Decorator = ( { data, x, y }: DecoratorProps ) => x && y && data.map( ( va
   />
 ) );
 
-const SeekYearInReviewChart = ( { data }: Props ) => {
+const MonthlyChart = ( { data }: Props ) => {
   const xAccessor = ( { item }: { item: Datum } ) => item.month;
   const yAccessor = ( { item }: { item: Datum } ) => item.count;
   const lineChartSvg = { stroke: colors.seekForestGreen };
@@ -56,7 +56,7 @@ const SeekYearInReviewChart = ( { data }: Props ) => {
 
   return (
     <View
-      testID="year-in-review-chart-container"
+      testID="monthly-chart-container"
       style={styles.chartContainer}
     >
       <LineChart
@@ -74,4 +74,4 @@ const SeekYearInReviewChart = ( { data }: Props ) => {
   );
 };
 
-export default SeekYearInReviewChart;
+export default MonthlyChart;

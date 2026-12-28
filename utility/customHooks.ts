@@ -183,7 +183,6 @@ const useUploadedObservationCount = ( {
 
 const loadSpeciesCount = ( ) => settleLocal( speciesCount( ), "species count" );
 
-// TODO: this is the same as in useFetchAchievements
 const useSpeciesCount = (): AsyncResult<number, LocalCollectionError> => useAsyncResult( loadSpeciesCount );
 
 const useIsForeground = (): boolean => {

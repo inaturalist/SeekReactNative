@@ -8,8 +8,8 @@ import { loadedOr } from "../../utility/asyncResult";
 import { createBadgeSetList } from "../../utility/badgeHelpers";
 import ChallengeModal from "../Modals/ChallengeEarnedModal";
 import ChallengeUnearnedModal from "../Modals/ChallengeUnearnedModal";
+import BadgeContainer from "../UIComponents/BadgeContainer";
 import Modal from "../UIComponents/Modals/Modal";
-import BadgeContainer from "./BadgeContainer";
 import type { ChallengeBadge } from "./hooks/achievementHooks";
 import { useFetchChallenges } from "./hooks/achievementHooks";
 

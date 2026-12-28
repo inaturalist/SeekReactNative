@@ -39,6 +39,18 @@ describe( "Observations", () => {
     expect( screen.getByPlaceholderText( "Search observations" ) ).toBeVisible();
   } );
 
+  it( "hides a section's observations when its header is pressed, and shows them again on the next press", async () => {
+    await seedLocalCollection( { observations: [oak] } );
+    renderApp( "Drawer", { screen: "Observations" } );
+    expect( await screen.findByText( "White Oak" ) ).toBeVisible();
+
+    fireEvent.press( sectionHeader( "PLANTS" ) );
+    await waitFor( () => expect( screen.queryByText( "White Oak" ) ).not.toBeOnTheScreen() );
+
+    fireEvent.press( sectionHeader( "PLANTS" ) );
+    expect( await screen.findByText( "White Oak" ) ).toBeVisible();
+  } );
+
   it( "lists the observations in the local collection and deletes the one the user confirms", async () => {
     await seedLocalCollection( { observations: [oak, maple] } );
     renderApp( "Drawer", { screen: "Observations" } );

@@ -15,12 +15,12 @@ import BannerHeader from "../UIComponents/BannerHeader";
 import GreenText from "../UIComponents/GreenText";
 import LoginCard from "../UIComponents/Login/LoginCard";
 import ScrollWithHeader from "../UIComponents/Screens/ScrollWithHeader";
+import SpeciesBadges from "../UIComponents/SpeciesBadges";
 import StyledText from "../UIComponents/StyledText";
 import Spacer from "../UIComponents/TopSpacer";
 import ChallengeBadges from "./ChallengeBadges";
 import { useFetchAchievements } from "./hooks/achievementHooks";
 import LevelHeader from "./LevelHeader";
-import SpeciesBadges from "./SpeciesBadges";
 
 const noAchievements = { speciesBadges: [], level: null, nextLevelCount: 0, badgesEarned: null };
 

@@ -311,8 +311,6 @@
     "no": "Ei, se on oikein",
     "enable_location": "Ota sijainti käyttöön tallentaaksesi havainnot",
     "enable_location_button": "SALLI SIJAINTI",
-    "error_image": "Valitettavasti emme voineet prosessoida tätä kuvaa. Tarkista internet-yhteytesi ja yritä uudelleen.",
-    "error_species": "Valitettavasti emme voineet hakea lajitietoja tälle kuvalle. Tarkista internet-yhteytesi ja yritä uudelleen.",
     "error_location": "Et voi tarkastella karttoja, tutkia lähistöllä olevia lajeja tai julkaista tätä havaintoa iNaturalistiin. Jos otat sijainnin käyttöön Seekissä, voit tarkastella yksityiskohtaisia tietoja havainnoistasi ja osallistua kansalaistieteeseen. Sijaintiasi ei julkaista, ellet lähetä havaintoa iNaturalistiin.",
     "error_downtime_plural": {
       "zero": "Palvelu tilapäisesti pois käytöstä. Yritä uudelleen {{count}} tunnin kuluttua.",
@@ -599,8 +597,6 @@
     "animals": "Eläimet",
     "protozoans": "Alkueläimet",
     "kelp": "Ruskolevät, piilevät ja näiden sukulaiset",
-    "error_title_2": "Sijaintivirhe",
-    "error_message_2": "Näyttää siltä, että sijaintiasi ei ole tallennettu oikein! Tarkista sijaintisi.",
     "error_title_no_location": "Sijainti tarvitaan",
     "error_message_no_location": "Kaikki iNaturalistiin lähetetyt havainnot tarvitsevat sijainnin, jotta ne ovat hyödyllistä tutkijoille.",
     "error_title_no_date": "Date required",

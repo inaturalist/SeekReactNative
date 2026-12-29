@@ -311,8 +311,6 @@
     "no": "不，是正确的",
     "enable_location": "您的观察记录没有位置信息",
     "enable_location_button": "启用位置",
-    "error_image": "抱歉，我们无法处理此照片。请检查您的网络连接并且重新尝试。",
-    "error_species": "抱歉，我们针对此照片下载此物种的详细信息。请检查您的网络连接并且重新尝试。",
     "error_location": "您将无法查看范围地图，探索附近的物种，或是将此观察记录发布至 iNaturalist。如果您在 Seek 中启用位置，您将能够查看关于您的观察记录的详细资讯，并且为公众科学做出贡献。除非您发布到至 iNaturalist，您的位置将不被公开。",
     "error_downtime_plural": {
       "zero": "服务暂时无法使用。请在{{count}} 小时后再次尝试。",
@@ -599,8 +597,6 @@
     "animals": "动物",
     "protozoans": "原生动物",
     "kelp": "海带，硅藻和其它相关生物",
-    "error_title_2": "位置错误",
-    "error_message_2": "您的位置记录不正确！请再次检查您的位置。",
     "error_title_no_location": "Location required",
     "error_message_no_location": "向 iNaturalist 发布的所有观察都需要位置才能对科学家有益。",
     "error_title_no_date": "需要日期",

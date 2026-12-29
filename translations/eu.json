@@ -311,8 +311,6 @@
     "no": "Ez, zuzena da",
     "enable_location": "Zure behaketak ez du kokapenik",
     "enable_location_button": "GAITU KOKAPENA",
-    "error_image": "Barka, ezin izan dugu argazki hau prozesatu. Mesedez, begiratu Internet konexioa eta saia zaitez berriro.",
-    "error_species": "Barka, ezin izan dugu argazki honetatik espeziea eskuratu. Mesedez, begiratu Internet konexioa eta saia zaitez berriro.",
     "error_location": "Ezin izango ditu banaketa-eremuen mapak ikusi, hurbileko espezieak aztertu edo ohar hau iNaturalist-en argitaratu. Lokalizazioa SEEKen gaitzen baduzu, zure behaketei eta herritarren zientziari buruzko informazio zehatza ikusi ahal izango duzu. Zure kokapena ez da argitaratuko iNaturalist-en argitaratzen ez baduzu.\n\n",
     "error_downtime_plural": {
       "zero": "Zerbitzua une honetan ez dago erabilgarri. Mesedez, saia zaitez berriro {{count}} ordutan.",
@@ -599,8 +597,6 @@
     "animals": "Animaliak",
     "protozoans": "Protozooak",
     "kelp": "Alga, Arreak eta Ahaideak",
-    "error_title_2": "Kokapen-errorea",
-    "error_message_2": "Badirudi zure kokapena ez dela ondo erregistratu! Egiaztatu mesedez zure kokapena.",
     "error_title_no_location": "Location required",
     "error_message_no_location": "All observations posted to iNaturalist need a location to be helpful to scientists.",
     "error_title_no_date": "Date required",

@@ -311,8 +311,6 @@
     "no": "Nu, este corect",
     "enable_location": "Observația ta nu are locație",
     "enable_location_button": "ACTIVEAZĂ LOCAȚIA",
-    "error_image": "Ne pare rău, nu am putut procesa această imagine. Verifică conexiunea la internet și încearcă din nou.",
-    "error_species": "Ne pare rău, nu am putut obține detaliile speciilor din această imagine. Verifică conexiunea la internet și încearcă din nou.",
     "error_location": "Nu vei putea vedea coordonatele hărții, explora specii din apropiere sau posta această observație în iNaturalist. Dacă activezi locația în Seek, vei putea vedea informații detaliate despre observațiile tale și vei contribui la știința participativă. Locația ta nu va fi publicată decât dacă postezi în iNaturalist.",
     "error_downtime_plural": {
       "zero": "Serviciu temporar indisponibil. Te rugăm să încerci din nou în {{count}} ore.",
@@ -599,8 +597,6 @@
     "animals": "Animale",
     "protozoans": "Protozoare",
     "kelp": "Laminarii, Diatomee și Similare",
-    "error_title_2": "Eroare de locație",
-    "error_message_2": "Se pare că locația ta nu a fost înregistrată corect! Te rugăm să verifici din nou locația ta.",
     "error_title_no_location": "Location required",
     "error_message_no_location": "All observations posted to iNaturalist need a location to be helpful to scientists.",
     "error_title_no_date": "Date required",

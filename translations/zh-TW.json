@@ -311,8 +311,6 @@
     "no": "不，這鑑定沒錯",
     "enable_location": "您的觀察紀錄沒有位置資訊",
     "enable_location_button": "啟用定位功能",
-    "error_image": "很抱歉，我們無法處理您的照片. 請確認您的網路連線並重試一次。",
-    "error_species": "很抱歉，我們無法針對此照片下載物種的詳細資訊。請確認您的網路連線並重試一次。",
     "error_location": "您無法閱覽範圍地圖、探索附近的物種，或是將此觀察記錄張貼至 iNaturalist。如果您在 Seek 中啟用位置資訊，您將可以閱讀關於您的觀察記錄詳細資訊，並且貢獻給鄉民科學研究。除非您張貼至 iNaturalist，否則您的位置資訊不會被公開。",
     "error_downtime_plural": {
       "zero": "服務暫時無法使用，請於{{count}}小時後再試。",
@@ -599,8 +597,6 @@
     "animals": "動物",
     "protozoans": "原生動物",
     "kelp": "海帶、矽藻及相關生物",
-    "error_title_2": "地點錯誤",
-    "error_message_2": "您記錄的地點似乎不正確！請仔細檢查您的位置資訊。",
     "error_title_no_location": "需要位置資訊",
     "error_message_no_location": "所有張貼到 iNaturalist 的觀察紀錄，皆需位置資訊，才能幫助到科學家。",
     "error_title_no_date": "需要日期資訊",

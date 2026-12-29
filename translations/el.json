@@ -311,8 +311,6 @@
     "no": "Όχι, είναι σωστό",
     "enable_location": "Η παρατήρησή σας δεν έχει τοποθεσία",
     "enable_location_button": "ENABLE LOCATION",
-    "error_image": "Λυπούμαστε, δεν μπορέσαμε να επεξεργαστούμε την εικόνα σας. Παρακαλώ ελέγξτε τη σύνδεσή σας στο διαδίκτυο και προσπαθήστε ξανά.",
-    "error_species": "Λυπούμαστε, δεν ήταν δυνατή η φόρτωση στοιχείων είδους για αυτήν την εικόνα. Παρακαλώ ελέγξτε τη σύνδεσή σας στο διαδίκτυο και προσπαθήστε ξανά.",
     "error_location": "Δεν θα μπορείτε να δείτε χάρτες εμβέλειας, να εξερευνήσετε κοντινά είδη ή να δημοσιεύσετε αυτήν την παρατήρηση στο iNaturalist. Αν ενεργοποιήσετε την τοποθεσία στο Seek, θα μπορείτε να δείτε αναλυτικές πληροφορίες σχετικά με τις παρατηρήσεις σας και να συνεισφέρετε στην επιστήμη των πολιτών. Η τοποθεσία σας δεν θα δημοσιευθεί εκτός εάν δημοσιεύσετε στο iNaturalist.",
     "error_downtime_plural": {
       "zero": "Η υπηρεσία είναι προσωρινά μη διαθέσιμη. Παρακαλώ δοκιμάστε ξανά σε {{count}} ώρες.",
@@ -599,8 +597,6 @@
     "animals": "Ζώα",
     "protozoans": "Πρωτόζωα",
     "kelp": "Kelp, Diatoms, & Allies",
-    "error_title_2": "Location error",
-    "error_message_2": "Looks like your location wasn’t recorded correctly! Please double-check your location.",
     "error_title_no_location": "Location required",
     "error_message_no_location": "All observations posted to iNaturalist need a location to be helpful to scientists.",
     "error_title_no_date": "Date required",

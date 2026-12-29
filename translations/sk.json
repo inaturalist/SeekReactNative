@@ -311,8 +311,6 @@
     "no": "Nie, je to správne",
     "enable_location": "Vaše pozorovanie nemá polohu",
     "enable_location_button": "POVOLIŤ POLOHU",
-    "error_image": "Ospravedlňujeme sa, nemohli sme spracovať váš obrázok. Skontrolujte prosím pripojenie k internetu a skúste to znova.",
-    "error_species": "Ospravedlňujeme sa, nepodarilo sa nám načítať údaje o tomto obrázku. Skontrolujte prosím svoje pripojenie k internetu a skúste to znova.",
     "error_location": "Nebudete môcť zobrazovať mapy rozšírenia, skúmať druhy v okolí ani publikovať toto pozorovanie na iNaturalist. Ak povolíte aplikáciu Seek prístup k polohe, budete môcť zobraziť podrobné informácie o vašich pozorovaniach a prispieť. Vaša poloha nebude zverejnená, pokiaľ neodošlete pozorovanie do iNaturalist.",
     "error_downtime_plural": {
       "zero": "Služba je dočasne nedostupná. Skúste to prosím znova za {{count}} hodín.",
@@ -599,8 +597,6 @@
     "animals": "Živočíchy",
     "protozoans": "Prvoci",
     "kelp": "Chaluhy, rozsivky a príbuzné rody",
-    "error_title_2": "Chyba načítania polohy",
-    "error_message_2": "Vyzerá to, že vaša poloha nebola zaznamenaná správne! Skontrolujte prosím svoju polohu.",
     "error_title_no_location": "Location required",
     "error_message_no_location": "All observations posted to iNaturalist need a location to be helpful to scientists.",
     "error_title_no_date": "Date required",

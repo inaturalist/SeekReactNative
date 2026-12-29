@@ -311,8 +311,6 @@
     "no": "كلا، إنه صحيح",
     "enable_location": "ملاحظاتك ليس لها موقع",
     "enable_location_button": "ENABLE LOCATION",
-    "error_image": "المعذرة، لم نتمكن من معالجة صورتك، المرجو التحقق من إتصالك بالإنترنيت و المحاولة مجددًا.",
-    "error_species": "المعذرة، لم نتمكن من جلب تفاصيل الأنواع لهذه الصورة، المرجو التحقق من اتصالك بالإنترنيت و المحاولة مجددًا.",
     "error_location": "لن تتمكن من عرض الخرائط الممتدة، استكشاف الأنواع القريبة، أو نشهر هذه الملاحظة على iNaturalist. إذا قمت بتمكين الموقع في Seek ستتمكن من عرض معلومات مفصلة حول ملاحظاتك والمساهمة في علم المواطن. لن يتم نشر موقعك إلا إذا قمت بالنشر على iNaturalist.",
     "error_downtime_plural": {
       "zero": "الخدمة غير متوفرة مؤقتًا. المرجو المحاولة مجددًا خلال {{count}} ساعة.",
@@ -599,8 +597,6 @@
     "animals": "Animals",
     "protozoans": "Protozoans",
     "kelp": "Kelp, Diatoms, & Allies",
-    "error_title_2": "Location error",
-    "error_message_2": "Looks like your location wasn’t recorded correctly! Please double-check your location.",
     "error_title_no_location": "Location required",
     "error_message_no_location": "All observations posted to iNaturalist need a location to be helpful to scientists.",
     "error_title_no_date": "Date required",

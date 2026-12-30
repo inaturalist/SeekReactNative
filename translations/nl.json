@@ -311,8 +311,6 @@
     "no": "Nee, het is juist",
     "enable_location": "Je waarneming heeft geen locatie",
     "enable_location_button": "LOCATIE INSCHAKELEN",
-    "error_image": "Het spijt ons, maar je afbeelding kunnen we niet verwerken. Controleer je internetverbinding en probeer het opnieuw.",
-    "error_species": "Het spijt ons maar we kunnen geen soortinformatie ophalen voor deze afbeelding. Controleer je internetverbinding en probeer het opnieuw.",
     "error_location": "Je kunt geen verspreidingskaarten bekijken, soorten dichtbij verkennen of deze waarneming in iNaturalist plaatsen. Als je de locatie in Seek inschakelt, kun je gedetailleerde informatie over je waarnemingen bekijken en bijdragen aan de burgerwetenschap. Je locatie wordt niet gepubliceerd tenzij je iets post in iNaturalist.",
     "error_downtime_plural": {
       "zero": "Service tijdelijk niet beschikbaar. Probeer het over {{count}} uur opnieuw.",
@@ -599,8 +597,6 @@
     "animals": "Dieren",
     "protozoans": "Eencelligen",
     "kelp": "Zeewier, diatomeeën en verwanten",
-    "error_title_2": "Fout bij het ophalen van locatie",
-    "error_message_2": "Het lijkt erop dat je locatie niet correct is opgeslagen! Controleer je locatie.",
     "error_title_no_location": "Locatie vereist",
     "error_message_no_location": "Alle waarnemingen die in iNaturalist zijn geplaatst hebben een locatie nodig om zinvol te zijn voor wetenschappers.",
     "error_title_no_date": "Datum vereist",

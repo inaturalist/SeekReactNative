@@ -311,8 +311,6 @@
     "no": "Nei, det stemmer",
     "enable_location": "Slå på lokalitet for å lagre observasjoner",
     "enable_location_button": "ENABLE LOCATION",
-    "error_image": "Beklager, vi kunne ikke behandle ditt bilde. Vennligst kontroller din internettforbindelse og prøv igjen.",
-    "error_species": "Beklager, vi kunne ikke hente artsdetaljer for dette bildet. Vennligst kontroller din internettforbindelse og prøv igjen.",
     "error_location": "For å legge til arter til dine observasjoner må du slå på din posisjon. Seek bruker din posisjon for å minne deg på hvor du så en organisme, og å hjelpe med å bidra til grasrotforsking hvis du publiserer på iNaturalist.",
     "error_downtime_plural": {
       "zero": "Tjeneste midlertidig utilgjengelig. Vennligst prøv igjen om {{count}} timer.",
@@ -599,8 +597,6 @@
     "animals": "Dyr",
     "protozoans": "Protozoer",
     "kelp": "Tarer, Kiselalger og Allierte",
-    "error_title_2": "Location error",
-    "error_message_2": "Looks like your location wasn’t recorded correctly! Please double-check your location.",
     "error_title_no_location": "Location required",
     "error_message_no_location": "All observations posted to iNaturalist need a location to be helpful to scientists.",
     "error_title_no_date": "Date required",

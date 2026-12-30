@@ -311,8 +311,6 @@
     "no": "Hayır, doğru",
     "enable_location": "Gözleminin konumu yok",
     "enable_location_button": "KONUMU ETKİNLEŞTİR",
-    "error_image": "Üzgünüz, görüntünüzü işleyeme koyamadık. Lütfen internet bağlantınızı kontrol edin ve tekrar deneyin.",
-    "error_species": "Üzgünüz, bu görüntü için tür ayrıntılarını alamadık. Lütfen internet bağlantınızı kontrol edin ve tekrar deneyin.",
     "error_location": "Gözlemlerinize tür eklemek için konumunuzu etkinleştirmeniz gerekir. Seek, bulunduğunuz yeri bir organizmayı nerede gördüğünüzü anımsatmak ve iNaturalist’e gönderirseniz vatandaş bilimine katkıda bulunmanız için kullanır.",
     "error_downtime_plural": {
       "zero": "Servis geçici olarak kullanılamıyor. Lütfen {{count}} saat içinde tekrar deneyin.",
@@ -599,8 +597,6 @@
     "animals": "Hayvanlar",
     "protozoans": "Tek Hücreliler",
     "kelp": "Yosun, Diyatomlar ve Benzerleri",
-    "error_title_2": "Konum hatası",
-    "error_message_2": "Görünüşe göre konumun doğru kaydedilmemiş! Lütfen konumunu iki kez kontrol et.",
     "error_title_no_location": "Konum gerekli",
     "error_message_no_location": "iNaturalist'e gönderilen tüm gözlemlerin bilim insanlarına fayda sağlayabilmesi için bir konum bilgisi içermesi gerekir.",
     "error_title_no_date": "Tarih gerekli",

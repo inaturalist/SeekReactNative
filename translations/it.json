@@ -311,8 +311,6 @@
     "no": "No, è corretta",
     "enable_location": "La tua osservazione non ha una posizione",
     "enable_location_button": "ABILITA POSIZIONE",
-    "error_image": "Spiacenti, non siamo riusciti a elaborare la tua immagine. Sei pregato di controllare la tua connessione a Internet e riprovare.",
-    "error_species": "Spiacenti, non siamo riusciti a recuperare i dettagli per quest'immagine. Sei pregato di controllare la tua connessione a Internet e riprovare.",
     "error_location": "Non potrai visualizzare gli areali, esplorare le specie nelle vicinanze o pubblicare quest'osservazione su iNaturalist. Se abiliti la posizione su Seek, potrai visualizzare informazioni dettagliate sulle tue osservazioni e contribuire alla scienza cittadina. La tua posizione non sarà pubblicata a meno che tu non la pubblichi su iNaturalist.",
     "error_downtime_plural": {
       "zero": "Servizio temporaneamente non disponibile. Sei pregato di riprovare tra {{count}} ore.",
@@ -599,8 +597,6 @@
     "animals": "Animali",
     "protozoans": "Protozoi",
     "kelp": "Alghe, Diatomee e Affini",
-    "error_title_2": "Errore di localizzazione",
-    "error_message_2": "Sembra che la tua posizione non sia stata registrata correttamente! Per favore ricontrolla la tua posizione.",
     "error_title_no_location": "Posizione necessaria",
     "error_message_no_location": "Tutte le osservazioni inviate a iNaturalist hanno bisogno di una posizione per essere utili agli scienziati.",
     "error_title_no_date": "Data richiesta",

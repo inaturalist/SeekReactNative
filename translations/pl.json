@@ -311,8 +311,6 @@
     "no": "Nie, to jest poprawne",
     "enable_location": "Włącz usługi lokalizacji aby zapisywać obserwacje",
     "enable_location_button": "WŁĄCZ LOKALIZACJĘ",
-    "error_image": "Przepraszamy, nie mogliśmy przetworzyć Twojego zdjęcia. Sprawdź swoje połączenie internetowe i spróbuj ponownie.",
-    "error_species": "Przepraszamy, nie mogliśmy pobrać szczegółów gatunku dla tego zdjęcia. Sprawdź swoje połączenie internetowe i spróbuj ponownie.",
     "error_location": "Nie będziesz w stanie przeglądać map występowania, odkrywać gatunków w pobliżu, czy publikować obserwacji na iNaturalist. Jeśli włączysz lokalizację w Seek, będziesz mógł przeglądać szczegółowe informacje na temat swoich obserwacji i przyczynić się do nauki obywatelskiej. Twoja lokalizacja nie zostanie opublikowana, chyba że zamieścisz ją na iNaturalist.",
     "error_downtime_plural": {
       "zero": "Usługa jest tymczasowo niedostępna. Spróbuj ponownie w ciągu {{count}} godzin.",
@@ -599,8 +597,6 @@
     "animals": "Zwierzęta",
     "protozoans": "Pierwotniaki",
     "kelp": "Wodorosty, okrzemki i algi",
-    "error_title_2": "Błąd lokalizacji",
-    "error_message_2": "Wygląda na to, że twoja lokalizacja nie została poprawnie zapisana! Sprawdź ponownie swoją lokalizację.",
     "error_title_no_location": "Wymagana lokalizacja",
     "error_message_no_location": "Wszystkie obserwacje opublikowane na iNaturalist potrzebują przypisanej lokalizacji, aby były pomocne dla naukowców.",
     "error_title_no_date": "Wymagana data",
@@ -670,9 +666,9 @@
     "location": "Lokalizacja",
     "disable_location": "Wyłącz lokalizację",
     "enable_location": "Włącz lokalizację",
-    "close": "Close",
-    "delete_species": "Delete species",
-    "clear_search": "Clear search"
+    "close": "Zamknij",
+    "delete_species": "Usuń gatunek",
+    "clear_search": "Wyczyść wyszukiwanie"
   },
   "review": {
     "title": "Oceń tę aplikację",

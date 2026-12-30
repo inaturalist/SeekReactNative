@@ -311,8 +311,6 @@
     "no": "Non, c'est correct",
     "enable_location": "Votre observation n’est pas localisée ",
     "enable_location_button": "ACTIVER LA LOCALISATION",
-    "error_image": "Désolé, nous ne parvenons pas à traiter votre image. S’ils vous plaît, vérifiez votre connexion internet et réessayez.",
-    "error_species": "Désolé, nous n’arrivons pas à afficher les détails de l’espèce pour cette image. Veuillez vérifier votre connexion internet et réessayez.",
     "error_location": "Afin d’ajouter des espèces à vos observations, vous devez activer la localisation. Seek utilise votre localisation pour vous rappeler l’endroit où vous avez vu l’organisme ainsi que contribuer aux sciences participatives si vous avez effectué des publications sur iNaturalist.",
     "error_downtime_plural": {
       "zero": "Service temporairement indisponible. Réessayez dans {{count}} heures.",
@@ -599,8 +597,6 @@
     "animals": "Animaux",
     "protozoans": "Protozoaires",
     "kelp": "Laminaires, diatomées et apparentées",
-    "error_title_2": "Erreur de géolocalisation",
-    "error_message_2": "Il semble que le lieu n'ait pas été enregistré correctement! Veuillez vérifier votre géolocalisation.",
     "error_title_no_location": "Position requise",
     "error_message_no_location": "Toutes les observations postées sur iNaturalist ont besoin d'une géolocalisation pour être utile aux chercheurs.",
     "error_title_no_date": "Date requise",

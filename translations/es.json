@@ -311,8 +311,6 @@
     "no": "No, es correcto",
     "enable_location": "Tu observación no tiene ubicación",
     "enable_location_button": "HABILITAR UBICACIÓN",
-    "error_image": "Lo sentimos, no hemos podido procesar tu imagen. Por favor, comprueba tu conexión a internet e inténtalo de nuevo.",
-    "error_species": "Lo sentimos, no hemos podido reconocer los detalles específicos de esta imagen. Por favor, comprueba tu conexión a internet e inténtalo de nuevo.",
     "error_location": "Si no activas tu ubicación en Seek no podrás añadir especies a tus observaciones o enviarlas a iNaturalist. I la activas en Seek podrán ver información detallada sobre tus observaciones y contribuir a la ciencia ciudadana. Tu localización no será pública, a menos que la publiques en iNaturalist.",
     "error_downtime_plural": {
       "zero": "Servicio temporalmente no disponible temporalmente. Por favor, inténtalo de nuevo dentro de {{count}} horas.",
@@ -599,8 +597,6 @@
     "animals": "Animales",
     "protozoans": "Protozoarios",
     "kelp": "Algas pardas, diatomeas y parientes",
-    "error_title_2": "Error de Ubicación",
-    "error_message_2": "¡Parece que tu ubicación no se ha grabado correctamente! Por favor, comprueba tu ubicación.",
     "error_title_no_location": "Ubicación necesaria",
     "error_message_no_location": "Todas las observaciones publicadas en iNaturalist necesitan una ubicación para ser de ayuda a los investigadores.",
     "error_title_no_date": "Fecha necesaria",

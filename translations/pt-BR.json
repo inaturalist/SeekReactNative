@@ -311,8 +311,6 @@
     "no": "Não, está correto",
     "enable_location": "A sua observação não tem localização",
     "enable_location_button": "ATIVAR LOCALIZAÇÃO",
-    "error_image": "Desculpe, não pudemos sincronizar seus favoritos. Por favor, verifique sua conexão e tente novamente.",
-    "error_species": "Desculpe, não pudemos sincronizar seus favoritos. Por favor, verifique sua conexão e tente novamente.",
     "error_location": "Para adicionar espécies às suas observações, você deve ativar a sua localização. Seek utiliza a sua localização para lembrar onde foi visto o organismo e contribuir para a ciência cidadã quando você postar no iNaturalist.",
     "error_downtime_plural": {
       "zero": "Serviço temporariamente indisponível. Por favor, tente novamente em {{count}} horas.",
@@ -599,8 +597,6 @@
     "animals": "Animais",
     "protozoans": "Protozoários",
     "kelp": "Algas, diatomáceas e similares",
-    "error_title_2": "Erro de localização",
-    "error_message_2": "Parece que seu local não foi registrado corretamente! Por favor, verifique sua localização mais uma vez.",
     "error_title_no_location": "Localização necessária",
     "error_message_no_location": "Todas as observações publicadas no iNaturalist precisam de localização para serem úteis aos cientistas.",
     "error_title_no_date": "Data necessária",

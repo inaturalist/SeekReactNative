@@ -311,8 +311,6 @@
     "no": "No, és correcte",
     "enable_location": "Habilitar ubicació per guardar les observacions",
     "enable_location_button": "HABILITAR UBICACIÓ",
-    "error_image": "Ho sentim, no hem pogut processar la teva imatge. Si us plau, comprova la teva connexió a internet i prova-ho de nou.",
-    "error_species": "Ho sentim, no hem pogut identificar detalls de l'espècie a aquesta imatge. Si us plau, comprova la teva connexió a internet i prova-ho de nou.",
     "error_location": "Per afegir espècies a les teves observacions, has d’habilitar la teva ubicació. Seek utilitza la teva ubicació per recordar-te on has vist un organisme i fer les teves contribucions de ciència ciutadana si les publiques a iNaturalist.",
     "error_downtime_plural": {
       "zero": "Servei temporalment no disponible. Si us plau, prova-ho de nou passades {{count}} hores.",
@@ -599,8 +597,6 @@
     "animals": "Animals",
     "protozoans": "Protozous",
     "kelp": "Algues brunes, diatomees i relacionats",
-    "error_title_2": "Location error",
-    "error_message_2": "Looks like your location wasn’t recorded correctly! Please double-check your location.",
     "error_title_no_location": "Location required",
     "error_message_no_location": "All observations posted to iNaturalist need a location to be helpful to scientists.",
     "error_title_no_date": "Date required",

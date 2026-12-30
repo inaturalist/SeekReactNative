@@ -666,9 +666,9 @@
     "location": "Lokalizacja",
     "disable_location": "Wyłącz lokalizację",
     "enable_location": "Włącz lokalizację",
-    "close": "Close",
-    "delete_species": "Delete species",
-    "clear_search": "Clear search"
+    "close": "Zamknij",
+    "delete_species": "Usuń gatunek",
+    "clear_search": "Wyczyść wyszukiwanie"
   },
   "review": {
     "title": "Oceń tę aplikację",

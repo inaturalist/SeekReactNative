@@ -54,15 +54,15 @@
       "many": "ასატვირთია {{count}} დაკვირვება",
       "other": "ასატვირთია {{count}} დაკვირვება"
     },
-    "upload_now": "ატვირთვა",
-    "error_internet": "ინტერნეტი არ არის. გთხოვთ, მოგვიანებით სცადეთ.",
+    "upload_now": "ᲐᲮᲚᲐᲕᲔ ᲐᲢᲕᲘᲠᲗᲕᲐ",
+    "error_internet": "ინტერნეტი არ არის. გთხოვთ, მოგვიანებით ხელახლა სცადოთ.",
     "error_downtime": {
-      "zero": "მიმდინარეობს iNaturalist-ის სერვერების მომსახურება. გთხოვთ, {{count}} საათში სცადოთ.",
-      "one": "მიმდინარეობს iNaturalist-ის სერვერების მომსახურება. გთხოვთ, {{count}} საათში სცადოთ.",
-      "two": "მიმდინარეობს iNaturalist-ის სერვერების მომსახურება. გთხოვთ, {{count}} საათში სცადოთ.",
-      "few": "მიმდინარეობს iNaturalist-ის სერვერების მომსახურება. გთხოვთ, {{count}} საათში სცადოთ.",
-      "many": "მიმდინარეობს iNaturalist-ის სერვერების მომსახურება. გთხოვთ, {{count}} საათში სცადოთ.",
-      "other": "მიმდინარეობს iNaturalist-ის სერვერების მომსახურება. გთხოვთ, {{count}} საათში სცადოთ."
+      "zero": "მიმდინარეობს iNaturalist-ის სერვერის ტექნიკური მომსახურება. გთხოვთ, {{count}} საათში ხელახლა სცადოთ.",
+      "one": "მიმდინარეობს iNaturalist-ის სერვერის ტექნიკური მომსახურება. გთხოვთ, {{count}} საათში ხელახლა სცადოთ.",
+      "two": "მიმდინარეობს iNaturalist-ის სერვერის ტექნიკური მომსახურება. გთხოვთ, {{count}} საათში ხელახლა სცადოთ.",
+      "few": "მიმდინარეობს iNaturalist-ის სერვერის ტექნიკური მომსახურება. გთხოვთ, {{count}} საათში ხელახლა სცადოთ.",
+      "many": "მიმდინარეობს iNaturalist-ის სერვერის ტექნიკური მომსახურება. გთხოვთ, {{count}} საათში ხელახლა სცადოთ.",
+      "other": "მიმდინარეობს iNaturalist-ის სერვერის ტექნიკური მომსახურება. გთხოვთ, {{count}} საათში ხელახლა სცადოთ."
     },
     "error_unknown": "ატვირთვა ვერ მოხერხდა. შეცდომის დეტალები: {{errorText}}",
     "error_login": "Login token failed. Please log in to your iNaturalist account in Seek from the iNaturalist or Achievements screen before trying again.",
@@ -108,7 +108,7 @@
     "sign_up": "რეგისტრაცია",
     "next": "შემდეგი",
     "submit": "დადასტურება",
-    "email": "ელ-ფოსტა",
+    "email": "ელფოსტა",
     "username": "username",
     "password": "password",
     "release_photos": "Yes, license my photos and observations so scientists can use my data (recommended)!",
@@ -148,7 +148,7 @@
     "forgot_password_header": "Forgot password",
     "forgot_password": "Forgot your password?",
     "log_in": "შესვლა",
-    "email": "ელ-ფოსტა",
+    "email": "ელფოსტა",
     "no_worries": "No worries. We’ll send password reset instructions to your email.",
     "reset": "Reset my password",
     "check_email": "Check your email!",
@@ -184,7 +184,7 @@
     "plants": "მცენარეები",
     "amphibians": "amphibians",
     "fungi": "სოკოები",
-    "fish": "თევზი",
+    "fish": "თევზები",
     "reptiles": "reptiles",
     "arachnids": "arachnids",
     "birds": "ფრინველები",
@@ -344,8 +344,8 @@
     }
   },
   "camera": {
-    "on": "ჩარ.",
-    "off": "გამ.",
+    "on": "ჩართ.",
+    "off": "გამორთ.",
     "scan": "Keep scanning the environment for organisms to identify!",
     "scan_class": "Try different angles till you can get the identification to species!",
     "scan_genus": "Almost at species!",
@@ -511,7 +511,7 @@
     "not_seen_other": "You haven’t observed any other species yet!"
   },
   "species_detail": {
-    "near": "ახლომახლო",
+    "near": "სიახლოვეს",
     "about": "ინფორმაცია",
     "range_map": "Range map",
     "range_about": "A map of observations of this species seen on iNaturalist.",
